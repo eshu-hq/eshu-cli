@@ -155,6 +155,6 @@ at or under 500 lines.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the local checks and
 [SECURITY.md](SECURITY.md) if you need to report a vulnerability (please
-don't use a public issue). There's no `LICENSE` file; sources carry
+don't use a public issue). The license is MIT; see [LICENSE](LICENSE). Sources also carry
 `SPDX-License-Identifier: MIT`. And please never commit credentials or
 `.env` files.
