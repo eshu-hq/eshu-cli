@@ -38,6 +38,7 @@ green locally.
 ## Security and license
 
 See [SECURITY.md](../../SECURITY.md) to report a vulnerability
-(please don't use a public issue). There's no `LICENSE` file; sources
-carry `SPDX-License-Identifier: MIT`. And please never commit
-credentials or `.env` files.
+(please don't use a public issue). The license is MIT; see
+[LICENSE](../../LICENSE). Sources also carry
+`SPDX-License-Identifier: MIT`. And please never commit credentials or
+`.env` files.
