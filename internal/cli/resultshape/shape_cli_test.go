@@ -12,7 +12,7 @@ import (
 )
 
 // Tests for the Tier-2 resultshape copy pin the frozen source at pin
-// 78c5b3d1a4 (docs/tier2-pin.md); this test is destination-authored, so
+// 78c5b3d1a4 (docs/internal/pins/tier2-pin.md); this test is destination-authored, so
 // it is excluded from the no-fork freeze and pinned here instead, per the
 // coverage-ratchet standing ruling (eshu-hq/eshu-cli#6).
 func TestParseSelectsDualByDefault(t *testing.T) {

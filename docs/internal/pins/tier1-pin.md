@@ -4,7 +4,7 @@ Pinned core commit: `73418463ed48d086047d40b82a89f4eef28f2b2f`
 (`origin/main` with S1 merged as #9512).
 
 Tier-2 amendment: the freeze re-pins at `78c5b3d1a4b7f5309a4df6eed4487162634c4010`
-(see `docs/tier2-pin.md`); every Tier-1 source below is byte-identical across
+(see `docs/internal/pins/tier2-pin.md`); every Tier-1 source below is byte-identical across
 both SHAs, so the Tier-1 rows stay valid at the new pin. Four rows changed
 content in Tier-2 (`cmd/eshu/output.go`: nolint guards removed, callers
 landed; `cmd/eshu/root.go`: Long routes MCP setup at this CLI;

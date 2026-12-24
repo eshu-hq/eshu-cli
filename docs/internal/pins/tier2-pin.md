@@ -62,7 +62,7 @@ cap), and
 `internal/cli/change/change_render_cli_test.go`
 (the change increment ships two files to stay under the 500-line file
 cap), per the ratchet standing
-ruling (eshu-hq/eshu-cli#6); Tier-1 names its own in `docs/tier1-pin.md`.
+ruling (eshu-hq/eshu-cli#6); Tier-1 names its own in `docs/internal/pins/tier1-pin.md`.
 Exclusions retire at re-pin if core gains the test.
 
 | `dest` | sha256 |

@@ -38,28 +38,95 @@ as a one-command full stack (see
 
 ## Quickstart
 
-You'll need Go 1.26.11 (see `go.mod`).
+### Before you start
+
+`eshu` is a thin HTTP client. It needs two things from outside this repo:
+
+- **A running Eshu API server.** This repo doesn't ship one. Point
+  `ESHU_SERVICE_URL` at it (the default is `http://localhost:8080`). To
+  stand one up, see [eshu-deploy](https://github.com/eshu-hq/eshu-deploy).
+- **An API token, if your server requires auth.** Set `ESHU_API_KEY`. It's
+  sent as a bearer token only when set. Details are in
+  [Auth setup](docs/guides/auth-setup.md).
+
+`eshu version` and `eshu --help` run with no server at all. Every query
+command (`eshu list` and friends) needs the server. You don't need any
+sibling repo checked out to install or run the CLI.
+
+### Install
+
+Pick one. The examples use `v0.1.1`, the latest release when this was
+written; swap in the tag you want.
+
+**Pre-built binary** (Linux x86_64 or macOS arm64) from
+[GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases):
+
+```bash
+# macOS arm64 shown; on Linux x86_64 use eshu-linux-x86_64 instead.
+mkdir -p ~/bin && cd ~/bin
+curl -fsSL -O https://github.com/eshu-hq/eshu-cli/releases/latest/download/eshu-macos-arm64
+curl -fsSL -O https://github.com/eshu-hq/eshu-cli/releases/latest/download/SHA256SUMS.txt
+shasum -a 256 -c --ignore-missing SHA256SUMS.txt   # Linux: sha256sum -c --ignore-missing SHA256SUMS.txt
+chmod +x eshu-macos-arm64 && mv eshu-macos-arm64 eshu
+./eshu version                                      # Eshu v0.1.1
+```
+
+Put `~/bin` on your `PATH` so the later examples can say plain `eshu`.
+
+[Release](docs/release.md) also shows how to verify the build
+provenance attestation with `gh attestation verify`.
+
+**Container image** from GHCR. It's `linux/amd64` only, and it holds just
+the `eshu` binary (no shell). On an arm64 host Docker runs it under
+emulation and prints a platform warning:
+
+```bash
+docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
+```
+
+Tags are `vX.Y.Z` for releases, plus `latest` and `main` for the newest
+main build. Inside a container, `localhost` is the container itself, so
+pass a service URL it can reach:
+
+```bash
+docker run --rm \
+  -e ESHU_SERVICE_URL=http://host.docker.internal:8080 \
+  -e ESHU_API_KEY \
+  ghcr.io/eshu-hq/eshu-cli:v0.1.1 list
+```
+
+(`host.docker.internal` works on Docker Desktop. On Linux, add
+`--add-host=host.docker.internal:host-gateway`.) The image doesn't stamp a
+release version, so `version` prints `Eshu dev` there; check the tag you
+pulled instead.
+
+**From source**, with Go 1.26.11 (see `go.mod`):
 
 ```bash
 go build -o /tmp/eshu ./cmd/eshu
 /tmp/eshu version
+```
+
+### Make your first call
+
+```bash
 export ESHU_SERVICE_URL=http://localhost:8080
 export ESHU_API_KEY='change-me'
-/tmp/eshu list
+eshu list
 ```
 
 `eshu version` prints one line, `Eshu <version>` (source builds report
 `dev`). If that works, the binary runs. `eshu list` then calls
 `GET /api/v0/repositories` against your service and prints the reply, so
-a JSON response there means you're connected. Run `/tmp/eshu --help`
-any time you want the full command list.
+a JSON response there means you're connected. Run `eshu --help` any time
+you want the full command list.
 
 ## Documentation
 
 | Guide | What you will find |
 | --- | --- |
 | [Documentation index](docs/README.md) | The map of every page below |
-| [Getting started](docs/getting-started/README.md) | Build the binary and answer your first command |
+| [Getting started](docs/getting-started/README.md) | Install the binary or image and answer your first command |
 | [Guides](docs/guides/README.md) | Operate, credentials and profiles, and troubleshooting, step by step |
 | [Concepts](docs/concepts/README.md) | How a command becomes an HTTP call, and which commands touch local files instead |
 | [Configuration reference](docs/reference/configuration.md) | Flags, env vars, profiles, saved settings, and exit codes |
@@ -68,7 +135,6 @@ any time you want the full command list.
 | [Release](docs/release.md) | Versioned binaries, checksums, and upgrades |
 | [CLI contract](docs/contract/8874-eshu-cli-contract.md) | Supported version pairs, credentials, and boundaries |
 | [Command inventory](docs/contract/cli_extraction_inventory.md) | Every command, flag, and exit behaviour, classified |
-| Maintainer history: [provenance](docs/contract/PROVENANCE.md) and the pin notes (`docs/install-pin.md`, `docs/tier1-pin.md`, `docs/tier2-pin.md`, `docs/tier3-pin.md`) | Source pins and the extraction record for each tier |
 
 ## Related repos
 
