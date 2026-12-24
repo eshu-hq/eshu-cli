@@ -11,7 +11,7 @@ import (
 // TestQueryRedactsCredentialNames pins the Tier-3 urlredact.Query copy:
 // every credential-named pair value is replaced while names, order, and
 // the separators the URL arrived with survive. query.go is a verbatim
-// freeze copy (docs/tier3-pin.md); this test is destination-authored, so
+// freeze copy (docs/internal/pins/tier3-pin.md); this test is destination-authored, so
 // it is excluded from the no-fork freeze and pinned here instead.
 func TestQueryRedactsCredentialNames(t *testing.T) {
 	for _, tc := range []struct {

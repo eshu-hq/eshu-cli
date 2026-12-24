@@ -11,7 +11,7 @@ import (
 )
 
 // Tests for the Tier-1 buildinfo copy pin the frozen source at pin
-// 78c5b3d1a4 (docs/tier1-pin.md); this test is destination-authored, so
+// 78c5b3d1a4 (docs/internal/pins/tier1-pin.md); this test is destination-authored, so
 // it is excluded from the no-fork freeze and pinned here instead, per the
 // coverage-ratchet standing ruling (eshu-hq/eshu-cli#6).
 //

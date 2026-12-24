@@ -13,8 +13,8 @@
 // fail-closed source policy, the version-probe protocol, and every
 // user-visible message are recorded in the #8874 contract record
 // (eshu#9484, "Install filesystem and source contract") and in
-// docs/install-pin.md, and the parity gates compare the installed CLI
-// against the core binary behavior instead of diffing sources.
+// docs/internal/pins/install-pin.md, and the parity gates compare the
+// installed CLI against the core binary behavior instead of diffing sources.
 //
 // Install resolves a source -- a local binary, a local archive/package, a
 // download URL, or (when From is empty) the pinned release manifest for the

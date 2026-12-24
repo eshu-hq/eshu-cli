@@ -14,17 +14,18 @@
 # Tier-2 re-pins the whole freeze at the Tier-2 pin (78c5b3d1a4): every
 # Tier-1 source is byte-identical between the S1 pin and the Tier-2 pin
 # (verified by diffing all mapped files across both SHAs), so one pin covers
-# both tiers. Tier-2 rows live in docs/tier2-pin.md; the offline check reads
-# both pin files.
+# both tiers. Tier-2 rows live in docs/internal/pins/tier2-pin.md; the
+# offline check reads both pin files.
 #
 # Tier-3 reuses the same pin SHA: every Tier-3 source (doctor, evidredact
 # endpoint, urlredact query) is byte-identical between the Tier-2 pin and
 # eshu origin/main, verified per file before the copy. Tier-3 rows live in
-# docs/tier3-pin.md.
+# docs/internal/pins/tier3-pin.md. The pin notes are maintainer records, so
+# they live under docs/internal/pins/, outside the public docs navigation.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PIN_FILES="docs/tier1-pin.md docs/tier2-pin.md docs/tier3-pin.md"
+PIN_FILES="docs/internal/pins/tier1-pin.md docs/internal/pins/tier2-pin.md docs/internal/pins/tier3-pin.md"
 PIN_SHA=78c5b3d1a4b7f5309a4df6eed4487162634c4010
 OLD_PREFIX="github.com/eshu-hq/eshu/go/internal"
 NEW_PREFIX="github.com/eshu-hq/eshu-cli/internal"
@@ -145,8 +146,9 @@ if [ "$WANT_FETCH" = 1 ]; then
 fi
 
 # Offline pin-hash check: destination bytes must match the pin files
-# (docs/tier1-pin.md for Tier-1 rows, docs/tier2-pin.md for Tier-2 rows,
-# docs/tier3-pin.md for Tier-3 rows).
+# (docs/internal/pins/tier1-pin.md for Tier-1 rows,
+# docs/internal/pins/tier2-pin.md for Tier-2 rows, and
+# docs/internal/pins/tier3-pin.md for Tier-3 rows).
 while read -r dest core; do
   want=""
   for pin in $PIN_FILES; do

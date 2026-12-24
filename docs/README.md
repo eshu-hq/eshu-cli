@@ -9,7 +9,7 @@ onward. New here? Start with
 
 | Page | Read it when… |
 | --- | --- |
-| [Getting started](getting-started/README.md) | You want the binary built and your first command answered |
+| [Getting started](getting-started/README.md) | You want the binary or image installed and your first command answered |
 | [Guides](guides/README.md) | You need step-by-step help: daily use, credentials and profiles, troubleshooting |
 | [Concepts](concepts/README.md) | You want the mental model — above all, which commands stay on HTTP and which touch local files |
 | [Reference](reference/README.md) | You need an exact flag, env var, profile rule, or exit code |
@@ -27,14 +27,5 @@ These pages predate the tree above and stay where they are:
   version pairs, credentials, and boundaries.
 - [Command inventory](contract/cli_extraction_inventory.md) — every
   command, flag, and exit behaviour, classified.
-
-## Maintainer history
-
-Extraction records, kept for provenance rather than day-to-day reading:
-
-- [Provenance](contract/PROVENANCE.md) and `contract/PARITY.sha256`.
-- Pin notes: [install-pin.md](install-pin.md),
-  [tier1-pin.md](tier1-pin.md), [tier2-pin.md](tier2-pin.md), and
-  [tier3-pin.md](tier3-pin.md) — source pins for each tier.
 
 The repo [README](../README.md) has the one-screen version.
