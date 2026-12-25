@@ -18,12 +18,14 @@
 ARG GO_VERSION=1.26.12
 
 FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
-ARG TARGETOS=linux
-ARG TARGETARCH
-ARG VERSION=dev
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+# Per-arch ARGs stay below the module download so BuildKit shares that
+# layer across amd64 and arm64.
+ARG TARGETOS=linux
+ARG TARGETARCH
+ARG VERSION=dev
 COPY . .
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w -X github.com/eshu-hq/eshu-cli/internal/buildinfo.Version=${VERSION}" -o /out/eshu ./cmd/eshu
 

@@ -13,22 +13,50 @@ import (
 	"testing"
 )
 
+// buildStage returns the Dockerfile build stage: the stripped content after
+// `AS build` up to the next stage's FROM. Stage-scoped assertions run
+// against this slice, so hoisting an ARG above the build FROM fails the
+// test instead of silently passing on whole-file text.
+func buildStage(t *testing.T, docker string) string {
+	t.Helper()
+
+	const marker = " AS build"
+	start := strings.Index(docker, marker)
+	if start < 0 {
+		t.Fatal("Dockerfile lost its AS build stage")
+	}
+	stage := docker[start+len(marker):]
+	if end := strings.Index(stage, "\nFROM "); end >= 0 {
+		stage = stage[:end]
+	}
+	return stage
+}
+
 // TestDockerfileCrossCompilesAndStampsVersion pins the executable shape of
 // the Dockerfile build stage: a VERSION arg defaulting to dev, a
 // BUILDPLATFORM builder that cross-compiles with TARGETOS/TARGETARCH, and
-// a linker stamp of buildinfo.Version from ${VERSION}.
+// a linker stamp of buildinfo.Version from ${VERSION}. The ARGs and the
+// stamp are scoped to the build stage, so moving one above the build FROM
+// fails (Refs eshu-hq/eshu-cli#82 review P3).
 func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 	t.Parallel()
 
 	docker := stripComments(readFile(t, "Dockerfile"))
+	stage := buildStage(t, docker)
 	for _, want := range []string{
 		"ARG VERSION=dev",
-		"ARG TARGETOS=",
+		"ARG TARGETOS=linux",
 		"ARG TARGETARCH",
+		"-X github.com/eshu-hq/eshu-cli/internal/buildinfo.Version=${VERSION}",
+	} {
+		if !strings.Contains(stage, want) {
+			t.Errorf("Dockerfile build stage lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)
+		}
+	}
+	for _, want := range []string{
 		"--platform=$BUILDPLATFORM",
 		"GOOS=${TARGETOS}",
 		"GOARCH=${TARGETARCH}",
-		"-X github.com/eshu-hq/eshu-cli/internal/buildinfo.Version=${VERSION}",
 	} {
 		if !strings.Contains(docker, want) {
 			t.Errorf("Dockerfile lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)

@@ -28,8 +28,9 @@ name: image-publish
 # and ships each arch on distroless/static. The VERSION build-arg stamps
 # buildinfo.Version (tag name on tags, short SHA on main, matching
 # release.yml); the provenance/SBOM/cosign steps below already address the
-# multi-arch OCI index digest, like eshu-api/eshu-mcp, so they need no
-# per-arch handling.
+# multi-arch OCI index digest, like eshu/.github/workflows/docker-publish.yml
+# (provenance + cosign + anchore/sbom-action + actions/attest), so they
+# need no per-arch handling.
 #
 # Fork safety mirrors release.yml: contents: read at the top, secrets
 # only via GITHUB_TOKEN inside the image job, actions pinned by SHA (tag
