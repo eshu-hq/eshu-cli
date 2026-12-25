@@ -31,7 +31,7 @@ touch is in [Boundaries](../concepts/boundaries.md) and the
 
 ## Stack
 
-- Go 1.26.11 (see `go.mod`), module `github.com/eshu-hq/eshu-cli`.
+- Go 1.26.12 (see `go.mod`), module `github.com/eshu-hq/eshu-cli`.
   Commands are built on Cobra (`github.com/spf13/cobra`); wire shapes
   come from the Eshu SDK contract modules pinned in `go.mod`.
 - Delivery: versioned `eshu-linux-x86_64` / `eshu-macos-arm64`

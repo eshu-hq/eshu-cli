@@ -100,7 +100,7 @@ docker run --rm \
 release version, so `version` prints `Eshu dev` there; check the tag you
 pulled instead.
 
-**From source**, with Go 1.26.11 (see `go.mod`):
+**From source**, with Go 1.26.12 (see `go.mod`):
 
 ```bash
 go build -o /tmp/eshu ./cmd/eshu

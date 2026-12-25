@@ -19,7 +19,7 @@ this cutover.
 - Core behavior basis: `78c5b3d1a4b7f5309a4df6eed4487162634c4010` (eshu
   origin/main, the Tier-2 pin). Help bytes and the no-source guidance error
   are byte-identical between the pin binary and this CLI.
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0-rc.1` (unchanged: the
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0` (unchanged: the
   install path performs no wire calls and takes no SDK dependency).
 - No `replace`, no `go.work`.
 

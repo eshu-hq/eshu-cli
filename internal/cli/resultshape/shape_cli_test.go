@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/eshu-hq/eshu-cli/internal/cli/resultshape"
+	sdkresultshape "github.com/eshu-hq/eshu-sdk/wirecontract/resultshape"
 )
 
 // Tests for the Tier-2 resultshape copy pin the frozen source at pin
@@ -86,5 +87,23 @@ func TestFromContextWithStoredEmptyModeReportsFalse(t *testing.T) {
 	ctx := resultshape.WithOverride(context.Background(), "")
 	if got, ok := resultshape.FromContext(ctx); ok || got != "" {
 		t.Fatalf("FromContext(stored empty) = (%q, %v), want (\"\", false)", got, ok)
+	}
+}
+
+func TestSDKEquivalence(t *testing.T) {
+	for _, raw := range []string{"", "dual", "DUAL", "structured", "Structured", "json", " dual "} {
+		got, gotErr := resultshape.Parse(raw)
+		want, wantErr := sdkresultshape.Parse(raw)
+		if string(got) != string(want) || (gotErr == nil) != (wantErr == nil) {
+			t.Fatalf("Parse(%q) = (%q, %v), SDK = (%q, %v)", raw, got, gotErr, want, wantErr)
+		}
+		if gotErr != nil && gotErr.Error() != wantErr.Error() {
+			t.Fatalf("Parse(%q) err = %q, SDK = %q", raw, gotErr, wantErr)
+		}
+	}
+	for _, raw := range []string{"", "dual", "structured", "yaml"} {
+		if got, want := string(resultshape.OrDual(resultshape.Mode(raw))), string(sdkresultshape.OrDual(sdkresultshape.Mode(raw))); got != want {
+			t.Fatalf("OrDual(%q) = %q, SDK = %q", raw, got, want)
+		}
 	}
 }

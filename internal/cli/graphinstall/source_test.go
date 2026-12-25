@@ -305,6 +305,9 @@ func TestPrepareArchiveWithoutBinaryFails(t *testing.T) {
 }
 
 func TestPreparePackageIsDarwinOnly(t *testing.T) {
+	oldGOOS := packageGOOS
+	packageGOOS = "linux"
+	t.Cleanup(func() { packageGOOS = oldGOOS })
 	// The source must exist: stat runs before the darwin gate, exactly as
 	// in the core pipeline, so a missing path reports stat, not darwin.
 	pkg := filepath.Join(t.TempDir(), "NornicDB.pkg")

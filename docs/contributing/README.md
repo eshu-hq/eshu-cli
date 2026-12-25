@@ -6,7 +6,7 @@ two ever disagree, the root file wins.
 
 ## Setup
 
-You'll need Go 1.26.11 (see `go.mod`). Then:
+You'll need Go 1.26.12 (see `go.mod`). Then:
 
 ```bash
 go build -o /tmp/eshu ./cmd/eshu

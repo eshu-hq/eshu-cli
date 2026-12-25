@@ -8,6 +8,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	sdkurlredact "github.com/eshu-hq/eshu-sdk/collector/urlredact"
 )
 
 func TestDecodedByteAtTable(t *testing.T) {
@@ -267,5 +269,42 @@ func TestParseErrorReasonTable(t *testing.T) {
 	}
 	if got := ParseErrorReason(errors.New("some future message")); got != "malformed URL" {
 		t.Fatalf("unknown = %q, want fail-closed generic", got)
+	}
+}
+
+func TestSDKEquivalence(t *testing.T) {
+	for _, rawQuery := range []string{
+		"",
+		"a=1;token=C4N4RY",
+		"tok%65n=C4N4RY&x=1",
+		"api_key=AB%26CD&x=1",
+		"redirect_uri=%2Fcb%3Faccess_token%3DC4N4RY",
+		"x=1&api_key=",
+	} {
+		if got, want := Query(rawQuery, "REDACTED"), sdkurlredact.Query(rawQuery, "REDACTED"); got != want {
+			t.Fatalf("Query(%q) = %q, SDK = %q", rawQuery, got, want)
+		}
+	}
+	for _, rawURL := range []string{
+		"https://alice:C4N4RY@h.internal:5432/tool",
+		"svc:C4N4RY@h.internal:5432/tool",
+		"mcp:tool/name",
+		"pkg:npm/lodash@4.17.21",
+		"https://h.internal/tool",
+		"http://[::1",
+		"svc:%zz@h.internal/",
+	} {
+		if got, want := CarriesUserinfo(rawURL), sdkurlredact.CarriesUserinfo(rawURL); got != want {
+			t.Fatalf("CarriesUserinfo(%q) = %v, SDK = %v", rawURL, got, want)
+		}
+		_, gotRewritten, gotErr := Authority(rawURL)
+		_, wantRewritten, wantErr := sdkurlredact.Authority(rawURL)
+		if gotRewritten != wantRewritten || (gotErr == nil) != (wantErr == nil) {
+			t.Fatalf("Authority(%q) = (rewritten=%v, err=%v), SDK = (rewritten=%v, err=%v)",
+				rawURL, gotRewritten, gotErr, wantRewritten, wantErr)
+		}
+		if gotErr != nil && gotErr.Error() != wantErr.Error() {
+			t.Fatalf("Authority(%q) err = %q, SDK = %q", rawURL, gotErr, wantErr)
+		}
 	}
 }
