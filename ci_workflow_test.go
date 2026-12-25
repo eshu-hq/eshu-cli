@@ -241,6 +241,60 @@ func TestChangesRunsOnEveryEvent(t *testing.T) {
 	}
 }
 
+// filterPaths returns the path patterns of one paths-filter class in the
+// changes job (comments skipped).
+func filterPaths(t *testing.T, class string) []string {
+	t.Helper()
+
+	var (
+		paths    []string
+		inFilter bool
+		inClass  bool
+	)
+	for _, line := range strings.Split(block(t, "changes"), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "filters:") {
+			inFilter = true
+			continue
+		}
+		if !inFilter || trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		// Class headers sit at 12 spaces, entries at 14; nothing else
+		// in the changes job uses 12-space indent.
+		if strings.HasPrefix(line, "            ") && !strings.HasPrefix(line, "              ") && strings.HasSuffix(trimmed, ":") {
+			inClass = trimmed == class+":"
+			continue
+		}
+		if inClass && strings.HasPrefix(trimmed, "- ") {
+			paths = append(paths, strings.TrimSpace(strings.TrimPrefix(trimmed, "- ")))
+		}
+	}
+	return paths
+}
+
+// TestDockerfileChangeRunsContractTests keeps Dockerfile-only PRs covered:
+// the Dockerfile must sit in a filter class the test lane reads, so the
+// contract tests guarding its shape actually run (Refs
+// eshu-hq/eshu-cli#82 review P1).
+func TestDockerfileChangeRunsContractTests(t *testing.T) {
+	t.Parallel()
+
+	var found bool
+	for _, p := range filterPaths(t, "fixtures") {
+		if p == "'Dockerfile'" {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("fixtures filter lost 'Dockerfile': a Dockerfile-only PR would skip lanes / test")
+	}
+	gate := withInputs(block(t, "lanes"))["run-test"]
+	if !strings.Contains(gate, "needs.changes.outputs.fixtures == 'true'") {
+		t.Errorf("run-test gate %q no longer reads the fixtures output: a Dockerfile-only PR would skip lanes / test", gate)
+	}
+}
+
 // TestLanesKeepRetiredGates fails if any lane selector drifts from the
 // expression its retired inline lane used, or is dropped (the lane would
 // silently un-run).

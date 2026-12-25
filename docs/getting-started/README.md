@@ -44,9 +44,9 @@ provenance attestation check too.
 
 ### Container image
 
-The image is published to GHCR for `linux/amd64` and holds only the
-`eshu` binary (distroless, no shell). Release tags publish `vX.Y.Z`;
-pushes to main publish `latest` and `main`.
+The image is published to GHCR for `linux/amd64` and `linux/arm64`
+and holds only the `eshu` binary (distroless, no shell). Release tags
+publish `vX.Y.Z`; pushes to main publish `latest` and `main`.
 
 ```bash
 docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
@@ -63,8 +63,10 @@ docker run --rm \
 ```
 
 `host.docker.internal` works on Docker Desktop; on Linux add
-`--add-host=host.docker.internal:host-gateway`. The image doesn't stamp a
-release version, so `version` prints `Eshu dev` there.
+`--add-host=host.docker.internal:host-gateway`. Release-tag images stamp
+that tag into the binary, so `version` prints `Eshu vX.Y.Z`; `main`
+images stamp the short commit SHA instead. Only untagged local builds
+print `Eshu dev`.
 
 ### From source
 

@@ -1,9 +1,10 @@
 name: image-publish
 
 # Publishes the CLI image to GHCR on main-branch pushes and version-tag
-# pushes. Design mirrors eshu-collector-tempo release.yml (tag-only
-# substance: main-head pin, docker/metadata-action type=ref,event=tag,
-# build-push push:true linux/amd64, provenance attestation, cosign
+# pushes (Refs eshu-hq/eshu-cli#82 for multi-arch + VERSION stamping).
+# Design mirrors eshu-collector-tempo release.yml (tag-only substance:
+# main-head pin, docker/metadata-action type=ref,event=tag, build-push
+# push:true linux/amd64,linux/arm64, provenance attestation, cosign
 # sign+verify, SBOM+attestation, gh attestation verify).
 #
 # Trigger contract:
@@ -22,8 +23,14 @@ name: image-publish
 # manifest version to match a tag against; the semver-shape and main-head
 # guards are the full tag gate.
 #
-# Only linux/amd64 is built: the Dockerfile compiles with GOARCH=amd64
-# and ships distroless/static on amd64.
+# Both linux/amd64 and linux/arm64 are built: the Dockerfile runs its
+# build stage on $BUILDPLATFORM, cross-compiles for $TARGETOS/$TARGETARCH,
+# and ships each arch on distroless/static. The VERSION build-arg stamps
+# buildinfo.Version (tag name on tags, short SHA on main, matching
+# release.yml); the provenance/SBOM/cosign steps below already address the
+# multi-arch OCI index digest, like eshu/.github/workflows/docker-publish.yml
+# (provenance + cosign + anchore/sbom-action + actions/attest), so they
+# need no per-arch handling.
 #
 # Fork safety mirrors release.yml: contents: read at the top, secrets
 # only via GITHUB_TOKEN inside the image job, actions pinned by SHA (tag
@@ -108,14 +115,24 @@ jobs:
             type=raw,value=main
             type=raw,value=latest
             type=sha,prefix=sha-,format=long
+      - name: Resolve the version stamp
+        id: version
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="${GITHUB_SHA::12}"
+          fi
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
       - name: Build and push the image
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
+          build-args: VERSION=${{ steps.version.outputs.version }}
           provenance: false
           sbom: false
           tags: |

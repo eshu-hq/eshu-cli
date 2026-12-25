@@ -133,6 +133,11 @@ jobs:
               - '**/*.yaml'
               - '**/*.yml'
               - '*.example.*'
+              # The Dockerfile is a contract-test fixture: its shape is
+              # pinned by TestDockerfileCrossCompilesAndStampsVersion and
+              # TestImageToolchainMatchesGoMod, so a Dockerfile-only edit
+              # must select the test lane (eshu-hq/eshu-cli#82 review P1).
+              - 'Dockerfile'
             # Gate inputs: the race lane enforces the coverage floor, so
             # any edit to the gate script or the Makefile floor/profile
             # wiring must select the race lane (eshu-hq/eshu-cli#35

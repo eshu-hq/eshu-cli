@@ -115,9 +115,8 @@ Put `~/bin` on your `PATH` so the later examples can say plain `eshu`.
 [Release](docs/release.md) also shows how to verify the build
 provenance attestation with `gh attestation verify`.
 
-**Container image** from GHCR. It's `linux/amd64` only, and it holds just
-the `eshu` binary (no shell). On an arm64 host Docker runs it under
-emulation and prints a platform warning:
+**Container image** from GHCR. It ships `linux/amd64` and `linux/arm64`,
+and it holds just the `eshu` binary (no shell):
 
 ```bash
 docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
@@ -135,9 +134,9 @@ docker run --rm \
 ```
 
 (`host.docker.internal` works on Docker Desktop. On Linux, add
-`--add-host=host.docker.internal:host-gateway`.) The image doesn't stamp a
-release version, so `version` prints `Eshu dev` there; check the tag you
-pulled instead.
+`--add-host=host.docker.internal:host-gateway`.) Release-tag images stamp
+that tag into the binary, so `version` prints it; `main` images stamp the
+short commit SHA instead.
 
 **From source**, with Go `1.26.12` (see [`go.mod`](go.mod)) — works on any
 platform supported by Go:

@@ -34,10 +34,10 @@ builds.
 ## Container image
 
 `.github/workflows/image-publish.yml` publishes `ghcr.io/eshu-hq/eshu-cli`
-(`linux/amd64` only). A version tag publishes `:vX.Y.Z`; every push to
-`main` publishes `:main`, `:latest`, and `:sha-<full-sha>`. The image build
-does not stamp `buildinfo.Version`, so `version` prints `Eshu dev` inside
-it.
+(`linux/amd64` and `linux/arm64`). A version tag publishes `:vX.Y.Z`; every
+push to `main` publishes `:main`, `:latest`, and `:sha-<full-sha>`. The
+image build stamps `buildinfo.Version` (tag name on tags, short SHA on
+main), so `version` prints it inside the image.
 
 ```bash
 docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help

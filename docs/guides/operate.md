@@ -14,7 +14,7 @@ go build -o /tmp/eshu ./cmd/eshu
 ```
 
 Or run the published image, which ships just the binary on a distroless
-base with no shell (`linux/amd64` only):
+base with no shell (`linux/amd64` and `linux/arm64`):
 
 ```bash
 docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
