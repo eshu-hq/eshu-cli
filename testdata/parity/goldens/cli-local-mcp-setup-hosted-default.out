@@ -1,0 +1,22 @@
+MCP setup for Cursor
+Add to: .cursor/mcp.json (project) or ~/.cursor/mcp.json (global)
+
+{
+  "mcpServers": {
+    "eshu": {
+      "headers": {
+        "Authorization": "Bearer ${ESHU_MCP_TOKEN}"
+      },
+      "type": "http",
+      "url": "http://localhost:8081/mcp"
+    }
+  }
+}
+
+Create a personal API token in the Eshu console: https://<host>/profile
+(Profile -> API tokens), then export it before launching the client:
+  export ESHU_MCP_TOKEN=...
+The token authenticates you as yourself; it is scoped to your grants.
+
+Notes:
+  - Project scope: .cursor/mcp.json. Global scope: ~/.cursor/mcp.json.

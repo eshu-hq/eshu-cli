@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 
 	resultshape "github.com/eshu-hq/eshu-cli/internal/cli/resultshape"
@@ -35,14 +36,69 @@ func localStdioServerEntry() map[string]any {
 	}
 }
 
-// hostedBaseURL returns the trimmed hosted service base URL, or a placeholder
-// host when none was resolved.
-func hostedBaseURL(req SetupRequest) string {
-	base := strings.TrimRight(strings.TrimSpace(req.ServiceURL), "/")
-	if base == "" {
-		base = "https://your-eshu-host"
+// NormalizeServiceBaseURL returns the hosted MCP service base URL with any
+// trailing /mcp, /mcp/message, slash, query, or fragment stripped so callers
+// can append sibling routes like /.well-known/oauth-protected-resource,
+// /health, or /mcp without doubling paths. Blank input defaults to
+// DefaultHostedServiceURL (http://localhost:8081).
+func NormalizeServiceBaseURL(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return DefaultHostedServiceURL
 	}
-	return base
+	if u, err := url.Parse(trimmed); err == nil && u.Scheme != "" && u.Host != "" {
+		u.RawQuery = ""
+		u.Fragment = ""
+		u.Path = stripMCPPathSuffix(u.Path)
+		return strings.TrimRight(u.String(), "/")
+	}
+	return stripMCPPathSuffix(trimmed)
+}
+
+func stripMCPPathSuffix(p string) string {
+	p = strings.TrimRight(p, "/")
+	switch {
+	case strings.HasSuffix(p, "/mcp/message"):
+		p = strings.TrimSuffix(p, "/mcp/message")
+	case strings.HasSuffix(p, "/mcp"):
+		p = strings.TrimSuffix(p, "/mcp")
+	}
+	return strings.TrimRight(p, "/")
+}
+
+// HostedEndpointURL resolves the Streamable HTTP MCP endpoint (<base>/mcp) for
+// raw without double-appending /mcp when raw already ends with /mcp (or the
+// legacy /mcp/message path). Blank input defaults to DefaultHostedServiceURL.
+// When structured is true, ?shape=structured is attached unless the URL already
+// specifies a shape query parameter.
+func HostedEndpointURL(raw string, structured bool) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		trimmed = DefaultHostedServiceURL
+	}
+	if u, err := url.Parse(trimmed); err == nil && u.Scheme != "" && u.Host != "" {
+		p := strings.TrimRight(u.Path, "/")
+		switch {
+		case strings.HasSuffix(p, "/mcp/message"):
+			p = strings.TrimSuffix(p, "/message")
+		case !strings.HasSuffix(p, "/mcp"):
+			p += "/mcp"
+		}
+		u.Path = p
+		if structured {
+			q := u.Query()
+			if q.Get("shape") == "" {
+				q.Set("shape", string(resultshape.Structured))
+				u.RawQuery = q.Encode()
+			}
+		}
+		return u.String()
+	}
+	endpoint := NormalizeServiceBaseURL(trimmed) + "/mcp"
+	if structured {
+		endpoint += "?shape=" + string(resultshape.Structured)
+	}
+	return endpoint
 }
 
 // hostedServerEntry builds the hosted HTTP server entry. Credential wiring
@@ -50,10 +106,20 @@ func hostedBaseURL(req SetupRequest) string {
 // object with an env-var bearer reference (never the raw secret); SSO posture
 // omits the headers key entirely so the client hits the bare endpoint,
 // receives the RFC 9728 401 challenge, and completes the OAuth flow itself.
+// Antigravity's mcp_config.json uses "serverUrl" for Streamable HTTP without a
+// "type" key; other JSON clients use "type": "http" and "url".
 func hostedServerEntry(p *Platform, req SetupRequest) map[string]any {
-	entry := map[string]any{
-		"type": "http",
-		"url":  hostedMessageURL(p, req),
+	endpoint := hostedEndpointURL(p, req)
+	var entry map[string]any
+	if p != nil && p.Name == "antigravity" {
+		entry = map[string]any{
+			"serverUrl": endpoint,
+		}
+	} else {
+		entry = map[string]any{
+			"type": "http",
+			"url":  endpoint,
+		}
 	}
 	switch req.Posture {
 	case PostureSSO:
@@ -95,15 +161,11 @@ func wantsStructuredShape(p *Platform) bool {
 	return p != nil && resultshape.OrDual(p.ResultShape) == resultshape.Structured
 }
 
-// hostedMessageURL returns the JSON-RPC endpoint URL. A platform that asks for
-// the structured shape carries it as a shape query parameter, which the server
-// honors per request and per SSE session.
-func hostedMessageURL(p *Platform, req SetupRequest) string {
-	url := hostedBaseURL(req) + "/mcp/message"
-	if wantsStructuredShape(p) {
-		url += "?shape=" + string(resultshape.Structured)
-	}
-	return url
+// hostedEndpointURL returns the Streamable HTTP MCP endpoint URL. A platform
+// that asks for the structured shape carries it as a shape query parameter,
+// which the server honors per request and per session.
+func hostedEndpointURL(p *Platform, req SetupRequest) string {
+	return HostedEndpointURL(req.ServiceURL, wantsStructuredShape(p))
 }
 
 // mcpServersJSONSnippet renders the common { "mcpServers": { "eshu": {...} } }
@@ -156,7 +218,7 @@ func codexTOMLSnippet(p *Platform, req SetupRequest) (string, error) {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "[mcp_servers.%s]\n", mcpServerKey)
-	fmt.Fprintf(&b, "url = %q\n", hostedMessageURL(p, req))
+	fmt.Fprintf(&b, "url = %q\n", hostedEndpointURL(p, req))
 	switch req.Posture {
 	case PostureSSO:
 		// URL only; no bearer_token_env_var, no http_headers.

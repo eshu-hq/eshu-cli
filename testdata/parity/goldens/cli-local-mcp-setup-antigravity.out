@@ -1,0 +1,18 @@
+MCP setup for Antigravity
+Add to: ~/.gemini/antigravity/mcp_config.json
+
+{
+  "mcpServers": {
+    "eshu": {
+      "args": [
+        "mcp",
+        "start"
+      ],
+      "command": "eshu"
+    }
+  }
+}
+
+Notes:
+  - Config path: ~/.gemini/antigravity/mcp_config.json (also editable from the MCP servers panel raw config view).
+  - Hosted Streamable HTTP uses "serverUrl" targeting /mcp (standalone eshu-mcp v0.3.0+).

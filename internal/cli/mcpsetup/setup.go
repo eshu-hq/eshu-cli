@@ -15,6 +15,12 @@ import (
 // mcpServerKey is the server name Eshu registers in every MCP client config.
 const mcpServerKey = "eshu"
 
+// DefaultHostedServiceURL is the default hosted MCP service base URL when no
+// --service-url, ESHU_MCP_URL, ESHU_SERVICE_URL, or profile URL is configured.
+// The MCP server listens on port 8081 (not port 8080, which serves eshu-api)
+// and exposes Streamable HTTP at /mcp.
+const DefaultHostedServiceURL = "http://localhost:8081"
+
 // APIKeyEnvVar is the environment variable name an MCP client should reference
 // for the legacy shared admin/dev bearer token (shared-key posture). Setup
 // emits this reference instead of the raw secret whenever the target client
@@ -99,6 +105,19 @@ type Platform struct {
 // file, and token-handling capability.
 func mcpPlatformRegistry() map[string]*Platform {
 	platforms := []*Platform{
+		{
+			Name:                "antigravity",
+			Aliases:             []string{"agy"},
+			DisplayName:         "Antigravity",
+			TargetFile:          "~/.gemini/antigravity/mcp_config.json",
+			SupportsEnvVarToken: true,
+			Writable:            true,
+			snippet:             mcpServersJSONSnippet,
+			notes: []string{
+				"Config path: ~/.gemini/antigravity/mcp_config.json (also editable from the MCP servers panel raw config view).",
+				"Hosted Streamable HTTP uses \"serverUrl\" targeting /mcp (standalone eshu-mcp v0.3.0+).",
+			},
+		},
 		{
 			Name:                "claude",
 			Aliases:             []string{"claude-code", "claudecode"},
@@ -192,14 +211,25 @@ func SupportedPlatformNames() []string {
 	return names
 }
 
+// NormalizePlatform canonicalizes a platform name or alias to its lowercase
+// registry key (defaulting blank input to "generic"). Unknown names are
+// returned trimmed and lowercased so callers can report or resolve them.
+func NormalizePlatform(raw string) string {
+	key := strings.ToLower(strings.TrimSpace(raw))
+	if key == "" {
+		return "generic"
+	}
+	if p, ok := mcpPlatformRegistry()[key]; ok {
+		return p.Name
+	}
+	return key
+}
+
 // ResolvePlatform looks up a platform by canonical name or alias. Lookup is
 // case-insensitive. An unknown platform yields an error listing supported
 // names.
 func ResolvePlatform(raw string) (*Platform, error) {
-	key := strings.ToLower(strings.TrimSpace(raw))
-	if key == "" {
-		key = "generic"
-	}
+	key := NormalizePlatform(raw)
 	registry := mcpPlatformRegistry()
 	if p, ok := registry[key]; ok {
 		return p, nil

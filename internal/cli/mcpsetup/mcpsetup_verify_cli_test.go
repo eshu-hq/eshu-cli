@@ -248,6 +248,47 @@ func TestWriteTargets(t *testing.T) {
 	if err != nil || home == "" || home == string(filepath.Separator) {
 		t.Skip("no usable home dir")
 	}
+	agy, _ := ResolvePlatform("antigravity")
+	wantAgy := filepath.Join(home, ".gemini", "antigravity", "mcp_config.json")
+	if got, err := DefaultWriteTarget(agy); err != nil || got != wantAgy {
+		t.Fatalf("DefaultWriteTarget(antigravity) = %q, %v; want %q", got, err, wantAgy)
+	}
+	origHome := userHomeDir
+	t.Cleanup(func() { userHomeDir = origHome })
+	userHomeDir = func() (string, error) { return "", errors.New("no home") }
+	if _, err := DefaultWriteTarget(agy); err == nil {
+		t.Fatal("DefaultWriteTarget(antigravity, home error) = nil error")
+	}
+	userHomeDir = func() (string, error) { return "  ", nil }
+	if _, err := DefaultWriteTarget(agy); err == nil {
+		t.Fatal("DefaultWriteTarget(antigravity, empty home) = nil error")
+	}
+	userHomeDir = origHome
+
+	agyDir := t.TempDir()
+	agyTarget := filepath.Join(agyDir, "mcp_config.json")
+	if err := os.WriteFile(agyTarget, []byte(`{"mcpServers":{"other":{"serverUrl":"https://other.example/mcp"}}}`), 0o600); err != nil {
+		t.Fatalf("WriteFile = %v", err)
+	}
+	if err := WriteMCPServerConfig(agy, SetupRequest{Mode: ModeHostedHTTP, ServiceURL: "http://localhost:8081/mcp", Posture: PostureToken}, agyTarget); err != nil {
+		t.Fatalf("WriteMCPServerConfig(antigravity) = %v", err)
+	}
+	agyBytes, err := os.ReadFile(agyTarget)
+	if err != nil {
+		t.Fatalf("ReadFile = %v", err)
+	}
+	var agyDoc map[string]any
+	if err := json.Unmarshal(agyBytes, &agyDoc); err != nil {
+		t.Fatalf("Unmarshal = %v", err)
+	}
+	servers := agyDoc["mcpServers"].(map[string]any)
+	if _, ok := servers["other"]; !ok {
+		t.Fatalf("antigravity merge dropped existing server:\n%s", agyBytes)
+	}
+	eshuEntry := servers["eshu"].(map[string]any)
+	if eshuEntry["serverUrl"] != "http://localhost:8081/mcp" {
+		t.Fatalf("antigravity eshu entry = %+v, want serverUrl http://localhost:8081/mcp", eshuEntry)
+	}
 	if got := DescribeWriteTarget(filepath.Join(home, "x", "c.json")); got != filepath.Join("~", "x", "c.json") {
 		t.Fatalf("DescribeWriteTarget = %q", got)
 	}

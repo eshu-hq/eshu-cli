@@ -4,10 +4,18 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"os"
+	"sort"
 	"strings"
+	"text/tabwriter"
 
+	cliconfig "github.com/eshu-hq/eshu-cli/internal/cli/config"
+	"github.com/eshu-hq/eshu-cli/internal/cli/evidredact"
 	"github.com/eshu-hq/eshu-cli/internal/cli/mcpsetup"
 	"github.com/eshu-hq/eshu-sdk/wirecontract"
 	"github.com/spf13/cobra"
@@ -49,8 +57,8 @@ func addMCPSetupFlags(cmd *cobra.Command) {
 }
 
 // newMCPParentCommand builds the `eshu mcp` family: the RUNTIME start
-// launcher stays stubbed, setup runs thin, and tools prints its static
-// pointer.
+// launcher stays stubbed, setup runs thin, and tools queries the Streamable
+// HTTP MCP endpoint.
 func newMCPParentCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "mcp",
@@ -70,15 +78,20 @@ func newMCPParentCommand() *cobra.Command {
 	mcpStartCmd.Flags().String("profile", "", "Runtime profile for a new local owner: local_authoritative (default; embedded NornicDB graph for call-graph and Cypher answers) or local_lightweight (Postgres only, no graph). For a Neo4j-backed authoritative owner, set ESHU_QUERY_PROFILE and ESHU_GRAPH_BACKEND instead.")
 	cmd.AddCommand(mcpStartCmd)
 	cmd.AddCommand(newMCPSetupCmd())
-	mcpToolsCmd := &cobra.Command{
+	cmd.AddCommand(newMCPToolsCmd())
+	return cmd
+}
+
+// newMCPToolsCmd builds the `eshu mcp tools` command.
+func newMCPToolsCmd() *cobra.Command {
+	cmd := &cobra.Command{
 		Use:   "tools",
 		Short: "List available MCP tools",
-		Run: func(cmd *cobra.Command, args []string) {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "MCP tools are served by the Go MCP server.")
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Start the server with 'eshu mcp start' and connect via your IDE.")
-		},
+		Long:  "Query a running Streamable HTTP MCP server (/mcp) and list its advertised tools.",
+		RunE:  runMCPTools,
 	}
-	cmd.AddCommand(mcpToolsCmd)
+	addRemoteFlags(cmd)
+	cmd.Flags().Bool("json", false, "Output tool list as JSON")
 	return cmd
 }
 
@@ -128,9 +141,8 @@ func runMCPSetup(cmd *cobra.Command, args []string) error {
 	req := mcpsetup.SetupRequest{Mode: mcpsetup.ModeLocalStdio}
 	if hosted {
 		req.Mode = mcpsetup.ModeHostedHTTP
-		client := apiClientFromCmd(cmd)
-		req.ServiceURL = client.BaseURL
-		req.APIKey = client.APIKey
+		req.ServiceURL = resolveMCPServiceURL(cmd)
+		req.APIKey = apiClientFromCmd(cmd).APIKey
 	}
 
 	posture, err := mcpsetup.ResolveAuthPosture(authFlag, sharedKey, hosted, mcpsetup.HostedPostureProbe, req.ServiceURL)
@@ -215,18 +227,21 @@ func mcpSetupVerify(cmd *cobra.Command, platform *mcpsetup.Platform, req mcpsetu
 	var querySkipReason string
 	var tools func() []wirecontract.ToolDefinition
 	if req.Mode == mcpsetup.ModeHostedHTTP {
-		client := apiClientFromCmd(cmd)
+		profile, _ := cmd.Flags().GetString("profile")
+		baseURL := mcpsetup.NormalizeServiceBaseURL(req.ServiceURL)
+		endpoint := mcpsetup.HostedEndpointURL(req.ServiceURL, false)
+		client := NewAPIClient(baseURL, req.APIKey, profile)
 		switch req.Posture {
 		case mcpsetup.PostureSSO:
 			querySkipReason = "OAuth is interactive; complete sign-in via your client (e.g. Claude Code /mcp)"
 		case mcpsetup.PostureSharedKey:
 			query = apiQueryProber{client: client}
-			tools = remoteMCPTools(client)
+			tools = remoteMCPTools(cmd.Context(), client, endpoint)
 		default: // mcpsetup.PostureToken
 			if token := strings.TrimSpace(os.Getenv(mcpsetup.MCPTokenEnvVar)); token != "" {
 				client.APIKey = token
 				query = apiQueryProber{client: client}
-				tools = remoteMCPTools(client)
+				tools = remoteMCPTools(cmd.Context(), client, endpoint)
 			} else {
 				querySkipReason = "set " + mcpsetup.MCPTokenEnvVar + " to verify the personal credential"
 			}
@@ -245,27 +260,121 @@ func mcpSetupVerify(cmd *cobra.Command, platform *mcpsetup.Platform, req mcpsetu
 	return nil
 }
 
-// remoteMCPTools returns a tool lister that decodes the deployment's remote
-// tools/list response through wirecontract.ToolDefinition. A transport or
-// protocol failure yields no definitions, which fails the tools-visible stage
-// rather than passing it on stale data.
-func remoteMCPTools(client *APIClient) func() []wirecontract.ToolDefinition {
-	return func() []wirecontract.ToolDefinition {
-		var response struct {
-			Result *struct {
-				Tools []wirecontract.ToolDefinition `json:"tools"`
-			} `json:"result"`
-		}
-		if err := client.Post("/mcp/message",
-			map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
-			&response); err != nil {
-			return nil
-		}
-		if response.Result == nil {
-			return nil
-		}
-		return response.Result.Tools
+// remoteMCPTools returns a tool lister that queries the deployment's
+// Streamable HTTP /mcp endpoint and decodes tools/list via
+// wirecontract.ToolDefinition. A transport or protocol failure yields no
+// definitions, which fails the tools-visible stage rather than passing it on
+// stale data.
+func remoteMCPTools(ctx context.Context, client *APIClient, endpoint string) func() []wirecontract.ToolDefinition {
+	if ctx == nil {
+		ctx = context.Background()
 	}
+	return func() []wirecontract.ToolDefinition {
+		defs, err := mcpsetup.ListRemoteTools(ctx, client.HTTPClient, endpoint, client.APIKey)
+		if err != nil {
+			return nil
+		}
+		return defs
+	}
+}
+
+// resolveMCPServiceURL resolves the target MCP service URL in order:
+// --service-url flag -> ESHU_MCP_URL (config/env) -> ESHU_SERVICE_URL
+// (config/env) -> DefaultHostedServiceURL (http://localhost:8081).
+func resolveMCPServiceURL(cmd *cobra.Command) string {
+	serviceURL, _ := cmd.Flags().GetString("service-url")
+	if v := strings.TrimSpace(serviceURL); v != "" {
+		return v
+	}
+	profile, _ := cmd.Flags().GetString("profile")
+	for _, key := range []string{"ESHU_MCP_URL", "ESHU_SERVICE_URL"} {
+		if v := strings.TrimSpace(cliconfig.ResolveValue(key, profile)); v != "" {
+			return v
+		}
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			return v
+		}
+	}
+	return mcpsetup.DefaultHostedServiceURL
+}
+
+// resolveMCPToolsToken resolves the bearer token for `eshu mcp tools`:
+// --api-key -> ESHU_MCP_TOKEN (config/env) -> ESHU_API_KEY (config/env).
+func resolveMCPToolsToken(cmd *cobra.Command) string {
+	apiKey, _ := cmd.Flags().GetString("api-key")
+	if v := strings.TrimSpace(apiKey); v != "" {
+		return v
+	}
+	profile, _ := cmd.Flags().GetString("profile")
+	for _, key := range []string{mcpsetup.MCPTokenEnvVar, mcpsetup.APIKeyEnvVar} {
+		if v := strings.TrimSpace(cliconfig.ResolveValue(key, profile)); v != "" {
+			return v
+		}
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+func runMCPTools(cmd *cobra.Command, args []string) error {
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	endpoint := mcpsetup.HostedEndpointURL(resolveMCPServiceURL(cmd), false)
+	safeEndpoint := evidredact.Endpoint(endpoint)
+	token := resolveMCPToolsToken(cmd)
+	profile, _ := cmd.Flags().GetString("profile")
+	client := NewAPIClient(mcpsetup.NormalizeServiceBaseURL(endpoint), token, profile)
+
+	tools, err := mcpsetup.ListRemoteTools(ctx, client.HTTPClient, endpoint, token)
+	if err != nil {
+		var httpErr *mcpsetup.MCPHTTPError
+		if errors.As(err, &httpErr) && (httpErr.StatusCode == http.StatusUnauthorized || httpErr.StatusCode == http.StatusForbidden) {
+			return fmt.Errorf("could not list MCP tools from %s: %w\nSet %s or pass --api-key to authenticate, or check --service-url / ESHU_MCP_URL",
+				safeEndpoint, err, mcpsetup.MCPTokenEnvVar)
+		}
+		return fmt.Errorf("could not list MCP tools from %s: %w\nMake sure eshu-mcp is running, pass --service-url <url> (or set ESHU_MCP_URL), or run 'eshu mcp setup --platform <client>' for local stdio MCP",
+			safeEndpoint, err)
+	}
+
+	sort.Slice(tools, func(i, j int) bool {
+		return tools[i].Name < tools[j].Name
+	})
+
+	asJSON, _ := cmd.Flags().GetBool("json")
+	if asJSON {
+		enc := json.NewEncoder(cmd.OutOrStdout())
+		enc.SetIndent("", "  ")
+		enc.SetEscapeHTML(false)
+		return enc.Encode(struct {
+			Endpoint string                        `json:"endpoint"`
+			Count    int                           `json:"count"`
+			Tools    []wirecontract.ToolDefinition `json:"tools"`
+		}{
+			Endpoint: safeEndpoint,
+			Count:    len(tools),
+			Tools:    tools,
+		})
+	}
+
+	if len(tools) == 0 {
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "No MCP tools advertised by %s (0 tools).\n", safeEndpoint)
+		return nil
+	}
+
+	_, _ = fmt.Fprintf(cmd.OutOrStdout(), "MCP tools (%d) from %s:\n\n", len(tools), safeEndpoint)
+	tw := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
+	for _, tool := range tools {
+		_, _ = fmt.Fprintf(tw, "%s\t%s\n", tool.Name, firstLine(tool.Description))
+	}
+	return tw.Flush()
+}
+
+func firstLine(s string) string {
+	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
+	return strings.TrimSpace(line)
 }
 
 // apiHealthProber probes the hosted API /health endpoint via the shared

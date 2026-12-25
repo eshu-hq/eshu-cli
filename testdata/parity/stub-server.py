@@ -72,22 +72,41 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
 
-        # Tier-2: MCP tools/list answers the deployment's tool surface, decoded
-        # by the thin CLI via wirecontract.ToolDefinition.
-        if self.path == "/mcp/message" and '"method":"tools/list"' in body.replace(" ", ""):
-            return self._send(
-                200,
-                {
-                    "jsonrpc": "2.0",
-                    "id": 1,
-                    "result": {
-                        "tools": [
-                            {"name": "find_tool", "description": "find", "inputSchema": {"type": "object"}},
-                            {"name": "call_tool", "description": "call", "inputSchema": {"type": "object"}},
-                        ]
+        # Tier-2 / #13284: MCP Streamable HTTP (/mcp) and legacy (/mcp/message)
+        # answer initialize, notifications/initialized, DELETE, and tools/list,
+        # decoded by the thin CLI via wirecontract.ToolDefinition.
+        if self.path in ("/mcp", "/mcp/message"):
+            if self.command == "DELETE":
+                self.send_response(204)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            compact = body.replace(" ", "")
+            if '"method":"initialize"' in compact:
+                return self._send(
+                    200,
+                    {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-03-26"}},
+                    extra_headers={"Mcp-Session-Id": "parity-session"},
+                )
+            if '"method":"notifications/initialized"' in compact:
+                self.send_response(202)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if '"method":"tools/list"' in compact:
+                return self._send(
+                    200,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "result": {
+                            "tools": [
+                                {"name": "find_tool", "description": "find", "inputSchema": {"type": "object"}},
+                                {"name": "call_tool", "description": "call", "inputSchema": {"type": "object"}},
+                            ]
+                        },
                     },
-                },
-            )
+                )
 
         # Tier-2: S4 CLI-support endpoints serve pre-generated fixtures. The
         # validate fixture keys on the bundle marker; the strict (require
@@ -127,11 +146,14 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = do_POST = do_PUT = do_DELETE = _handle
 
-    def _send(self, status, obj):
+    def _send(self, status, obj, extra_headers=None):
         payload = json.dumps(obj).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
         self.end_headers()
         self.wfile.write(payload)
 

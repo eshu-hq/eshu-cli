@@ -1,0 +1,15 @@
+Query a running Streamable HTTP MCP server (/mcp) and list its advertised tools.
+
+Usage:
+  eshu mcp tools [flags]
+
+Flags:
+      --api-key string       API key for authentication
+  -h, --help                 help for tools
+      --json                 Output tool list as JSON
+      --profile string       Config profile name
+      --service-url string   API service URL (overrides config)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

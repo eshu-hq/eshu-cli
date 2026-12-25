@@ -26,7 +26,7 @@ func TestProbeSSO(t *testing.T) {
 	var path string
 	server := probeServer(t, http.StatusOK, `{"resource":"https://h","authorization_servers":["https://idp"],"eshu_preregistered_client_id":"cid-1"}`, &path)
 	defer server.Close()
-	got := HostedPostureProbe(server.URL + "/ ")
+	got := HostedPostureProbe(server.URL + "/mcp/ ")
 	if got.Posture != PostureSSO {
 		t.Fatalf("probe = %+v, want SSO", got)
 	}
@@ -140,7 +140,7 @@ func TestResolveAuthPostureProbePaths(t *testing.T) {
 }
 
 func TestPlatformRegistry(t *testing.T) {
-	if got := SupportedPlatformNames(); strings.Join(got, ",") != "claude,codex,cursor,generic,vscode" {
+	if got := SupportedPlatformNames(); strings.Join(got, ",") != "antigravity,claude,codex,cursor,generic,vscode" {
 		t.Fatalf("SupportedPlatformNames = %v", got)
 	}
 	claude, err := ResolvePlatform("Claude")
@@ -151,12 +151,76 @@ func TestPlatformRegistry(t *testing.T) {
 	if err != nil || alias.DisplayName != claude.DisplayName {
 		t.Fatalf("ResolvePlatform(alias) = %+v, %v", alias, err)
 	}
+	agy, err := ResolvePlatform("Antigravity")
+	if err != nil || agy.Name != "antigravity" || !agy.Writable {
+		t.Fatalf("ResolvePlatform(antigravity) = %+v, %v", agy, err)
+	}
+	agyAlias, err := ResolvePlatform("agy")
+	if err != nil || agyAlias.Name != "antigravity" {
+		t.Fatalf("ResolvePlatform(agy) = %+v, %v", agyAlias, err)
+	}
+	for raw, want := range map[string]string{
+		"Antigravity": "antigravity",
+		"agy":         "antigravity",
+		"claude-code": "claude",
+		"  ":          "generic",
+		"Unknown":     "unknown",
+	} {
+		if got := NormalizePlatform(raw); got != want {
+			t.Fatalf("NormalizePlatform(%q) = %q, want %q", raw, got, want)
+		}
+	}
 	generic, err := ResolvePlatform("  ")
 	if err != nil || generic.Name != "generic" {
 		t.Fatalf("ResolvePlatform(blank) = %+v, %v", generic, err)
 	}
-	if _, err := ResolvePlatform("nope"); err == nil || !strings.Contains(err.Error(), "claude") {
+	if _, err := ResolvePlatform("nope"); err == nil || !strings.Contains(err.Error(), "antigravity") {
 		t.Fatalf("ResolvePlatform(nope) = %v, want supported-names error", err)
+	}
+}
+
+func TestHostedURLNormalization(t *testing.T) {
+	baseCases := []struct {
+		raw  string
+		want string
+	}{
+		{"", "http://localhost:8081"},
+		{"  ", "http://localhost:8081"},
+		{"http://my-host:8081", "http://my-host:8081"},
+		{"http://my-host:8081/", "http://my-host:8081"},
+		{"http://my-host:8081/mcp", "http://my-host:8081"},
+		{"http://my-host:8081/mcp/", "http://my-host:8081"},
+		{"http://my-host:8081/mcp/message", "http://my-host:8081"},
+		{"https://example.com/proxy/mcp?shape=structured", "https://example.com/proxy"},
+		{"not-a-scheme/mcp/", "not-a-scheme"},
+		{"not-a-scheme/mcp/message", "not-a-scheme"},
+	}
+	for _, tc := range baseCases {
+		if got := NormalizeServiceBaseURL(tc.raw); got != tc.want {
+			t.Errorf("NormalizeServiceBaseURL(%q) = %q, want %q", tc.raw, got, tc.want)
+		}
+	}
+
+	endpointCases := []struct {
+		raw        string
+		structured bool
+		want       string
+	}{
+		{"", false, "http://localhost:8081/mcp"},
+		{"", true, "http://localhost:8081/mcp?shape=structured"},
+		{"http://my-host:8081", false, "http://my-host:8081/mcp"},
+		{"http://my-host:8081/", false, "http://my-host:8081/mcp"},
+		{"http://my-host:8081/mcp", false, "http://my-host:8081/mcp"},
+		{"http://my-host:8081/mcp/", true, "http://my-host:8081/mcp?shape=structured"},
+		{"http://my-host:8081/mcp/message", false, "http://my-host:8081/mcp"},
+		{"https://example.com/proxy/mcp?surface=router", true, "https://example.com/proxy/mcp?shape=structured&surface=router"},
+		{"https://example.com/mcp?shape=dual", true, "https://example.com/mcp?shape=dual"},
+		{"not-a-scheme", true, "not-a-scheme/mcp?shape=structured"},
+	}
+	for _, tc := range endpointCases {
+		if got := HostedEndpointURL(tc.raw, tc.structured); got != tc.want {
+			t.Errorf("HostedEndpointURL(%q, %v) = %q, want %q", tc.raw, tc.structured, got, tc.want)
+		}
 	}
 }
 
@@ -197,20 +261,52 @@ func TestSnippets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderSetupSnippet = %v", err)
 	}
-	for _, want := range []string{"https://eshu.example/mcp/message?shape=structured", "${ESHU_MCP_TOKEN}", "export ESHU_MCP_TOKEN=..."} {
+	for _, want := range []string{"https://eshu.example/mcp?shape=structured", "${ESHU_MCP_TOKEN}", "export ESHU_MCP_TOKEN=..."} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("hosted snippet missing %q in:\n%s", want, out)
 		}
 	}
 	cursor, _ := ResolvePlatform("cursor")
 	out, err = RenderSetupSnippet(cursor, hostedReq(PostureToken))
-	if err != nil || strings.Contains(out, "?shape=") {
+	if err != nil || strings.Contains(out, "?shape=") || !strings.Contains(out, `"url": "https://eshu.example/mcp"`) {
 		t.Fatalf("cursor snippet = %v in:\n%s", err, out)
 	}
 	vscode, _ := ResolvePlatform("vscode")
 	out, err = RenderSetupSnippet(vscode, hostedReq(PostureToken))
-	if err != nil || !strings.Contains(out, `"servers"`) || strings.Contains(out, `"mcpServers"`) {
+	if err != nil || !strings.Contains(out, `"servers"`) || strings.Contains(out, `"mcpServers"`) || !strings.Contains(out, `"url": "https://eshu.example/mcp"`) {
 		t.Fatalf("vscode snippet = %v in:\n%s", err, out)
+	}
+	agy, _ := ResolvePlatform("antigravity")
+	out, err = RenderSetupSnippet(agy, SetupRequest{Mode: ModeLocalStdio})
+	if err != nil {
+		t.Fatalf("RenderSetupSnippet(antigravity stdio) = %v", err)
+	}
+	for _, want := range []string{"MCP setup for Antigravity", "~/.gemini/antigravity/mcp_config.json", `"mcpServers"`, `"command": "eshu"`} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("antigravity stdio snippet missing %q in:\n%s", want, out)
+		}
+	}
+	out, err = RenderSetupSnippet(agy, SetupRequest{Mode: ModeHostedHTTP, Posture: PostureToken})
+	if err != nil {
+		t.Fatalf("RenderSetupSnippet(antigravity hosted) = %v", err)
+	}
+	for _, want := range []string{`"serverUrl": "http://localhost:8081/mcp"`, `"Authorization": "Bearer ${ESHU_MCP_TOKEN}"`} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("antigravity hosted snippet missing %q in:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, `"type"`) || strings.Contains(out, `"url"`) {
+		t.Fatalf("antigravity hosted snippet should use serverUrl without type/url:\n%s", out)
+	}
+	out, err = RenderSetupSnippet(agy, hostedReq(PostureSSO))
+	if err != nil || strings.Contains(out, "headers") || !strings.Contains(out, `"serverUrl": "https://eshu.example/mcp"`) {
+		t.Fatalf("antigravity SSO snippet = %v in:\n%s", err, out)
+	}
+	agyShared := hostedReq(PostureSharedKey)
+	agyShared.APIKey = "C4N4RY-shared-value"
+	out, err = RenderSetupSnippet(agy, agyShared)
+	if err != nil || strings.Contains(out, agyShared.APIKey) || !strings.Contains(out, `"Authorization": "Bearer ${ESHU_API_KEY}"`) {
+		t.Fatalf("antigravity shared-key snippet = %v in:\n%s", err, out)
 	}
 }
 
@@ -255,7 +351,7 @@ func TestSnippetCredentialWiring(t *testing.T) {
 	}
 	empty := SetupRequest{Mode: ModeHostedHTTP}
 	out, err = RenderSetupSnippet(claude, empty)
-	if err != nil || !strings.Contains(out, "https://your-eshu-host/mcp/message") {
-		t.Fatalf("placeholder snippet = %v in:\n%s", err, out)
+	if err != nil || !strings.Contains(out, "http://localhost:8081/mcp?shape=structured") {
+		t.Fatalf("default hosted snippet = %v in:\n%s", err, out)
 	}
 }

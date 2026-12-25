@@ -97,7 +97,7 @@ func HostedPostureProbe(baseURL string) PostureProbeResult {
 // config against a token-only deployment) never happens from auto-detect,
 // only from an explicit --auth sso.
 func probeAuthPosture(client *http.Client, baseURL string) PostureProbeResult {
-	base := strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	base := NormalizeServiceBaseURL(baseURL)
 	url := base + "/.well-known/oauth-protected-resource"
 
 	resp, err := client.Get(url) // #nosec G107 -- url is operator-supplied --service-url, not request-controlled
