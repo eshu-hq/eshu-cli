@@ -51,6 +51,19 @@ By design, and only these:
   purely local, read-only, and makes no network or disk writes. See
   `cmd/eshu/assistant.go`, `internal/cli/assistantguidance/`, and
   `internal/cli/hookpreflight/`.
+- `eshu vuln-scan repo [path]` runs against a configured service URL
+  (`--service-url` / `ESHU_SERVICE_URL`) over HTTP when one is set.
+  When no service URL is configured, it negotiates the core
+  `local-host/v1` subprocess boundary (`internal/cli/localhost`) with
+  the core `eshu` binary (`ESHU_LOCAL_HOST_BIN`, `eshu-core`, or
+  non-self `eshu` on `PATH`): it verifies `local-host handshake`,
+  starts `local-host session`, reads one bounded redacted JSON
+  discovery record containing only a loopback `api_url` and metadata,
+  delegates `bootstrap-index` back to the core binary, queries the
+  loopback API over HTTP, and shuts the session down via stdin EOF /
+  `SIGTERM`. Zero database, graph, or supervisor packages or
+  credentials enter `eshu-cli`. See `cmd/eshu/vuln_scan.go` and
+  `internal/cli/localhost/`.
 - `eshu demo up|status|down` drives `docker compose` against an
   operator-supplied `docker-compose.demo.yaml` (or
   `compose/docker-compose.demo.yaml` inside an `eshu-deploy` checkout,

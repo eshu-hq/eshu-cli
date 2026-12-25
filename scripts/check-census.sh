@@ -62,6 +62,7 @@ check_count cli/firstrunbench 7
 check_count cli/demo 8
 check_count cli/docsverify 1
 check_count cli/hosted 12
+check_count cli/localhost 1
 check_count cli/assistantguidance 6
 check_count cli/hookpreflight 1
 check_count cli/procexec 1

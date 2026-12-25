@@ -4,17 +4,59 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
+	"sync"
 
 	cliconfig "github.com/eshu-hq/eshu-cli/internal/cli/config"
+	"github.com/eshu-hq/eshu-cli/internal/cli/localhost"
 	"github.com/eshu-hq/eshu-cli/internal/cli/scan"
 	"github.com/eshu-hq/eshu-cli/internal/cli/vulnscan"
 	"github.com/eshu-hq/eshu-cli/internal/vulnerabilityparityproof"
 	"github.com/spf13/cobra"
 )
+
+type synchronizedWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (s *synchronizedWriter) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.w.Write(p)
+}
+
+type vulnScanLocalRuntime struct {
+	APIURL       string
+	CoreBinary   string
+	RunBootstrap func(ctx context.Context, binary string, args []string, env []string, stdout, stderr io.Writer) error
+	Close        func() error
+}
+
+// prepareLocalHostSessionFn starts a local-host/v1 session against the core
+// binary when no service URL is configured. Tests replace it to stay hermetic.
+var prepareLocalHostSessionFn = prepareLocalHostSession
+
+func prepareLocalHostSession(ctx context.Context, workspaceRoot string, stderr io.Writer) (*vulnScanLocalRuntime, error) {
+	session, err := localhost.StartSession(ctx, localhost.StartOptions{
+		WorkspaceRoot: workspaceRoot,
+		Stderr:        stderr,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &vulnScanLocalRuntime{
+		APIURL:       session.APIURL,
+		CoreBinary:   session.CoreBinary,
+		RunBootstrap: session.RunBootstrap,
+		Close:        session.Close,
+	}, nil
+}
 
 func init() {
 	vulnScanCmd := &cobra.Command{
@@ -61,29 +103,64 @@ func runVulnScanRepo(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
-	if !vulnScanHasConfiguredServiceURL(cmd) {
-		return fmt.Errorf(
-			"vuln-scan repo requires a configured Eshu service URL (local runtime auto-start is gated on local-host/v1): " +
-				"start an Eshu stack (for example, 'eshu graph start' from the core binary or Docker Compose via eshu-deploy) " +
-				"and pass --service-url <url> or set ESHU_SERVICE_URL",
-		)
-	}
-	client := apiClientFromCmd(cmd)
-	// Guard the CONCRETE pointer, not RepoDeps.Client. A nil *APIClient boxed
-	// into the RepoClient interface is a non-nil interface value, so vulnscan's
-	// own nil check cannot see it and reposelector.Resolve would panic inside
-	// APIClient.do -- the failure missingAPIClientError exists to prevent.
-	if client == nil {
-		return fmt.Errorf("resolve scanned repository: %w",
-			missingAPIClientError(opts.Scan.Target.Root))
+	var (
+		client            *APIClient
+		scanRuntime       scan.Runtime
+		closeLocalRuntime func() error
+		stderr            = cmd.ErrOrStderr()
+	)
+	if vulnScanHasConfiguredServiceURL(cmd) {
+		client = apiClientFromCmd(cmd)
+		// Guard the CONCRETE pointer, not RepoDeps.Client. A nil *APIClient boxed
+		// into the RepoClient interface is a non-nil interface value, so vulnscan's
+		// own nil check cannot see it and reposelector.Resolve would panic inside
+		// APIClient.do -- the failure missingAPIClientError exists to prevent.
+		if client == nil {
+			return fmt.Errorf("resolve scanned repository: %w",
+				missingAPIClientError(opts.Scan.Target.Root))
+		}
+		scanRuntime = scanRuntimeFor(client)
+	} else {
+		stderr = &synchronizedWriter{w: stderr}
+		localRuntime, err := prepareLocalHostSessionFn(cmd.Context(), opts.Scan.Target.Root, stderr)
+		if err != nil {
+			return err
+		}
+		handedOff := false
+		defer func() {
+			if !handedOff && localRuntime != nil && localRuntime.Close != nil {
+				_ = localRuntime.Close()
+			}
+		}()
+		if localRuntime == nil || strings.TrimSpace(localRuntime.APIURL) == "" {
+			return fmt.Errorf("local-host session returned empty API URL")
+		}
+		apiKey, _ := cmd.Flags().GetString("api-key")
+		profile, _ := cmd.Flags().GetString("profile")
+		client = NewAPIClient(localRuntime.APIURL, apiKey, profile)
+		scanRuntime = scanRuntimeFor(client)
+		scanRuntime.RunBootstrap = localRuntime.RunBootstrap
+		bootstrapBinary := strings.TrimSpace(localRuntime.CoreBinary)
+		if bootstrapBinary == "" {
+			bootstrapBinary = "eshu-bootstrap-index"
+		}
+		scanRuntime.LookPath = func(file string) (string, error) {
+			if file == "eshu-bootstrap-index" {
+				return bootstrapBinary, nil
+			}
+			return "", fmt.Errorf("unexpected bootstrap binary lookup %q", file)
+		}
+		closeLocalRuntime = localRuntime.Close
+		handedOff = true
 	}
 	deps := vulnscan.RepoDeps{
-		Client:      client,
-		ServiceURL:  client.BaseURL,
-		ScanRuntime: scanRuntimeFor(client),
-		Stdout:      cmd.OutOrStdout(),
-		Stderr:      cmd.ErrOrStderr(),
-		StartedAt:   startedAt,
+		Client:            client,
+		ServiceURL:        client.BaseURL,
+		ScanRuntime:       scanRuntime,
+		Stdout:            cmd.OutOrStdout(),
+		Stderr:            stderr,
+		StartedAt:         startedAt,
+		CloseLocalRuntime: closeLocalRuntime,
 	}
 	return vulnScanRunError(vulnscan.RunRepo(cmd.Context(), deps, opts))
 }

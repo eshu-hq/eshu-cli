@@ -113,8 +113,9 @@ type Options struct {
 	// Target is the resolved source being scanned.
 	Target Target
 	// RuntimeEnv, when non-empty, replaces the process environment as the
-	// bootstrap child's base. The vuln-scan local runtime uses it to hand the
-	// child an owner-managed Postgres and graph endpoint.
+	// bootstrap child's base. In eshu-cli, vuln-scan local runtime delegates
+	// bootstrap-index through core's local-host/v1 subprocess protocol rather
+	// than passing database credentials through RuntimeEnv.
 	RuntimeEnv []string
 }
 

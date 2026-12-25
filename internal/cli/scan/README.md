@@ -69,8 +69,10 @@ stderr, which `Execute` streams straight through to the writers it was handed.
   `Environ` is rejected specifically because an empty base environment silently
   strips `PATH` from the bootstrap child.
 - **`Options.RuntimeEnv` replaces the base environment rather than merging with
-  it.** A caller supplying it (the vuln-scan local runtime) is describing a
-  complete, deliberately isolated child. The scan overrides still win.
+  it.** A caller supplying it is describing a complete, deliberately isolated
+  child environment; the scan overrides still win. In `eshu-cli`, `vuln-scan
+  repo` delegates local-runtime bootstrap execution through core's
+  `local-host/v1` subprocess protocol instead of populating `RuntimeEnv`.
 - **The readiness deadline runs from the scan's start, not the poll loop's.**
   The bootstrap child's runtime counts against `Options.Timeout` instead of
   resetting it.
@@ -82,5 +84,5 @@ stderr, which `Execute` streams straight through to the writers it was handed.
 
 ## Related docs
 
-- [`cmd/eshu/scan_helpers.go`](../../../cmd/eshu/scan_helpers.go) — flag wiring
-  and `defaultScanRuntime` shared with `eshu vuln-scan repo`.
+- [`cmd/eshu/scan.go`](../../../cmd/eshu/scan.go) — flag wiring and
+  `defaultScanRuntime` shared with `eshu vuln-scan repo`.

@@ -36,8 +36,10 @@ func newTestVulnScanParityCmd() *cobra.Command {
 	return cmd
 }
 
-func TestVulnScanRepo_FailsClosedWithoutConfiguredServiceURL(t *testing.T) {
+func TestVulnScanRepo_FailsClosedWithoutConfiguredServiceURLOrCoreBinary(t *testing.T) {
 	t.Setenv("ESHU_SERVICE_URL", "")
+	t.Setenv("ESHU_LOCAL_HOST_BIN", "")
+	t.Setenv("PATH", t.TempDir())
 	t.Setenv("ESHU_HOME", t.TempDir())
 
 	repoDir := t.TempDir()
@@ -47,10 +49,10 @@ func TestVulnScanRepo_FailsClosedWithoutConfiguredServiceURL(t *testing.T) {
 
 	err := runVulnScanRepo(cmd, []string{repoDir})
 	if err == nil {
-		t.Fatal("expected fail-closed error when no service URL is configured")
+		t.Fatal("expected fail-closed error when no service URL and no core binary are available")
 	}
 	msg := err.Error()
-	for _, want := range []string{"--service-url", "ESHU_SERVICE_URL", "local-host/v1"} {
+	for _, want := range []string{"--service-url", "ESHU_SERVICE_URL", "ESHU_LOCAL_HOST_BIN", "local-host/v1"} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("error %q missing %q", msg, want)
 		}

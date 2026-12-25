@@ -24,9 +24,15 @@ handles at all. Local disk or subprocess actions happen only where
 explicitly named by design:
 `install nornicdb`, the `index` and `scan` hand-offs to
 `eshu-bootstrap-index` (plus `first-run` reusing `scan`),
-`config set`, `mcp setup --write`, `assistant install/uninstall` (writing managed guidance blocks in project
-assistant instruction files), `docs verify` (read-only local Markdown,
-Terraform, and container-image file scanning against embedded
+`vuln-scan repo` local runtime auto-start via the core `local-host/v1`
+subprocess wire protocol (`internal/cli/localhost`, which receives only a
+redacted loopback `api_url` discovery record and delegates
+`bootstrap-index` back to the core binary so zero DB/graph imports or
+credentials enter `eshu-cli`),
+`config set`, `mcp setup --write`, `assistant install/uninstall`
+(writing managed guidance blocks in project assistant instruction
+files), `docs verify` (read-only local Markdown, Terraform, and
+container-image file scanning against embedded
 `specs/docs-truth-surface.v1.json` plus optional HTTP API image checks;
 `--persist` stays core-internal), and `demo` (`docker compose` exec
 against an operator-supplied `docker-compose.demo.yaml` overlay plus

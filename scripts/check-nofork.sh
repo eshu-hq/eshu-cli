@@ -88,7 +88,7 @@ moved_files() {
         cmd/eshu/investigation_cmd.go | cmd/eshu/investigation_cmd_families_test.go | cmd/eshu/investigation_cmd_test.go | cmd/eshu/investigation_render_contract_test.go | \
         cmd/eshu/competitive_parity_cmd.go | cmd/eshu/competitive_parity_cmd_test.go | \
         cmd/eshu/command_tree_test.go | \
-        cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | \
+        cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | cmd/eshu/vuln_scan_test.go | \
         internal/apicontract/* | \
         internal/capabilitycatalog/* | \
         internal/competitiveparity/* | \
@@ -108,6 +108,7 @@ moved_files() {
         internal/cli/hookpreflight/* | \
         internal/cli/hosted/* | \
         internal/cli/investigation/* | \
+        internal/cli/localhost/* | \
         internal/cli/procexec/* | \
         internal/cli/scan/* | \
         internal/cli/vulnscan/* | \
