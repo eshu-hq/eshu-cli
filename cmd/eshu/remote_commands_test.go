@@ -208,12 +208,14 @@ func TestRunIndexStatusHonorsRemoteFlags(t *testing.T) {
 	t.Setenv("ESHU_API_KEY", "wrong-env-key")
 	t.Setenv("HOME", t.TempDir())
 
+	const wantKey = "flag-override-key"
+
 	cmd := &cobra.Command{}
 	addRemoteFlags(cmd)
 	if err := cmd.Flags().Set("service-url", server.URL); err != nil {
 		t.Fatalf("Set(service-url) error = %v, want nil", err)
 	}
-	if err := cmd.Flags().Set("api-key", "flag-secret-token"); err != nil {
+	if err := cmd.Flags().Set("api-key", wantKey); err != nil {
 		t.Fatalf("Set(api-key) error = %v, want nil", err)
 	}
 
@@ -226,8 +228,8 @@ func TestRunIndexStatusHonorsRemoteFlags(t *testing.T) {
 	if got, want := gotPath, "/api/v0/index-status"; got != want {
 		t.Fatalf("request path = %q, want %q", got, want)
 	}
-	if got, want := gotAuth, "Bearer flag-secret-token"; got != want {
-		t.Fatalf("Authorization header = %q, want %q", got, want)
+	if gotAuth != "Bearer "+wantKey {
+		t.Fatalf("Authorization header = %q, want %q", gotAuth, "Bearer "+wantKey)
 	}
 }
 
