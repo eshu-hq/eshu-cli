@@ -42,7 +42,7 @@ environment this package reads.
 
 ## Dependencies
 
-One internal package: `internal/cli/apierr` for HTTP status classification.
+One internal package: `internal/cli/procexec` for `MergeEnvironment`.
 Workspace-root detection and managed-home path resolution live in stdlib-only
 `workspace.go` in this package (following `internal/cli/graphinstall`
 precedent), so `eshu-cli` pulls in zero core storage, `eshulocal`,
