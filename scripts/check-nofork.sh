@@ -86,8 +86,6 @@ moved_files() {
         cmd/eshu/command_tree_test.go | \
         cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | \
         internal/apicontract/* | \
-        internal/apicontract/playbook/* | \
-        internal/apicontract/toolcatalog/* | \
         internal/runtime/profile/* | \
         internal/cli/assistantguidance/* | \
         internal/cli/demo/* | \
