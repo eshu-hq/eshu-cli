@@ -15,6 +15,8 @@ import (
 // The stub-server AUTH log is gitignored, so without this test the 22/22
 // count has no committed provenance.
 func TestAPIClientSendsBearerToken(t *testing.T) {
+	const token = "test-token"
+
 	var gotAuth []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = append(gotAuth, r.Header.Get("Authorization"))
@@ -23,7 +25,7 @@ func TestAPIClientSendsBearerToken(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	client := NewAPIClient(srv.URL, "test-token", "")
+	client := NewAPIClient(srv.URL, token, "")
 	var result map[string]any
 	if err := client.Get("/api/v0/repositories", &result); err != nil {
 		t.Fatalf("Get() error = %v, want nil", err)
@@ -31,8 +33,8 @@ func TestAPIClientSendsBearerToken(t *testing.T) {
 	if len(gotAuth) != 1 {
 		t.Fatalf("server saw %d requests, want 1", len(gotAuth))
 	}
-	if want := "Bearer test-token"; gotAuth[0] != want {
-		t.Fatalf("Authorization = %q, want %q", gotAuth[0], want)
+	if gotAuth[0] != "Bearer "+token {
+		t.Fatalf("Authorization = %q, want %q", gotAuth[0], "Bearer "+token)
 	}
 }
 

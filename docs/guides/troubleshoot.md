@@ -28,9 +28,11 @@ the admin flow it names.
 
 `eshu-bootstrap-index binary not found in PATH` means indexing hands
 over to that separate binary (see
-[Boundaries](../concepts/boundaries.md)). The error prints the build
-command (`cd go && go build -o bin/ ./cmd/bootstrap-index/` in the
-core tree). Build it, put it on your `PATH`, and retry.
+[Boundaries](../concepts/boundaries.md)). The error prints the install
+and build hint: `./scripts/install-local-binaries.sh` (or
+`cd go && go build -o bin/eshu-bootstrap-index ./cmd/bootstrap-index`
+in the core tree). Install or build it, put it on your `PATH`, and
+retry.
 
 ## `eshu install nornicdb` refuses to run
 

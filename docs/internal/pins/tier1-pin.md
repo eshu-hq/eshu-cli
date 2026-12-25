@@ -20,7 +20,12 @@ repointing `github.com/eshu-hq/eshu/go/internal` ->
 MCP-onboarding `Long` reword so root help no longer routes through the
 stubbed `mcp` family (eshu-hq/eshu-cli#23);
 `cmd/eshu/output.go`: `//nolint:unused` freeze annotations on the three
-helpers whose Tier-2/3 callers land with later tiers). The exact recorded
+helpers whose Tier-2/3 callers land with later tiers). Post-`v0.1.1`
+EXTRACT-class security/correctness fixes synced from `eshu` `origin/main`
+are recorded in the same delta patches (`internal/cli/config/env.go`:
+`#10203` L2 `loadWithError()` + L3 crash-atomic `write()` from `136ef12236`;
+`cmd/eshu/basic.go`: `runIndexStatus` `apiClientFromCmd(cmd)` + `runIndex`
+hint + gosec comment from `ae06199fea`/`1a12b1b93c`). The exact recorded
 diffs live in `testdata/parity/deltas/<path>.patch` (stable `core/` /
 `dest/` labels); `check-nofork.sh --fetch` requires the live diff to equal
 the committed patch byte-for-byte, so any unrecorded hunk fails closed.
@@ -51,7 +56,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | Destination path | Core path at pin | sha256 (destination bytes) |
 | --- | --- | --- |
 | `cmd/eshu/analyze.go` | `go/cmd/eshu/analyze.go` | 080289033de6ddb7ca522a206b7238256248b6ef5c529f3a49779efb42e815c7 |
-| `cmd/eshu/basic.go` | `go/cmd/eshu/basic.go` | 8e3b833d17f337dce6ce40d2aa9b08ef5bc0b0a6067abbad8c26ac933689c391 |
+| `cmd/eshu/basic.go` | `go/cmd/eshu/basic.go` | 81307c2af20c18cfa21ce234ac1889b5814e6013b82ea6e6e2299f6746f0688a |
 | `cmd/eshu/change_impact.go` | `go/cmd/eshu/change_impact.go` | 595c4f2aed7ea8ec1003fb00f22cdf7efb349c8b133306df4ba59e50d4f662e3 |
 | `cmd/eshu/client.go` | `go/cmd/eshu/client.go` | fe8a75e504753c3ab2fcfadd4dba0c3673357c03542ab96b7355e6aaf58e1f51 |
 | `cmd/eshu/contract.go` | `go/cmd/eshu/contract.go` | 8220b72fb675f17f1e31e022fa9327542c184b324eafb386796ed63480f89132 |
@@ -79,7 +84,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `internal/cli/change/request.go` | `go/internal/cli/change/request.go` | 42558831fb485280741cfdd5f0d52af46de2af318b01c7ee5430215c53d67aa0 |
 | `internal/cli/config/backend.go` | `go/internal/cli/config/backend.go` | 41e3bf7aec6f7ee4a74420098a0d6b61ed54fed7612301c52df31d0d4a9aa7d9 |
 | `internal/cli/config/doc.go` | `go/internal/cli/config/doc.go` | 49632c472da719d977cd3b3fcec7c8c1fe08997cbd01ef892d4b5db4962b18ce |
-| `internal/cli/config/env.go` | `go/internal/cli/config/env.go` | c8d0b5454889b7b264c18f733567b3feeb5add4b9a210cafedbdde7a80ff2cc6 |
+| `internal/cli/config/env.go` | `go/internal/cli/config/env.go` | 963aa4a645d02a42edcf6abd80ebf8f9efa87c5082e4d9b5eed3b37e01bea285 |
 | `internal/cli/config/validate.go` | `go/internal/cli/config/validate.go` | 585dcf8beedc76a2cec9cdfc30a227623fce0667fb9babfd7de7d2915493ec15 |
 | `internal/cli/entitymap/doc.go` | `go/internal/cli/entitymap/doc.go` | db264953ba5a5bc806b98b21f6a13bf7ca3cf7a4ccf63caf85fd155957e68dc1 |
 | `internal/cli/entitymap/entitymap.go` | `go/internal/cli/entitymap/entitymap.go` | 4f898e789781801a6044b2a54c8579fd1455758915b4a179b587541d4aacaee5 |

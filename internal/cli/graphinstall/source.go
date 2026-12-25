@@ -288,12 +288,9 @@ func downloadInstallSource(ctx context.Context, sourceURL string) (string, error
 	if err != nil {
 		return "", fmt.Errorf("create nornicdb source temp directory: %w", err)
 	}
-	name := filepath.Base(request.URL.Path)
-	if strings.TrimSpace(name) == "" || name == "." || name == "/" {
-		name = "nornicdb-source"
-	}
+	name := downloadTargetName(request.URL.Path)
 	targetPath := filepath.Join(tempDir, name)
-	file, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) // #nosec G304 -- targetPath is filepath.Join of an os.MkdirTemp dir and a filepath.Base-cleaned URL filename; contained within the temp dir
+	file, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) // #nosec G304 -- targetPath is filepath.Join of an os.MkdirTemp dir and a filepath.Localize-cleaned URL filename with a fixed-name fallback (downloadTargetName); contained within the temp dir
 	if err != nil {
 		_ = os.RemoveAll(tempDir)
 		return "", fmt.Errorf("create downloaded nornicdb source file: %w", err)
@@ -308,6 +305,19 @@ func downloadInstallSource(ctx context.Context, sourceURL string) (string, error
 		return "", fmt.Errorf("close downloaded nornicdb source file: %w", err)
 	}
 	return targetPath, nil
+}
+
+// downloadTargetName maps a download URL path to the file name used inside
+// the fresh temp directory. Localize rejects ".." and any separator, so a
+// hostile final URL segment cannot turn Join(tempDir, name) into the temp
+// dir's parent; unusable names fall back to a fixed literal.
+func downloadTargetName(urlPath string) string {
+	name := filepath.Base(urlPath)
+	localized, err := filepath.Localize(name)
+	if err != nil || strings.TrimSpace(localized) == "" || localized == "." {
+		return "nornicdb-source"
+	}
+	return localized
 }
 
 func installDownloadTimeout() (time.Duration, error) {
@@ -370,12 +380,19 @@ func extractBinaryFromArchive(archivePath string) (string, string, func() error,
 		if header.Typeflag != tar.TypeReg {
 			continue
 		}
-		name := filepath.Base(header.Name)
-		if name != managedBinaryName && name != "nornicdb" {
+		// Assign a fixed literal rather than the header-derived basename:
+		// only these two program-owned names can ever reach Join below.
+		var name string
+		switch filepath.Base(header.Name) {
+		case managedBinaryName:
+			name = managedBinaryName
+		case "nornicdb":
+			name = "nornicdb"
+		default:
 			continue
 		}
 		targetPath := filepath.Join(tempDir, name)
-		targetFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o750) // #nosec G302 G304 -- 0o750 is intentional: extracted NornicDB binary requires owner execute; targetPath is filepath.Join of os.MkdirTemp dir and filepath.Base(header.Name) validated against a fixed allowlist
+		targetFile, err := os.OpenFile(targetPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o750) // #nosec G302 G304 -- 0o750 is intentional: extracted NornicDB binary requires owner execute; targetPath is filepath.Join of os.MkdirTemp dir and a program-owned literal from the fixed allowlist
 		if err != nil {
 			_ = os.RemoveAll(tempDir)
 			return "", "", nil, fmt.Errorf("create extracted nornicdb binary: %w", err)

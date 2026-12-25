@@ -1,1 +1,1 @@
-Build with: cd go && go build -o bin/ ./cmd/bootstrap-index/
+Install with: ./scripts/install-local-binaries.sh (or build with: cd go && go build -o bin/eshu-bootstrap-index ./cmd/bootstrap-index)
