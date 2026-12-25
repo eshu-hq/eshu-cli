@@ -1,0 +1,12 @@
+Validate a portable evidence bundle
+
+Usage:
+  eshu evidence bundle validate [flags]
+
+Flags:
+      --from string   Path to a bundle JSON file; stdin when omitted
+  -h, --help          help for validate
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

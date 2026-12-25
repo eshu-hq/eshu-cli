@@ -1,0 +1,16 @@
+Work with portable evidence artifacts
+
+Usage:
+  eshu evidence [command]
+
+Available Commands:
+  bundle      Export and validate portable evidence bundles
+
+Flags:
+  -h, --help   help for evidence
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization
+
+Use "eshu evidence [command] --help" for more information about a command.

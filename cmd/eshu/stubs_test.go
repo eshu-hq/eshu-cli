@@ -69,10 +69,6 @@ func TestDeferredExtractStubsPointAtPinnedPreRelease(t *testing.T) {
 		issue string
 	}{
 		{"docs", "eshu-hq/eshu#13311"},
-		{"investigation", "eshu-hq/eshu#13312"},
-		{"competitive-parity", "eshu-hq/eshu#13312"},
-		{"evidence", "eshu-hq/eshu#13312"},
-		{"evidence-packet-dogfood", "eshu-hq/eshu#13312"},
 	}
 	for _, tc := range deferredRoots {
 		t.Run(tc.name, func(t *testing.T) {
@@ -127,6 +123,15 @@ func TestRestoredExtractCommandsAreRealNotStubs(t *testing.T) {
 		{"assistant", "uninstall"},
 		{"assistant", "hook"},
 		{"assistant", "hook", "preflight"},
+		{"evidence"},
+		{"evidence", "bundle"},
+		{"evidence", "bundle", "export"},
+		{"evidence", "bundle", "validate"},
+		{"evidence-packet-dogfood"},
+		{"investigation"},
+		{"investigation", "export"},
+		{"competitive-parity"},
+		{"competitive-parity", "validate"},
 	} {
 		t.Run(strings.Join(args, "-"), func(t *testing.T) {
 			cmd, _, err := rootCmd.Find(args)

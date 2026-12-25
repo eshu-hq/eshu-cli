@@ -1,0 +1,24 @@
+export emits a portable investigation_evidence_packet.v2 artifact for one
+investigation. The packet separates raw source facts, reducer decisions,
+graph/query truth, missing-evidence reasons, freshness, and optional semantic
+observations. It is deterministic with no provider keys and bounded with explicit
+truncation. An unknown family or unanswerable scope yields a valid refusal packet
+rather than a fabricated answer.
+
+Usage:
+  eshu investigation export [flags]
+
+Flags:
+      --api-key string         API key for authentication
+      --family string          Investigation family: supply_chain_impact, deployable_unit, or drift
+      --format string          Artifact format: json, md, or html (default "json")
+  -h, --help                   help for export
+      --max-source-facts int   Override the source-facts cap (0 = contract default)
+      --out string             Write the artifact to this path instead of stdout
+      --profile string         Config profile name
+      --service-url string     API service URL (overrides config)
+      --subject stringArray    Scope key=value (repeatable), e.g. --subject advisory_id=GHSA-...
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

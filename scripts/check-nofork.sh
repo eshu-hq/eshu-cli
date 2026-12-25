@@ -83,17 +83,29 @@ moved_files() {
         cmd/eshu/first_run.go | cmd/eshu/first_run_benchmark_cmd_test.go | cmd/eshu/first_run_cmd_cli_test.go | cmd/eshu/first_run_evidence_cmd_test.go | cmd/eshu/first_run_test.go | \
         cmd/eshu/hosted.go | cmd/eshu/hosted_cmd_cli_test.go | cmd/eshu/hosted_probe_test.go | cmd/eshu/hosted_setup_cmd_test.go | \
         cmd/eshu/assistant.go | cmd/eshu/assistant_cmd_cli_test.go | cmd/eshu/assistant_guidance_test.go | cmd/eshu/assistant_hook_preflight_bench_test.go | cmd/eshu/assistant_hook_preflight_test.go | \
+        cmd/eshu/evidence.go | cmd/eshu/evidence_bundle_cmd_test.go | cmd/eshu/evidence_bundle_live_cmd_test.go | cmd/eshu/evidence_bundle_share_safety_test.go | cmd/eshu/evidence_packet_dogfood_cmd_test.go | \
+        cmd/eshu/investigation_cmd.go | cmd/eshu/investigation_cmd_families_test.go | cmd/eshu/investigation_cmd_test.go | cmd/eshu/investigation_render_contract_test.go | \
+        cmd/eshu/competitive_parity_cmd.go | cmd/eshu/competitive_parity_cmd_test.go | \
         cmd/eshu/command_tree_test.go | \
         cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | \
         internal/apicontract/* | \
+        internal/capabilitycatalog/* | \
+        internal/competitiveparity/* | \
+        internal/evidencebundle/* | \
+        internal/packetdogfood/* | \
+        internal/redact/* | \
         internal/runtime/profile/* | \
         internal/cli/assistantguidance/* | \
+        internal/cli/compparity/* | \
         internal/cli/demo/* | \
+        internal/cli/evbundle/* | \
+        internal/cli/evidpacket/* | \
         internal/cli/evidredact/text.go | internal/cli/evidredact/text_test.go | \
         internal/cli/firstrun/* | \
         internal/cli/firstrunbench/* | \
         internal/cli/hookpreflight/* | \
         internal/cli/hosted/* | \
+        internal/cli/investigation/* | \
         internal/cli/procexec/* | \
         internal/cli/scan/* | \
         internal/cli/vulnscan/* | \

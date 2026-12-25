@@ -1,0 +1,25 @@
+evidence-packet-dogfood scores a captured benchmark artifact from issue
+#3143: whether Eshu's portable v2 evidence packets produce a faster and more
+trustworthy first useful answer than raw repository search or an existing Eshu
+tool drilldown.
+
+It reads JSON from --from or stdin. The benchmark defines tasks for supply-chain
+impact, deployable drift, and service context, each measuring the raw-files,
+eshu-tools, and evidence-packet approaches on answer time, correctness,
+missing-evidence clarity, and token budget. The command exits non-zero when the
+packet approach fails any dimension: missing family coverage, a wrong answer, a
+slower answer than the best baseline, a larger token budget than the best
+baseline, or failing to name missing evidence (including a gap every baseline
+missed).
+
+Usage:
+  eshu evidence-packet-dogfood [flags]
+
+Flags:
+      --from string   Path to a dogfood benchmark JSON file (default: read stdin)
+  -h, --help          help for evidence-packet-dogfood
+      --json          Emit the verdict as JSON
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

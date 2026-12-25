@@ -29,10 +29,9 @@ explicitly named by design:
 files), and `demo` (`docker compose` exec against an operator-supplied
 `docker-compose.demo.yaml` overlay plus HTTP readiness/question
 probes). Core-retained stubs (`admin`, `graph`, `watch`, `w`) point at
-the core binary; deferred EXTRACT stubs point at pinned pre-release
-`v0.0.3-pre-release-21` and their tracking issue (`eshu-hq/eshu#13311`
-for `docs`, `eshu-hq/eshu#13312` for `investigation`, `evidence`,
-`evidence-packet-dogfood`, and `competitive-parity`).
+the core binary; the remaining deferred EXTRACT stub (`docs`) points at
+pinned pre-release `v0.0.3-pre-release-21` and its tracking issue
+(`eshu-hq/eshu#13311`).
 
 ## Consequences
 

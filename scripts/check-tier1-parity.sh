@@ -139,14 +139,13 @@ LOCAL_CASES=(
 # packet build is truth assembly in the query closure with no build endpoint,
 # so copying it would fork truth.
 STUB_CASES=(
-  investigation
   docs
-  competitive-parity evidence evidence-packet-dogfood graph
-  watch w admin
+  graph watch w admin
 )
 
-# Wave 1D (#13312 Part 1) restored EXTRACT commands: help surfaces pinned as
-# cli- goldens now that these families are canonically owned by eshu-cli.
+# Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2) restored EXTRACT commands:
+# help surfaces pinned as cli- goldens now that these families are canonically
+# owned by eshu-cli.
 CLI_HELP_CASES=(
   "scan scan"
   "first-run first-run"
@@ -159,6 +158,15 @@ CLI_HELP_CASES=(
   "assistant-status assistant status"
   "assistant-uninstall assistant uninstall"
   "assistant-hook-preflight assistant hook preflight"
+  "evidence evidence"
+  "evidence-bundle evidence bundle"
+  "evidence-bundle-export evidence bundle export"
+  "evidence-bundle-validate evidence bundle validate"
+  "evidence-packet-dogfood evidence-packet-dogfood"
+  "investigation investigation"
+  "investigation-export investigation export"
+  "competitive-parity competitive-parity"
+  "competitive-parity-validate competitive-parity validate"
 )
 
 isolate_home() {
