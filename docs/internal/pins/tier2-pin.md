@@ -10,8 +10,9 @@ tag, leaving the core pin (frozen-file oracle) unchanged.
 
 - Core commit: `78c5b3d1a4b7f5309a4df6eed4487162634c4010` (eshu origin/main,
   carries S2 apicontract + S4 CLI-support endpoints).
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0-rc.1` (published tag;
-  `go.sum` pins hashes). Refs eshu-hq/eshu#9631, part of eshu-hq/eshu#6707.
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0` (published non-RC tag;
+  `go.sum` pins hashes; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu#9631,
+  part of eshu-hq/eshu#6707).
   Supersedes `github.com/eshu-hq/eshu/sdk/go/apicontract
   v0.0.0-20261029223206-78c5b3d1a4b7` (toolchain-derived pseudo-version at
   the pin, retired by this repoint).

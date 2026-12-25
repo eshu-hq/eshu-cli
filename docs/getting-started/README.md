@@ -12,7 +12,7 @@ Fastest path from nothing to a working `eshu` command.
 - **An API token, if your server requires auth.** Set `ESHU_API_KEY`;
   it's sent as a bearer token only when set. See
   [Auth setup](../guides/auth-setup.md).
-- **Go 1.26.11 (see `go.mod`), only if you build from source.** The
+- **Go 1.26.12 (see `go.mod`), only if you build from source.** The
   binary and image paths below need no Go toolchain.
 
 `eshu version` and `eshu --help` work with no server. Query commands such

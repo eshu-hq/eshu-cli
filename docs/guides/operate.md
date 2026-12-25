@@ -7,7 +7,7 @@ prove it can reach your service.
 
 ## Step 1: get the binary
 
-From source, with Go 1.26.11:
+From source, with Go 1.26.12:
 
 ```bash
 go build -o /tmp/eshu ./cmd/eshu

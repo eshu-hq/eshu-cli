@@ -14,9 +14,8 @@ eshu origin/main, so there is no thin-client target yet.
   below is byte-identical between this pin and eshu origin/main `960206d657`
   (verified per file with sha256 before the copy), so the Tier-2 pin SHA
   covers Tier-3 with no new core pin.
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0-rc.1` (unchanged).
-- `github.com/eshu-hq/eshu-sdk/collector v0.1.0-rc.5` (new): the exact
-  version the core pin uses. `internal/cli/doctor` needs
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0` (published non-RC tag; Refs eshu-hq/eshu-sdk#144).
+- `github.com/eshu-hq/eshu-sdk/collector v0.2.0` (published non-RC tag; Refs eshu-hq/eshu-sdk#144): `internal/cli/doctor` needs
   `evidredact.Endpoint`, which needs `urlredact.Query`, which predicates on
   `collector.IsSensitiveKeyName`. Tier-2 left `urlredact/query.go` out
   because no Tier-2 family needed it; doctor needs it, forking the walk is
