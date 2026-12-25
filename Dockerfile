@@ -10,7 +10,7 @@
 
 ARG GO_VERSION=1.26.12
 
-FROM golang:${GO_VERSION}-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS build
+FROM golang:${GO_VERSION}-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

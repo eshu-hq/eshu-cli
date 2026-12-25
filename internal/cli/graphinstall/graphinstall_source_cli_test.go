@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -73,8 +74,10 @@ func TestMaterializeAbsFailureIsUnreachableExceptWithoutCwd(t *testing.T) {
 		t.Fatalf("remove cwd: %v", err)
 	}
 	wantSubstr := "resolve nornicdb source path"
-	if _, absErr := filepath.Abs("relative/path"); absErr == nil {
-		wantSubstr = "stat nornicdb source"
+	if runtime.GOOS == "darwin" {
+		if _, absErr := filepath.Abs("relative/path"); absErr == nil {
+			wantSubstr = "stat nornicdb source"
+		}
 	}
 	if _, _, _, err := materializeInstallSource(t.Context(), "relative/path"); err == nil ||
 		!strings.Contains(err.Error(), wantSubstr) {
