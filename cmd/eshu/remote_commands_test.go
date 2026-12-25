@@ -6,12 +6,15 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/spf13/cobra"
 )
 
 // recordedRequest is one request the stub API server saw.
@@ -187,5 +190,72 @@ func TestNormalizeRepositoryStatsSelector(t *testing.T) {
 	got, err := normalizeRepositoryStatsSelector(dir)
 	if err != nil || got != dir {
 		t.Errorf("existing path = (%q, %v), want the absolute path %q", got, err, dir)
+	}
+}
+
+func TestRunIndexStatusHonorsRemoteFlags(t *testing.T) {
+	var gotPath string
+	var gotAuth string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		gotAuth = r.Header.Get("Authorization")
+		_, _ = w.Write([]byte(`{"status":"ready"}`))
+	}))
+	defer server.Close()
+
+	// Point env defaults elsewhere so only command flags can reach server.
+	t.Setenv("ESHU_SERVICE_URL", "http://127.0.0.1:1")
+	t.Setenv("ESHU_API_KEY", "wrong-env-key")
+	t.Setenv("HOME", t.TempDir())
+
+	cmd := &cobra.Command{}
+	addRemoteFlags(cmd)
+	if err := cmd.Flags().Set("service-url", server.URL); err != nil {
+		t.Fatalf("Set(service-url) error = %v, want nil", err)
+	}
+	if err := cmd.Flags().Set("api-key", "flag-secret-token"); err != nil {
+		t.Fatalf("Set(api-key) error = %v, want nil", err)
+	}
+
+	drain := captureProcessStdout(t)
+	err := runIndexStatus(cmd, nil)
+	_ = drain()
+	if err != nil {
+		t.Fatalf("runIndexStatus() error = %v, want nil", err)
+	}
+	if got, want := gotPath, "/api/v0/index-status"; got != want {
+		t.Fatalf("request path = %q, want %q", got, want)
+	}
+	if got, want := gotAuth, "Bearer flag-secret-token"; got != want {
+		t.Fatalf("Authorization header = %q, want %q", got, want)
+	}
+}
+
+func TestRunIndexMissingBinaryPrintsInstallHint(t *testing.T) {
+	originalLookPath := indexLookPath
+	t.Cleanup(func() {
+		indexLookPath = originalLookPath
+	})
+
+	indexLookPath = func(file string) (string, error) {
+		return "", errors.New("executable file not found in $PATH")
+	}
+
+	var out bytes.Buffer
+	cmd := &cobra.Command{}
+	cmd.SetOut(&out)
+	cmd.Flags().Bool("force", false, "")
+	cmd.Flags().String("discovery-report", "", "")
+
+	runErr := runIndex(cmd, []string{t.TempDir()})
+	if runErr == nil || !strings.Contains(runErr.Error(), "eshu-bootstrap-index not found") {
+		t.Fatalf("runIndex() error = %v, want eshu-bootstrap-index not found", runErr)
+	}
+	got := out.String()
+	if strings.Contains(got, "-o bin/ ./cmd/bootstrap-index") {
+		t.Fatalf("stdout = %q, must not suggest broken -o bin/ ./cmd/bootstrap-index command", got)
+	}
+	if !strings.Contains(got, "./scripts/install-local-binaries.sh") || !strings.Contains(got, "bin/eshu-bootstrap-index") {
+		t.Fatalf("stdout = %q, want ./scripts/install-local-binaries.sh and bin/eshu-bootstrap-index guidance", got)
 	}
 }

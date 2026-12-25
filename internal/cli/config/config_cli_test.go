@@ -145,6 +145,90 @@ func TestSetValueMkdirFailure(t *testing.T) {
 	}
 }
 
+// TestSetValueRefusesOversizedLineWithoutTruncating pins issue #10203
+// finding L2: a .env line longer than the scanner token cap (64 KiB) must
+// make SetValue fail instead of silently rewriting the file from the
+// truncated prefix Load managed to scan, which would drop every key after
+// the oversized line.
+func TestSetValueRefusesOversizedLineWithoutTruncating(t *testing.T) {
+	home := isolateHome(t)
+	envPath := filepath.Join(home, envFileName)
+	original := "ESHU_KEEP=old\nESHU_BIG=" + strings.Repeat("x", 70*1024) + "\nESHU_AFTER=1\n"
+	if err := os.WriteFile(envPath, []byte(original), 0o600); err != nil {
+		t.Fatalf("WriteFile = %v", err)
+	}
+
+	if err := SetValue("ESHU_NEW", "v"); err == nil {
+		t.Fatal("SetValue() error = nil, want a scanner error for the >64KiB line")
+	}
+	got, err := os.ReadFile(envPath)
+	if err != nil {
+		t.Fatalf("ReadFile = %v", err)
+	}
+	if string(got) != original {
+		t.Fatalf(".env changed after refused SetValue, want byte-identical original")
+	}
+	if _, err := loadWithError(); err == nil {
+		t.Fatal("loadWithError() error = nil, want scanner.Err() surfaced")
+	}
+}
+
+// TestSetValueRefusesDirectoryEnvPath pins that a non-ENOENT read error on
+// .env is surfaced rather than silently discarded as an empty config map.
+func TestSetValueRefusesDirectoryEnvPath(t *testing.T) {
+	home := isolateHome(t)
+	if err := os.Mkdir(filepath.Join(home, envFileName), 0o700); err != nil {
+		t.Fatalf("Mkdir = %v", err)
+	}
+	if err := SetValue("ESHU_NEW", "v"); err == nil {
+		t.Fatal("SetValue() error = nil when .env is a directory, want error")
+	}
+}
+
+// TestWriteIsAtomicWithOwnerOnlyPerms pins issue #10203 finding L3: SetValue
+// and Reset replace .env through a same-directory temp file plus rename, so
+// a crash mid-write cannot leave a torn file, the result is always 0600
+// (even when a looser-permission file pre-existed, which os.WriteFile alone
+// would preserve), and no temp file is left behind.
+func TestWriteIsAtomicWithOwnerOnlyPerms(t *testing.T) {
+	home := isolateHome(t)
+	envPath := filepath.Join(home, envFileName)
+	if err := os.WriteFile(envPath, []byte("ESHU_OLD=1\n"), 0o644); err != nil {
+		t.Fatalf("seed .env: %v", err)
+	}
+	if err := os.Chmod(envPath, 0o644); err != nil {
+		t.Fatalf("chmod seed .env: %v", err)
+	}
+
+	assertPermsAndNoTemp := func(step string) {
+		t.Helper()
+		info, err := os.Stat(envPath)
+		if err != nil {
+			t.Fatalf("%s: Stat(.env) error = %v", step, err)
+		}
+		if got := info.Mode().Perm(); got != 0o600 {
+			t.Fatalf("%s: .env perm = %o, want 0600", step, got)
+		}
+		leftovers, err := filepath.Glob(filepath.Join(home, ".env.*.tmp"))
+		if err != nil || len(leftovers) != 0 {
+			t.Fatalf("%s: leftover temp files = %v (glob err %v), want none", step, leftovers, err)
+		}
+	}
+
+	if err := SetValue("ESHU_API_KEY", "token"); err != nil {
+		t.Fatalf("SetValue() error = %v, want nil", err)
+	}
+	assertPermsAndNoTemp("SetValue")
+	if got := ResolveValue("ESHU_API_KEY", ""); got != "token" {
+		t.Fatalf("ResolveValue() = %q, want token", got)
+	}
+
+	if err := Reset(); err != nil {
+		t.Fatalf("Reset() error = %v, want nil", err)
+	}
+	assertPermsAndNoTemp("Reset")
+}
+
 func TestReset(t *testing.T) {
 	isolateHome(t)
 	if err := SetValue("K", "v"); err != nil {
