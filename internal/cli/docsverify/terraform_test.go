@@ -120,3 +120,40 @@ func TestTerraformAddressTruthMarksInvalidFilesIncomplete(t *testing.T) {
 		})
 	}
 }
+
+func TestTerraformAddressTruthAllmanBraceHeaders(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	hclContent := `top_attr = "ignored"
+resource "aws_s3_bucket" "allman_logs"
+{
+  bucket = "example"
+}
+
+data "aws_iam_policy_document" "allman_reader"
+{
+}
+
+module "allman_network"
+{
+  source = "./modules/network"
+}
+`
+	if err := os.WriteFile(filepath.Join(root, "allman.tf"), []byte(hclContent), 0o600); err != nil {
+		t.Fatalf("write allman.tf: %v", err)
+	}
+	addresses, complete := terraformAddressTruth(root)
+	if !complete {
+		t.Fatal("terraformAddressTruth complete = false, want true")
+	}
+	for _, want := range []string{
+		"aws_s3_bucket.allman_logs",
+		"data.aws_iam_policy_document.allman_reader",
+		"module.allman_network",
+	} {
+		if _, ok := addresses[want]; !ok {
+			t.Fatalf("missing Allman-brace address %q in %v", want, addresses)
+		}
+	}
+}

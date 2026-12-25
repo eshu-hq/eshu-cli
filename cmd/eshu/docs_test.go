@@ -123,6 +123,13 @@ func TestDocsVerifyContradictionsReturnExitOneInTextAndJSON(t *testing.T) {
 	if err := inspectCmd.Execute(); err != nil {
 		t.Fatalf("--fail-on \"\" should exit 0, got %v", err)
 	}
+
+	// Mixed-case --fail-on is normalized and still fails on contradictions.
+	caseCmd := newDocsVerifyCommand()
+	var caseOut bytes.Buffer
+	caseCmd.SetOut(&caseOut)
+	caseCmd.SetArgs([]string{docPath, "--fail-on", "Contradicted"})
+	assertExitCode(t, caseCmd.Execute(), 1)
 }
 
 func TestDocsVerifyPersistFailsClosed(t *testing.T) {
@@ -234,11 +241,16 @@ func TestDocsVerifyImageTruthAPIModeAndAutoSelection(t *testing.T) {
 
 func TestDocsVerifyInvalidFlagsReturnExitTwo(t *testing.T) {
 	lockCommandTree(t)
+	t.Setenv("ESHU_SERVICE_URL", "")
+	t.Setenv("ESHU_API_KEY", "")
 
 	for _, args := range [][]string{
 		{"--limit", "0"},
 		{"--max-document-bytes", "0"},
 		{"--image-truth", "bogus"},
+		{"--image-truth", "api"},
+		{"--fail-on", "typo"},
+		{"--fail-on", "contradicted,not_a_status"},
 	} {
 		cmd := newDocsVerifyCommand()
 		cmd.SetArgs(args)

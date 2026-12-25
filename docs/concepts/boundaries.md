@@ -60,17 +60,24 @@ By design, and only these:
   storage handles directly. See `cmd/eshu/demo.go` and
   `internal/cli/demo/`.
 
+- `eshu docs verify` reads local Markdown, `.tf`/`.tf.json`, and
+  Docker/Compose files under the target path, checks claims against the
+  embedded (or `--truth-file`) `specs/docs-truth-surface.v1.json` contract
+  merged with `eshu-cli`'s own command tree, and optionally queries the
+  HTTP API for `--image-truth api`. `--persist` stays core-internal and
+  fails closed. See `cmd/eshu/docs.go` and
+  `internal/cli/docsverify/README.md`.
+
 ## We never touch
 
 - The graph, the server's tables, or its queues. Storing the graph and
   running the server stay in the core (or `eshu-api` for the HTTP
   front door).
 - Admin repair work. Removed commands (say, `delete` or `clean`) print
-  what to use instead; core-retained stubs (`admin`, `graph`, `watch`,
-  `w`) redirect to the core binary; the remaining deferred EXTRACT stub
-  (`docs`, marked `STUB:` in `--help`) cites pinned `v0.0.3-pre-release-21`
-  and its tracking issue (`eshu-hq/eshu#13311`). Follow the message rather
-  than guessing around it.
+  what to use instead, and core-retained stubs (`admin`, `graph`, `watch`,
+  `w`, marked `STUB:` in `--help`) redirect to the core binary. Every
+  EXTRACT command family is now owned and implemented directly in
+  `eshu-cli`. Follow the message rather than guessing around it.
 
 The [command inventory](../contract/cli_extraction_inventory.md)
 classifies every command if you want the complete picture, and the

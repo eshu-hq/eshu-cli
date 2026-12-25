@@ -147,6 +147,16 @@ func docsVerifyFlagsFromCommand(cmd *cobra.Command, args []string) (docsVerifyFl
 	default:
 		return docsVerifyFlags{}, commandExitError{message: "--image-truth must be auto, local, or api", code: 2}
 	}
+	if imageTruth == "api" && !docsVerifyRemoteImageTruthConfigured(cmd) {
+		return docsVerifyFlags{}, commandExitError{
+			message: "--image-truth api requires --service-url, --profile, or ESHU_SERVICE_URL",
+			code:    2,
+		}
+	}
+	failOnStatuses, err := parseDocsVerifyFailOn(failOn)
+	if err != nil {
+		return docsVerifyFlags{}, err
+	}
 	path := "."
 	if len(args) > 0 {
 		path = args[0]
@@ -166,9 +176,30 @@ func docsVerifyFlagsFromCommand(cmd *cobra.Command, args []string) (docsVerifyFl
 			TruthFile:        truthFile,
 			Scope:            scopeID,
 		},
-		failOn:     splitCSV(failOn),
+		failOn:     failOnStatuses,
 		jsonOutput: jsonOutput,
 	}, nil
+}
+
+func parseDocsVerifyFailOn(raw string) ([]string, error) {
+	parts := splitCSV(raw)
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		status := strings.ToLower(part)
+		switch status {
+		case docsverify.VerificationStatusValid,
+			docsverify.VerificationStatusContradicted,
+			docsverify.VerificationStatusMissingEvidence,
+			docsverify.VerificationStatusUnsupportedClaimType:
+			out = append(out, status)
+		default:
+			return nil, commandExitError{
+				message: "--fail-on status " + part + " is unsupported; valid values are valid, contradicted, missing_evidence, unsupported_claim_type",
+				code:    2,
+			}
+		}
+	}
+	return out, nil
 }
 
 func docsVerifyFailure(failOn []string, result docsverify.VerificationResult) error {

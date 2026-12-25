@@ -38,8 +38,8 @@ Available Commands:
   first-run-benchmark      Score a first-run --json envelope against the onboarding benchmark
   freshness                Inspect ingestion freshness and generation lifecycle
   graph                    STUB: sidecar lifecycle stays in core
-  help                     Help about any command
   help                     Show the main help message
+  help                     Help about any command
   hosted-onboard           Onboard a project team and repository set onto a hosted Eshu service
   hosted-setup             First-five-minutes connection flow for a deployed Eshu service
   i                        Shortcut for 'eshu index'

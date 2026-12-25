@@ -106,6 +106,17 @@ func TestEnvironmentTruthDiscoversReferenceDocs(t *testing.T) {
 	if got["ESHU_PREFIX_"] {
 		t.Fatal("wildcard prefix ESHU_PREFIX_* should not be recorded as a concrete env var")
 	}
+
+	// Verify env reference reads are bounded at maxEnvReferenceBytes.
+	oversized := strings.Repeat(" ", maxEnvReferenceBytes+64) + "`ESHU_BEYOND_BOUND_SECRET_CHECK`\n"
+	if err := os.WriteFile(filepath.Join(refDir, "environment-large.md"), []byte(oversized), 0o600); err != nil {
+		t.Fatalf("write oversized env ref: %v", err)
+	}
+	for _, name := range EnvironmentTruth(docPath) {
+		if name == "ESHU_BEYOND_BOUND_SECRET_CHECK" {
+			t.Fatal("EnvironmentTruth read beyond maxEnvReferenceBytes cap")
+		}
+	}
 }
 
 func TestTruthRootPrefersEshuYAMLThenGit(t *testing.T) {

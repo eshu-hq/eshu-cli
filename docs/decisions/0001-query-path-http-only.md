@@ -24,14 +24,15 @@ handles at all. Local disk or subprocess actions happen only where
 explicitly named by design:
 `install nornicdb`, the `index` and `scan` hand-offs to
 `eshu-bootstrap-index` (plus `first-run` reusing `scan`),
-`config set`, `mcp setup --write`, `assistant install/uninstall`
-(writing managed guidance blocks in project assistant instruction
-files), and `demo` (`docker compose` exec against an operator-supplied
-`docker-compose.demo.yaml` overlay plus HTTP readiness/question
-probes). Core-retained stubs (`admin`, `graph`, `watch`, `w`) point at
-the core binary; the remaining deferred EXTRACT stub (`docs`) points at
-pinned pre-release `v0.0.3-pre-release-21` and its tracking issue
-(`eshu-hq/eshu#13311`).
+`config set`, `mcp setup --write`, `assistant install/uninstall` (writing managed guidance blocks in project
+assistant instruction files), `docs verify` (read-only local Markdown,
+Terraform, and container-image file scanning against embedded
+`specs/docs-truth-surface.v1.json` plus optional HTTP API image checks;
+`--persist` stays core-internal), and `demo` (`docker compose` exec
+against an operator-supplied `docker-compose.demo.yaml` overlay plus
+HTTP readiness/question probes). Only core-retained stubs (`admin`,
+`graph`, `watch`, `w`) remain stubbed and point at the core binary; all
+EXTRACT command families are now implemented in `eshu-cli`.
 
 ## Consequences
 

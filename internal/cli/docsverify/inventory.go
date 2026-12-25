@@ -144,16 +144,18 @@ func isDocumentationFile(path string) bool {
 	}
 }
 
+const maxEnvReferenceBytes = 512 * 1024
+
 // EnvironmentTruth reports the ESHU_ environment variable names documentation
 // may claim: a built-in default set plus concrete names found in reachable
-// environment reference pages.
+// environment reference pages (bounded per file).
 func EnvironmentTruth(path string) []string {
 	out := map[string]struct{}{}
 	for _, name := range defaultEnvironmentTruth() {
 		out[name] = struct{}{}
 	}
 	for _, candidate := range environmentReferenceCandidates(path) {
-		content, err := os.ReadFile(candidate) // #nosec G304 -- program-enumerated env reference pages under scan target
+		content, err := readBoundedEnvFile(candidate, maxEnvReferenceBytes)
 		if err != nil {
 			continue
 		}
@@ -167,6 +169,15 @@ func EnvironmentTruth(path string) []string {
 	}
 	sort.Strings(names)
 	return names
+}
+
+func readBoundedEnvFile(path string, maxBytes int64) ([]byte, error) {
+	file, err := os.Open(path) // #nosec G304 -- program-enumerated env reference pages under scan target
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+	return io.ReadAll(io.LimitReader(file, maxBytes))
 }
 
 func environmentReferenceCandidates(path string) []string {

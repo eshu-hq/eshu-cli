@@ -175,13 +175,14 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 	addresses := []string{}
 	header := []string{}
 	braceDepth := 0
+	inTopLevelAttr := false
 	n := len(src)
 
 	for i := 0; i < n; {
 		ch := src[i]
 		if ch == '\n' {
 			if braceDepth == 0 {
-				header = header[:0]
+				inTopLevelAttr = false
 			}
 			i++
 			continue
@@ -217,7 +218,7 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 			if !ok {
 				return nil, false
 			}
-			if braceDepth == 0 {
+			if braceDepth == 0 && !inTopLevelAttr {
 				header = append(header, val)
 			}
 			i = next
@@ -225,10 +226,13 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 		}
 		if ch == '{' {
 			if braceDepth == 0 {
-				if addr := hclHeaderAddress(header); addr != "" {
-					addresses = append(addresses, addr)
+				if !inTopLevelAttr {
+					if addr := hclHeaderAddress(header); addr != "" {
+						addresses = append(addresses, addr)
+					}
 				}
 				header = header[:0]
+				inTopLevelAttr = false
 			}
 			braceDepth++
 			i++
@@ -241,6 +245,7 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 			}
 			if braceDepth == 0 {
 				header = header[:0]
+				inTopLevelAttr = false
 			}
 			i++
 			continue
@@ -248,6 +253,7 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 		if ch == '=' {
 			if braceDepth == 0 {
 				header = header[:0]
+				inTopLevelAttr = true
 			}
 			i++
 			continue
@@ -258,7 +264,7 @@ func parseTerraformHCLAddresses(src string) ([]string, bool) {
 			for i < n && isHCLIdentPart(src[i]) {
 				i++
 			}
-			if braceDepth == 0 {
+			if braceDepth == 0 && !inTopLevelAttr {
 				header = append(header, src[start:i])
 			}
 			continue
