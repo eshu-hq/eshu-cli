@@ -37,10 +37,10 @@ By design, and only these:
 - `eshu mcp setup` prints an MCP client snippet by default. Add
   `--write` and it merges that snippet into your editor's config file
   instead, atomically, via `internal/cli/mcpsetup/write.go`. Hosted
-  snippets point at `<service>/mcp/message`; local ones describe a
-  stdio launch. Either way the snippet references an env var, never
-  your raw secret. Note that `eshu mcp start` itself just redirects
-  you to the core binary. Server launch didn't move here.
+  snippets point at `<service>/mcp` (default `http://localhost:8081/mcp`);
+  local ones describe a stdio launch. Either way the snippet references an
+  env var, never your raw secret. Note that `eshu mcp start` itself just
+  redirects you to the core binary. Server launch didn't move here.
 
 ## We never touch
 

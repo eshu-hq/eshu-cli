@@ -12,7 +12,8 @@
 # Cases starting with "cli-" pin sanctioned diffs: the E3 stub set (shrunk by
 # Tier-2), the E4 index discovery contract, root help without the RUNTIME
 # launchers, the Tier-2 verify/config-reference outputs (the E5 per-family
-# help deltas), and the local-verify tools fail-closed behavior.
+# help deltas), the local-verify tools fail-closed behavior, and the #13284
+# MCP cases (help-mcp-setup, help-mcp-tools, local-mcp-setup-*, server-mcp-tools*).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

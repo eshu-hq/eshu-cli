@@ -71,15 +71,16 @@ func TestListRemoteToolsStreamableHTTPSessionAndPagination(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	tools, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL, "pat-token-val")
+	const wantToken = "pat-token-val"
+	tools, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL, wantToken)
 	if err != nil {
 		t.Fatalf("ListRemoteTools error = %v", err)
 	}
 	if len(tools) != 2 || tools[0].Name != "alpha_tool" || tools[1].Name != "zeta_tool" {
 		t.Fatalf("tools = %+v, want 2 paginated tools", tools)
 	}
-	if gotAuth != "Bearer pat-token-val" {
-		t.Fatalf("Authorization = %q, want Bearer token", gotAuth)
+	if gotAuth != "Bearer "+wantToken {
+		t.Fatalf("Authorization = %q, want Bearer header for token", gotAuth)
 	}
 	if !strings.Contains(gotAccept, "application/json") || !strings.Contains(gotAccept, "text/event-stream") {
 		t.Fatalf("Accept = %q, want both json and event-stream", gotAccept)

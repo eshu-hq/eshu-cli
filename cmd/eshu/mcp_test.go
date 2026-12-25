@@ -117,7 +117,7 @@ func TestMCPSetupVerifyHosted(t *testing.T) {
 	if !strings.Contains(out, "2 tools advertised by the deployment") {
 		t.Fatalf("verify report missing remote tools stage:\n%s", out)
 	}
-	if queryAuth != "Bearer personal-pat-token" {
+	if queryAuth != "Bearer "+"personal-pat-token" {
 		t.Fatalf("query auth = %q, want the personal token", queryAuth)
 	}
 }
@@ -220,11 +220,12 @@ func TestMCPToolsListsSortedToolsAndJSON(t *testing.T) {
 	if strings.Contains(out, "second line") {
 		t.Fatalf("mcp tools output should keep one-line descriptions:\n%s", out)
 	}
-	if strings.Contains(out, "pat-tools-token") {
+	const wantToolsToken = "pat-tools-token"
+	if strings.Contains(out, wantToolsToken) {
 		t.Fatalf("mcp tools leaked token in output:\n%s", out)
 	}
-	if gotAuth != "Bearer pat-tools-token" {
-		t.Fatalf("auth = %q, want Bearer pat-tools-token", gotAuth)
+	if gotAuth != "Bearer "+wantToolsToken {
+		t.Fatalf("auth = %q, want Bearer header for tools token", gotAuth)
 	}
 
 	jsonCmd, jsonOut := newTestMCPToolsCommand(t)
