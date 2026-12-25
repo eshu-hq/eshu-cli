@@ -4,25 +4,36 @@
 package main
 
 import (
+	"bytes"
+	"io"
+	"os"
 	"strings"
 	"testing"
 )
 
-// TestE3StubsPointAtCoreBinary pins the E3 parity exception: every
-// Tier-2/Tier-3 family ships in the first population as a STUB via the
-// existing removedCommandError pattern (exit 1 through the uncoded-error
-// path in main.go, guidance pointing at the core binary).
-func TestE3StubsPointAtCoreBinary(t *testing.T) {
-	stubRoots := []string{
-		"investigation",
-		"scan", "vuln-scan", "docs", "demo",
-		"demo-benchmark", "first-run", "first-run-benchmark",
-		"hosted-setup", "hosted-onboard", "assistant",
-		"competitive-parity", "evidence",
-		"evidence-packet-dogfood", "graph", "watch", "w",
-		"admin",
+func captureStdout(t *testing.T, fn func()) string {
+	t.Helper()
+	origStdout := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("pipe: %v", err)
 	}
-	for _, name := range stubRoots {
+	os.Stdout = w
+	defer func() { os.Stdout = origStdout }()
+
+	fn()
+
+	_ = w.Close()
+	var buf bytes.Buffer
+	_, _ = io.Copy(&buf, r)
+	_ = r.Close()
+	return buf.String()
+}
+
+// TestCoreRetainedStubsPointAtCoreBinary pins the RETAIN stub class: only
+// admin/graph/watch/w redirect operators to the core eshu binary.
+func TestCoreRetainedStubsPointAtCoreBinary(t *testing.T) {
+	for _, name := range []string{"graph", "watch", "w", "admin"} {
 		t.Run(name, func(t *testing.T) {
 			cmd, _, err := rootCmd.Find([]string{name})
 			if err != nil {
@@ -31,12 +42,93 @@ func TestE3StubsPointAtCoreBinary(t *testing.T) {
 			if cmd == nil || cmd.Name() != name {
 				t.Fatalf("command %q not registered", name)
 			}
-			runErr := cmd.RunE(cmd, []string{})
+			var runErr error
+			out := captureStdout(t, func() {
+				runErr = cmd.RunE(cmd, []string{})
+			})
 			if runErr == nil {
 				t.Fatalf("stub %q returned nil error, want removed-command error", name)
 			}
 			if !strings.Contains(strings.ToLower(runErr.Error()), "removed") {
 				t.Fatalf("stub %q error %q does not name the removal contract", name, runErr.Error())
+			}
+			if !strings.Contains(out, "core eshu binary") {
+				t.Fatalf("core stub %q guidance %q does not point at core binary", name, out)
+			}
+		})
+	}
+}
+
+// TestDeferredExtractStubsPointAtPinnedPreRelease pins the deferred EXTRACT
+// stub class: these commands were retired from core v0.1.0+ and are owned by
+// eshu-cli, so their guidance must point at pinned v0.0.3-pre-release-21 and
+// eshu-hq/eshu#13290 instead of falsely sending users to core main.
+func TestDeferredExtractStubsPointAtPinnedPreRelease(t *testing.T) {
+	deferredRoots := []string{
+		"docs",
+		"investigation",
+		"scan",
+		"first-run",
+		"first-run-benchmark",
+		"hosted-setup",
+		"hosted-onboard",
+		"assistant",
+		"competitive-parity",
+		"evidence",
+		"evidence-packet-dogfood",
+	}
+	for _, name := range deferredRoots {
+		t.Run(name, func(t *testing.T) {
+			cmd, _, err := rootCmd.Find([]string{name})
+			if err != nil {
+				t.Fatalf("find %q: %v", name, err)
+			}
+			if cmd == nil || cmd.Name() != name {
+				t.Fatalf("command %q not registered", name)
+			}
+			var runErr error
+			out := captureStdout(t, func() {
+				runErr = cmd.RunE(cmd, []string{})
+			})
+			if runErr == nil {
+				t.Fatalf("stub %q returned nil error, want removed-command error", name)
+			}
+			if !strings.Contains(strings.ToLower(runErr.Error()), "removed") {
+				t.Fatalf("stub %q error %q does not name the removal contract", name, runErr.Error())
+			}
+			if !strings.Contains(out, "v0.0.3-pre-release-21") || !strings.Contains(out, "eshu-hq/eshu#13290") {
+				t.Fatalf("deferred stub %q guidance %q must cite v0.0.3-pre-release-21 and eshu-hq/eshu#13290", name, out)
+			}
+			if strings.Contains(out, "Run the core binary instead") {
+				t.Fatalf("deferred stub %q guidance %q must not falsely point at core main", name, out)
+			}
+		})
+	}
+}
+
+// TestRestoredExtractCommandsAreRealNotStubs pins that demo, demo-benchmark,
+// and vuln-scan are real registered commands rather than E3 stubs.
+func TestRestoredExtractCommandsAreRealNotStubs(t *testing.T) {
+	for _, args := range [][]string{
+		{"demo"},
+		{"demo", "up"},
+		{"demo", "down"},
+		{"demo", "status"},
+		{"demo-benchmark"},
+		{"vuln-scan"},
+		{"vuln-scan", "repo"},
+		{"vuln-scan", "provider-parity"},
+	} {
+		t.Run(strings.Join(args, "-"), func(t *testing.T) {
+			cmd, _, err := rootCmd.Find(args)
+			if err != nil {
+				t.Fatalf("find %v: %v", args, err)
+			}
+			if cmd == nil || cmd.Name() != args[len(args)-1] {
+				t.Fatalf("command %v not registered", args)
+			}
+			if strings.HasPrefix(cmd.Short, "STUB:") {
+				t.Fatalf("command %v is still registered as a STUB: %q", args, cmd.Short)
 			}
 		})
 	}
@@ -46,8 +138,6 @@ func TestE3StubsPointAtCoreBinary(t *testing.T) {
 // pure-remote/mechanical family from the population-scope verdict is a
 // real command in the destination tree.
 func TestTier1CommandsRegistered(t *testing.T) {
-	// Note: cobra's default "completion" command is added lazily at
-	// Execute() time in both binaries, so it is not asserted here.
 	tier1 := []string{
 		"analyze", "find", "query", "list", "ls", "stats",
 		"index-status", "index", "i", "change", "map", "trace",

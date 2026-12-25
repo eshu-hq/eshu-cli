@@ -20,16 +20,21 @@ git tag v0.1.0 <sha>
 git push origin v0.1.0
 ```
 
-The tag push starts `.github/workflows/release.yml`, which builds
-`eshu-linux-x86_64` (ubuntu-24.04) and `eshu-macos-arm64` (macos-latest)
-with `buildinfo.Version` stamped to the tag, records `govulncheck ./...`,
-and publishes the GitHub Release with an SLSA build-provenance attestation
-covering the binaries, `SHA256SUMS.txt`, and the SPDX SBOM file. Asset
-names match the core `eshu` release assets on purpose: the satellite binary
-is a drop-in upgrade for the core-shipped binary. Branch pushes never
-publish. Accepted tag shape is `vX.Y.Z` with an optional `-prerelease`
-suffix; any other `v*` ref fails the tag-shape gate before anything
-builds.
+The tag push starts `.github/workflows/release.yml`, which builds all four
+release targets — `eshu-linux-x86_64` and `eshu-linux-arm64` (on
+`ubuntu-24.04`), plus `eshu-macos-arm64` and `eshu-macos-x86_64` (on
+`macos-latest`) — with `buildinfo.Version` stamped to the tag, records
+`govulncheck ./...`, and publishes the GitHub Release with an SLSA
+build-provenance attestation covering the binaries, `SHA256SUMS` (canonical,
+matching `scripts/install.sh`), `SHA256SUMS.txt` (one-cycle backwards-compatibility
+alias), and the SPDX SBOM file. Note: `v0.1.0` and `v0.1.1` shipped only
+`eshu-linux-x86_64` and `eshu-macos-arm64` with `SHA256SUMS.txt`; the 4-target
+matrix and `SHA256SUMS` apply starting with the next tagged release
+(`eshu-hq/eshu#13282`). Asset names match the core `eshu` release assets on
+purpose: the satellite binary is a drop-in upgrade for the core-shipped binary.
+Branch pushes never publish. Accepted tag shape is `vX.Y.Z` with an optional
+`-prerelease` suffix; any other `v*` ref fails the tag-shape gate before
+anything builds.
 
 ## Container image
 
@@ -46,9 +51,9 @@ docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
 ## Verifying a published release
 
 ```bash
-TAG=v0.1.0
+TAG=v0.2.0
 gh release download "$TAG" --repo eshu-hq/eshu-cli --dir /tmp/eshu-cli-release
-(cd /tmp/eshu-cli-release && sha256sum -c SHA256SUMS.txt)
+(cd /tmp/eshu-cli-release && sha256sum -c SHA256SUMS)
 gh attestation verify /tmp/eshu-cli-release/eshu-linux-x86_64 -R eshu-hq/eshu-cli
 ```
 

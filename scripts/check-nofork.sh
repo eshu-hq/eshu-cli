@@ -32,12 +32,13 @@ NEW_PREFIX="github.com/eshu-hq/eshu-cli/internal"
 FAIL=0
 
 # Moved files: "<dest-path> <core-path>". Destination-authored files (new
-# commands and their tests, plus the Tier-1 seeds) are excluded: their
-# contract is pinned by parity goldens, not by the freeze.
-# internal/cli/mcpsetup/* is destination-owned after core retired
-# go/internal/cli/mcpsetup (eshu-hq/eshu#13288) and evolved here for
-# --platform antigravity, Streamable HTTP /mcp port 8081, and remote
-# tools/list (eshu-hq/eshu#13284).
+# commands and their tests, plus the Tier-1 seeds, plus post-#13288 families
+# retired from core and now canonically owned by eshu-cli:
+# - internal/cli/mcpsetup/* (--platform antigravity, Streamable HTTP /mcp on
+#   port 8081, remote tools/list; eshu-hq/eshu#13284)
+# - demo, demo-benchmark, vuln-scan and their support packages
+#   (eshu-hq/eshu#13290, eshu-hq/eshu#13283)
+# Their contract is pinned by parity goldens and unit tests, not the freeze.
 moved_files() {
   find cmd/eshu internal -name '*.go' | sort | while read -r dest; do
     case "$dest" in
@@ -76,7 +77,19 @@ moved_files() {
         internal/cli/entitymap/entitymap_cli_test.go | \
         internal/cli/entitymap/entitymap_render_cli_test.go | \
         internal/cli/change/change_cli_test.go | \
-        internal/cli/change/change_render_cli_test.go)
+        internal/cli/change/change_render_cli_test.go | \
+        cmd/eshu/demo.go | cmd/eshu/demo_benchmark_cmd_test.go | cmd/eshu/demo_cmd_test.go | \
+        cmd/eshu/scan_helpers.go | \
+        cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | \
+        internal/cli/demo/* | \
+        internal/cli/firstrunbench/* | \
+        internal/cli/procexec/* | \
+        internal/cli/scan/* | \
+        internal/cli/vulnscan/* | \
+        internal/exports/* | \
+        internal/packageidentity/* | \
+        internal/vulnerabilityparity/* | \
+        internal/vulnerabilityparityproof/*)
         continue
         ;;
     esac

@@ -18,7 +18,7 @@ here. We hold no server storage handles at all. The picture is in
 - Command output, flags, and exit codes.
 - The local setup surface listed below — and nothing beyond it.
 
-## The four things that act on your local machine
+## The five things that act on your local machine
 
 By design, and only these:
 
@@ -41,16 +41,25 @@ By design, and only these:
   local ones describe a stdio launch. Either way the snippet references an
   env var, never your raw secret. Note that `eshu mcp start` itself just
   redirects you to the core binary. Server launch didn't move here.
+- `eshu demo up|status|down` drives `docker compose` against an
+  operator-supplied `docker-compose.demo.yaml` (or
+  `compose/docker-compose.demo.yaml` inside an `eshu-deploy` checkout,
+  or `ESHU_DEMO_COMPOSE_FILE`), waits for HTTP indexing readiness, and
+  executes the first question from the embedded (or on-disk override)
+  demo manifest. It never bundles Compose overlays or opens server
+  storage handles directly. See `cmd/eshu/demo.go` and
+  `internal/cli/demo/`.
 
 ## We never touch
 
 - The graph, the server's tables, or its queues. Storing the graph and
   running the server stay in the core (or `eshu-api` for the HTTP
   front door).
-- Admin repair work. Two families never call the API at all: removed
-  commands (say, `delete` or `clean`) print what to use instead, and
-  stub commands, marked `STUB:` in `--help`, mean the work still
-  lives in the core binary. Follow the message rather than guessing
+- Admin repair work. Removed commands (say, `delete` or `clean`) print
+  what to use instead; core-retained stubs (`admin`, `graph`, `watch`,
+  `w`) redirect to the core binary; deferred EXTRACT stubs (marked
+  `STUB:` in `--help`) cite pinned `v0.0.3-pre-release-21` and
+  `eshu-hq/eshu#13290`. Follow the message rather than guessing
   around it.
 
 The [command inventory](../contract/cli_extraction_inventory.md)

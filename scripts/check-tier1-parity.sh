@@ -139,8 +139,8 @@ LOCAL_CASES=(
 # packet build is truth assembly in the query closure with no build endpoint,
 # so copying it would fork truth.
 STUB_CASES=(
-  investigation scan vuln-scan
-  docs demo demo-benchmark first-run first-run-benchmark
+  investigation scan
+  docs first-run first-run-benchmark
   hosted-setup hosted-onboard assistant
   competitive-parity evidence evidence-packet-dogfood graph
   watch w admin
