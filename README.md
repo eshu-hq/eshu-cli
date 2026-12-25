@@ -14,19 +14,26 @@ that work stays in Eshu core.
 
 ### Command ownership
 
-The user-facing CLI split between two `eshu` binaries is complete:
+The core-to-CLI extraction is mostly complete; the remaining 14 stubbed
+commands are tracked in
+[`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290):
 
-- **`eshu-cli` (this repo):** owns remote/API user commands (`list`, `stats`,
+- **`eshu-cli` (this repo):** ships remote/API user commands (`list`, `stats`,
   `index-status`, `config`, `mcp setup`, `query`, `find`, `analyze`, `change`,
-  `trace`, `map`, `freshness`, etc.) and defaults
-  `ESHU_SERVICE_URL=http://localhost:8080`.
+  `trace`, `map`, `freshness`, etc., defaulting
+  `ESHU_SERVICE_URL=http://localhost:8080`) plus `component`, `help`, `index`,
+  `install`, and `version` alongside core.
 - **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
-  owns `admin`, `api`, `component`, `graph`, `help`, `index`, `install`,
-  `mcp start`, `serve`, `version`, `w`, and `watch`.
-- **Currently stubbed commands:** 13 commands (`demo`, `docs`, `vuln-scan`,
-  `scan`, `first-run`, `hosted-setup`, `assistant`, `evidence`, and siblings)
-  currently live only in pinned core pre-release `v0.0.3-pre-release-21`
-  pending [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290).
+  owns `admin`, `api`, `graph`, `mcp start`, `serve`, `w`, and `watch` (and
+  also ships `component`, `help`, `index`, `install`, and `version`).
+- **Stubbed commands (`cmd/eshu/stubs.go`):** 18 stub entries total — 4
+  redirect to core `main` (`admin`, `graph`, `w`, `watch`), and 14 currently
+  live only in pinned core pre-release `v0.0.3-pre-release-21` pending
+  [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290)
+  (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
+  `first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
+  `investigation`, `evidence`, `competitive-parity`,
+  `evidence-packet-dogfood`).
 - **Known `eshu mcp setup` gaps:** `eshu mcp setup --hosted` URL/port handling
   and `--platform antigravity` support are tracked in
   [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284).
@@ -40,9 +47,10 @@ flowchart LR
 
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
-setup-flavored commands (`config set`, `mcp setup --write`) work on local
-config files instead, while core local-runtime commands (`install`, `index`,
-`graph`, `watch`, `admin`, `mcp start`) stay in the core `eshu` binary;
+local/setup-flavored commands (`config set`, `mcp setup --write`, `install`,
+`index`, `component`) also work on local files and binaries, while core-only
+runtime and server commands (`admin`, `api`, `graph`, `mcp start`, `serve`,
+`w`, `watch`) stay exclusively in the core `eshu` binary;
 [Concepts: boundaries](docs/concepts/boundaries.md) draws that line.
 
 ## Is this the repo you want?
@@ -53,13 +61,15 @@ Codex; see [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284)
 for `--hosted` URL/port issues and `--platform antigravity`), or to work on
 command output, flags, and exit codes.
 
-Don't use it to run the server or core local-runtime workflows (`admin`, `api`,
-`component`, `graph`, `index`, `install`, `mcp start`, `serve`, `watch`) —
-those live in the core `eshu` binary from
-[eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a one-command full
-stack (see [eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 13
-stubbed commands (`demo`, `docs`, `vuln-scan`, `scan`, `first-run`,
-`hosted-setup`, `assistant`, `evidence`, etc.), use pinned core pre-release
+Don't use it to run the server or core-only local-runtime workflows (`admin`,
+`api`, `graph`, `mcp start`, `serve`, `w`, `watch`) — those live in the core
+`eshu` binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a
+one-command full stack (see
+[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 14 stubbed
+commands (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
+`first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
+`investigation`, `evidence`, `competitive-parity`,
+`evidence-packet-dogfood`), use pinned core pre-release
 `v0.0.3-pre-release-21` pending
 [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290).
 
