@@ -297,14 +297,49 @@ func TestSDKEquivalence(t *testing.T) {
 		if got, want := CarriesUserinfo(rawURL), sdkurlredact.CarriesUserinfo(rawURL); got != want {
 			t.Fatalf("CarriesUserinfo(%q) = %v, SDK = %v", rawURL, got, want)
 		}
-		_, gotRewritten, gotErr := Authority(rawURL)
-		_, wantRewritten, wantErr := sdkurlredact.Authority(rawURL)
+		gotParsed, gotRewritten, gotErr := Authority(rawURL)
+		wantParsed, wantRewritten, wantErr := sdkurlredact.Authority(rawURL)
 		if gotRewritten != wantRewritten || (gotErr == nil) != (wantErr == nil) {
 			t.Fatalf("Authority(%q) = (rewritten=%v, err=%v), SDK = (rewritten=%v, err=%v)",
 				rawURL, gotRewritten, gotErr, wantRewritten, wantErr)
 		}
 		if gotErr != nil && gotErr.Error() != wantErr.Error() {
 			t.Fatalf("Authority(%q) err = %q, SDK = %q", rawURL, gotErr, wantErr)
+		}
+		if (gotParsed == nil) != (wantParsed == nil) {
+			t.Fatalf("Authority(%q) parsed = %v, SDK = %v", rawURL, gotParsed, wantParsed)
+		}
+		if gotParsed != nil {
+			if (gotParsed.User != nil) != (wantParsed.User != nil) {
+				t.Fatalf("Authority(%q) parsed.User = %v, SDK = %v", rawURL, gotParsed.User, wantParsed.User)
+			}
+			if gotParsed.String() != wantParsed.String() {
+				t.Fatalf("Authority(%q) parsed.String() = %q, SDK = %q", rawURL, gotParsed.String(), wantParsed.String())
+			}
+			if gotParsed.User != nil && gotParsed.User.String() != wantParsed.User.String() {
+				t.Fatalf("Authority(%q) parsed.User.String() = %q, SDK = %q",
+					rawURL, gotParsed.User.String(), wantParsed.User.String())
+			}
+		}
+	}
+	for _, err := range []error{
+		url.EscapeError("%zz"),
+		&url.Error{Op: "parse", Err: url.EscapeError("%zz")},
+		url.InvalidHostError("bad host!"),
+		errors.New("missing protocol scheme"),
+		errors.New("empty url"),
+		errors.New("invalid URI for request"),
+		errors.New("first path segment in URL cannot contain colon"),
+		errors.New("net/url: invalid control character in URL"),
+		errors.New("net/url: invalid userinfo"),
+		errors.New("invalid IP-literal"),
+		errors.New("missing ']' in host"),
+		errors.New(`invalid port ":xx" after host`),
+		errors.New("invalid host: some netip detail"),
+		errors.New("some future message"),
+	} {
+		if got, want := ParseErrorReason(err), sdkurlredact.ParseErrorReason(err); got != want {
+			t.Fatalf("ParseErrorReason(%v) = %q, SDK = %q", err, got, want)
 		}
 	}
 }
