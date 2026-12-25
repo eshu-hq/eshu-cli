@@ -14,26 +14,26 @@ that work stays in Eshu core.
 
 ### Command ownership
 
-The core-to-CLI extraction is mostly complete; the remaining 14 stubbed
-commands are tracked in
+The core-to-CLI extraction is mostly complete; the remaining 11 deferred
+EXTRACT stubbed commands are tracked in
 [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290):
 
 - **`eshu-cli` (this repo):** ships remote/API user commands (`list`, `stats`,
   `index-status`, `config`, `mcp setup`, `query`, `find`, `analyze`, `change`,
-  `trace`, `map`, `freshness`, etc., defaulting
-  `ESHU_SERVICE_URL=http://localhost:8080`) plus `component`, `help`, `index`,
-  `install`, and `version` alongside core.
+  `trace`, `map`, `freshness`, `demo`, `demo-benchmark`, `vuln-scan`, etc.,
+  defaulting `ESHU_SERVICE_URL=http://localhost:8080`) plus `component`,
+  `help`, `index`, `install`, and `version` alongside core.
 - **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
   owns `admin`, `api`, `graph`, `mcp start`, `serve`, `w`, and `watch` (and
   also ships `component`, `help`, `index`, `install`, and `version`).
-- **Stubbed commands (`cmd/eshu/stubs.go`):** 18 stub entries total — 4
-  redirect to core `main` (`admin`, `graph`, `w`, `watch`), and 14 currently
-  live only in pinned core pre-release `v0.0.3-pre-release-21` pending
+- **Stubbed commands (`cmd/eshu/stubs.go`):** 15 stub entries total — 4
+  redirect to core `main` (`admin`, `graph`, `w`, `watch`), and 11 deferred
+  EXTRACT families currently live only in pinned core pre-release
+  `v0.0.3-pre-release-21` pending
   [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290)
-  (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
-  `first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
-  `investigation`, `evidence`, `competitive-parity`,
-  `evidence-packet-dogfood`).
+  (`docs`, `scan`, `first-run`, `first-run-benchmark`, `hosted-setup`,
+  `hosted-onboard`, `assistant`, `investigation`, `evidence`,
+  `competitive-parity`, `evidence-packet-dogfood`).
 - **Known `eshu mcp setup` gaps:** `eshu mcp setup --hosted` URL/port handling
   and `--platform antigravity` support are tracked in
   [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284).
@@ -48,9 +48,9 @@ flowchart LR
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
 local/setup-flavored commands (`config set`, `mcp setup --write`, `install`,
-`index`, `component`) also work on local files and binaries, while core-only
-runtime and server commands (`admin`, `api`, `graph`, `mcp start`, `serve`,
-`w`, `watch`) stay exclusively in the core `eshu` binary;
+`index`, `demo`, `component`) also work on local files and binaries, while
+core-only runtime and server commands (`admin`, `api`, `graph`, `mcp start`,
+`serve`, `w`, `watch`) stay exclusively in the core `eshu` binary;
 [Concepts: boundaries](docs/concepts/boundaries.md) draws that line.
 
 ## Is this the repo you want?
@@ -65,8 +65,8 @@ Don't use it to run the server or core-only local-runtime workflows (`admin`,
 `api`, `graph`, `mcp start`, `serve`, `w`, `watch`) — those live in the core
 `eshu` binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a
 one-command full stack (see
-[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 14 stubbed
-commands (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
+[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 11 remaining
+deferred EXTRACT commands (`docs`, `scan`, `first-run`,
 `first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
 `investigation`, `evidence`, `competitive-parity`,
 `evidence-packet-dogfood`), use pinned core pre-release
@@ -95,10 +95,14 @@ sibling repo checked out to install or run the CLI.
 Pick one. The examples use `v0.1.1`, the latest release when this was
 written; swap in the tag you want.
 
-**Pre-built binary** — published for **Linux `x86_64`** and **macOS `arm64`**
-on [GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases). For other
-platforms (such as Linux `arm64`, macOS `x86_64`, or Windows), build from
-source with Go `1.26.12` below.
+**Pre-built binary** — `v0.1.1` on
+[GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases) ships
+**Linux `x86_64`** and **macOS `arm64`** (`SHA256SUMS.txt`). Starting with the
+next tagged release (`eshu-hq/eshu#13282`), `.github/workflows/release.yml`
+builds all four targets (**Linux `x86_64`/`arm64`** and **macOS
+`arm64`/`x86_64`**) with canonical `SHA256SUMS` (and `SHA256SUMS.txt` alias).
+For Windows or before the next release tag is cut, build from source with Go
+`1.26.12` below.
 
 ```bash
 # macOS arm64 shown; on Linux x86_64 use eshu-linux-x86_64 instead.

@@ -6,6 +6,7 @@ require (
 	github.com/eshu-hq/eshu-sdk/collector v0.2.0
 	github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0
 	github.com/spf13/cobra v1.10.2
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (

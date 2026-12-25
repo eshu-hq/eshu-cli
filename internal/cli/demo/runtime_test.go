@@ -1,0 +1,382 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2025-2026 eshu-hq
+
+package demo
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// fakeDemoExec records every command the runtime shells out to and replays a
+// scripted reply, so the whole lifecycle is exercised without Docker.
+type fakeDemoExec struct {
+	calls    [][]string
+	envs     [][]string
+	replies  map[string]demoExecReply
+	fallback demoExecReply
+}
+
+type demoExecReply struct {
+	out []byte
+	err error
+}
+
+func (f *fakeDemoExec) run(_ context.Context, env []string, name string, args ...string) ([]byte, error) {
+	f.envs = append(f.envs, env)
+	call := append([]string{name}, args...)
+	f.calls = append(f.calls, call)
+	joined := strings.Join(call, " ")
+	for pattern, reply := range f.replies {
+		if strings.Contains(joined, pattern) {
+			return reply.out, reply.err
+		}
+	}
+	return f.fallback.out, f.fallback.err
+}
+
+func (f *fakeDemoExec) sawContaining(fragment string) bool {
+	for _, c := range f.calls {
+		if strings.Contains(strings.Join(c, " "), fragment) {
+			return true
+		}
+	}
+	return false
+}
+
+// steadyClock advances a fixed step per call so phase timings are deterministic.
+func steadyClock(step time.Duration) func() time.Time {
+	base := time.Unix(1_760_000_000, 0).UTC()
+	n := 0
+	return func() time.Time {
+		t := base.Add(time.Duration(n) * step)
+		n++
+		return t
+	}
+}
+
+func newTestDemoRuntime(exec *fakeDemoExec) *Runtime {
+	return &Runtime{
+		exec:    exec.run,
+		now:     steadyClock(time.Second),
+		project: DefaultProject,
+		// Keep the multi-poll readiness path off the wall clock.
+		pollInterval: time.Millisecond,
+		// A ready index and a correct first answer unless a test overrides.
+		probe: func(context.Context, string, string) (IndexStatus, error) {
+			return IndexStatus{Status: "healthy", RepositoryCount: 20}, nil
+		},
+		ask: func(context.Context, string, string) (Answer, error) {
+			return Answer{Question: "q", Answer: "a", Truth: map[string]any{"backend": "nornicdb"}}, nil
+		},
+	}
+}
+
+func TestDemoUp_UsesUniqueProjectNameAndDemoOverlay(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{replies: map[string]demoExecReply{
+		// No pre-existing containers for this project.
+		"compose -p eshu-demo -f docker-compose.demo.yaml ps": {out: []byte("")},
+	}}
+	rt := newTestDemoRuntime(exec)
+
+	if _, err := rt.Up(context.Background()); err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	if !exec.sawContaining("-p eshu-demo") {
+		t.Errorf("compose was not scoped to the demo project name; calls=%v", exec.calls)
+	}
+	if !exec.sawContaining("docker-compose.demo.yaml") {
+		t.Errorf("compose did not use the demo overlay; calls=%v", exec.calls)
+	}
+	if !exec.sawContaining("up -d") {
+		t.Errorf("compose never brought the stack up; calls=%v", exec.calls)
+	}
+}
+
+func TestDemoUp_RefusesToClobberARunningProjectAndNeverDownsIt(t *testing.T) {
+	t.Parallel()
+	// `compose ps` reports a running container, so this project is not ours.
+	exec := &fakeDemoExec{replies: map[string]demoExecReply{
+		"compose -p eshu-demo -f docker-compose.demo.yaml ps": {out: []byte("eshu-demo-postgres-1\n")},
+	}}
+	rt := newTestDemoRuntime(exec)
+
+	_, err := rt.Up(context.Background())
+	if err == nil {
+		t.Fatal("up() error = nil, want a refuse-to-clobber error")
+	}
+	if !strings.Contains(err.Error(), "already running") {
+		t.Errorf("error %q does not explain that the project is already running", err)
+	}
+	// The invariant that matters: a stack we did not start is never torn down.
+	if exec.sawContaining("down") {
+		t.Errorf("up() tore down a stack it did not start; calls=%v", exec.calls)
+	}
+	if exec.sawContaining("up -d") {
+		t.Errorf("up() started over a running project; calls=%v", exec.calls)
+	}
+}
+
+func TestDemoUp_MissingDockerIsADiagnosticsGradeError(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{
+		replies: map[string]demoExecReply{
+			"docker version": {err: errors.New("exec: \"docker\": executable file not found in $PATH")},
+		},
+	}
+	rt := newTestDemoRuntime(exec)
+
+	_, err := rt.Up(context.Background())
+	if err == nil {
+		t.Fatal("up() error = nil, want a docker preflight error")
+	}
+	msg := err.Error()
+	// Diagnostics-grade means it names what was probed and what to do, not
+	// just the raw exec failure.
+	for _, want := range []string{"docker", "not"} {
+		if !strings.Contains(strings.ToLower(msg), want) {
+			t.Errorf("error %q missing %q; a bare exec error is not diagnostics-grade", msg, want)
+		}
+	}
+	if exec.sawContaining("up -d") {
+		t.Errorf("up() started compose despite a failed docker preflight; calls=%v", exec.calls)
+	}
+}
+
+func TestDemoUp_WaitsForIndexCompletenessNotProcessHealth(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{}
+	rt := newTestDemoRuntime(exec)
+	polls := 0
+	rt.probe = func(context.Context, string, string) (IndexStatus, error) {
+		polls++
+		if polls < 3 {
+			return IndexStatus{Status: "degraded", RepositoryCount: polls}, nil
+		}
+		return IndexStatus{Status: "healthy", RepositoryCount: 20}, nil
+	}
+
+	res, err := rt.Up(context.Background())
+	if err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	if polls < 3 {
+		t.Errorf("readiness polled %d times; it must wait for completeness, not the first reply", polls)
+	}
+	if !res.Ready {
+		t.Error("result not marked ready after completeness reported true")
+	}
+}
+
+func TestDemoUp_RecordsPerPhaseTimings(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{}
+	rt := newTestDemoRuntime(exec)
+
+	res, err := rt.Up(context.Background())
+	if err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	// These are the raw input the TTFA issue (#4744) consumes.
+	for _, phase := range []string{"preflight", "up", "ready", "first_answer"} {
+		if _, ok := res.PhaseMillis[phase]; !ok {
+			t.Errorf("phase %q missing from timings %v", phase, res.PhaseMillis)
+		}
+	}
+	if res.TotalMillis <= 0 {
+		t.Errorf("TotalMillis = %d, want > 0", res.TotalMillis)
+	}
+}
+
+func TestDemoUp_CarriesTheFirstAnswerAndItsTruth(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{}
+	rt := newTestDemoRuntime(exec)
+
+	res, err := rt.Up(context.Background())
+	if err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	if res.FirstAnswer.Answer == "" {
+		t.Error("first answer is empty; demo up must reach an answer, not just a running stack")
+	}
+	if len(res.FirstAnswer.Truth) == 0 {
+		t.Error("first answer carries no truth labels; an unlabelled answer is not evidence")
+	}
+}
+
+func TestDemoDown_RemovesVolumesAndOrphansForTheDemoProjectOnly(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{}
+	rt := newTestDemoRuntime(exec)
+
+	if err := rt.Down(context.Background()); err != nil {
+		t.Fatalf("down: %v", err)
+	}
+	if !exec.sawContaining("-p eshu-demo") {
+		t.Errorf("down was not scoped to the demo project; calls=%v", exec.calls)
+	}
+	for _, flag := range []string{"down", "-v", "--remove-orphans"} {
+		if !exec.sawContaining(flag) {
+			t.Errorf("down missing %q; leaked volumes/networks fail the acceptance criteria; calls=%v", flag, exec.calls)
+		}
+	}
+}
+
+func TestDemoRuntime_ProjectOverrideIsHonoured(t *testing.T) {
+	t.Parallel()
+	exec := &fakeDemoExec{}
+	rt := newTestDemoRuntime(exec)
+	rt.project = "eshu-demo-reviewer"
+
+	if _, err := rt.Up(context.Background()); err != nil {
+		t.Fatalf("up: %v", err)
+	}
+	if !exec.sawContaining("-p eshu-demo-reviewer") {
+		t.Errorf("--project override ignored; calls=%v", exec.calls)
+	}
+	if exec.sawContaining("-p eshu-demo ") {
+		t.Errorf("override still touched the default project; calls=%v", exec.calls)
+	}
+}
+
+func TestDemoEnvelope_ShapeMatchesTheFirstRunContract(t *testing.T) {
+	t.Parallel()
+	res := Result{
+		Ready:       true,
+		FirstAnswer: Answer{Question: "q", Answer: "a", Truth: map[string]any{"backend": "nornicdb"}},
+		PhaseMillis: map[string]int64{"up": 1},
+		TotalMillis: 1,
+	}
+	env := EnvelopeFor(res, nil)
+	if env.Error != nil {
+		t.Errorf("Error = %v, want nil on success", env.Error)
+	}
+	if len(env.Truth) == 0 {
+		t.Error("envelope Truth is empty; the answer's provenance must survive into --json")
+	}
+
+	failed := EnvelopeFor(Result{}, errors.New("compose up failed"))
+	if failed.Error == nil || failed.Error.Message == "" {
+		t.Fatal("failed envelope carries no error message")
+	}
+}
+
+// TestRecoverDemoKeyExecsTheNamedService proves the const is what actually
+// reaches docker, not a decoration sitting beside a second hardcoded literal.
+func TestRecoverDemoKeyExecsTheNamedService(t *testing.T) {
+	t.Parallel()
+	fake := &fakeDemoExec{fallback: demoExecReply{out: []byte("demo-abc123\n")}}
+	r := &Runtime{exec: fake.run, project: "eshu-demo", composeFile: "docker-compose.demo.yaml"}
+
+	key, err := r.recoverKey(context.Background())
+	if err != nil {
+		t.Fatalf("recoverKey: %v", err)
+	}
+	if key != "demo-abc123" {
+		t.Errorf("key = %q, want demo-abc123", key)
+	}
+	if len(fake.calls) != 1 {
+		t.Fatalf("calls = %d, want 1", len(fake.calls))
+	}
+	joined := strings.Join(fake.calls[0], " ")
+	if !strings.Contains(joined, "exec -T "+serviceName+" printenv ESHU_API_KEY") {
+		t.Errorf("exec call = %q, want it to target service %q", joined, serviceName)
+	}
+}
+
+// TestOwnsProjectRejectsALookalikeConfigPath proves the ownership guard matches
+// whole path entries, not substrings.
+//
+// The label holds a comma-separated list of absolute paths, so a plain
+// Contains check treats any path that merely embeds the demo filename as
+// proof of ownership. That is the wrong direction for a guard whose entire job
+// is refusing to tear down a stack this command did not create.
+func TestOwnsProjectRejectsALookalikeConfigPath(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name  string
+		label string
+		want  bool
+	}{
+		{"exact", "/repo/" + ComposeFileName, true},
+		{"with fragments", "/repo/" + ComposeFileName + ",/repo/docker-compose.demo.corpus.yaml", true},
+		{"lookalike suffix", "/repo/not-" + ComposeFileName + ".bak", false},
+		{"lookalike prefix", "/repo/x-" + ComposeFileName, false},
+		{"unrelated project", "/elsewhere/docker-compose.yaml", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			fake := &fakeDemoExec{fallback: demoExecReply{out: []byte(tc.label + "\n")}}
+			r := &Runtime{exec: fake.run, project: "eshu-demo", composeFile: ComposeFileName}
+			got, err := r.ownsProject(context.Background())
+			if err != nil {
+				t.Fatalf("ownsProject: %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("ownsProject() = %v for label %q, want %v", got, tc.label, tc.want)
+			}
+		})
+	}
+}
+
+// TestWaitReadyTimeoutNamesTheResolvedComposeFile keeps the diagnostic command
+// runnable when ESHU_DEMO_COMPOSE_FILE points somewhere else. An error that
+// tells an operator to inspect a file the run never used sends them to an
+// empty log at the exact moment they need the real one.
+func TestWaitReadyTimeoutNamesTheResolvedComposeFile(t *testing.T) {
+	t.Parallel()
+	const resolved = "/custom/path/my-demo-compose.yaml"
+	now := time.Now()
+	r := &Runtime{
+		probe:        func(context.Context, string, string) (IndexStatus, error) { return IndexStatus{}, nil },
+		now:          func() time.Time { now = now.Add(readyTimeout); return now },
+		project:      "eshu-demo",
+		composeFile:  resolved,
+		pollInterval: time.Millisecond,
+	}
+	err := r.waitReady(context.Background())
+	if err == nil {
+		t.Fatal("waitReady() = nil, want a timeout error")
+	}
+	if !strings.Contains(err.Error(), resolved) {
+		t.Errorf("timeout error = %q, want it to name the resolved file %q", err, resolved)
+	}
+}
+
+// TestPrintDemoGuidedPathUsesEmbeddedManifestAndReportsCorruptOverride proves
+// both halves of the embedded-manifest contract: outside a repo checkout the
+// embedded manifest renders the guided questions, while a corrupt on-disk
+// override at ManifestPath still prints an actionable unavailable notice.
+func TestPrintDemoGuidedPathUsesEmbeddedManifestAndReportsCorruptOverride(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir) // no on-disk manifest: embedded fallback must render guided questions
+
+	var okBuf bytes.Buffer
+	printGuidedPath(&okBuf)
+	if !strings.Contains(okBuf.String(), "Ask these next:") {
+		t.Fatalf("embedded fallback output = %q, want guided questions header", okBuf.String())
+	}
+
+	// On-disk override with corrupt YAML must fail loudly instead of silently
+	// falling back or printing nothing.
+	override := filepath.Join(dir, ManifestPath)
+	if err := os.MkdirAll(filepath.Dir(override), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(override, []byte("questions: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var errBuf bytes.Buffer
+	printGuidedPath(&errBuf)
+	if !strings.Contains(errBuf.String(), ManifestPath) {
+		t.Errorf("corrupt override output = %q, want it to name %q", errBuf.String(), ManifestPath)
+	}
+}

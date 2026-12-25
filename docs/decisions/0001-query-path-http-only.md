@@ -20,10 +20,13 @@ older wording.
 
 Query commands go through HTTP only. They never open the graph store,
 a database table, or a queue, and the CLI holds no server storage
-handles at all. Exactly four things act locally, by design:
+handles at all. Exactly five things act locally, by design:
 `install nornicdb`, the `index` hand-off to `eshu-bootstrap-index`,
-`config set`, and `mcp setup --write`. Removed and stub families call
-nothing and point at the core binary instead.
+`config set`, `mcp setup --write`, and `demo` (`docker compose` exec
+against an operator-supplied `docker-compose.demo.yaml` overlay plus
+HTTP readiness/question probes). Core-retained stubs (`admin`, `graph`,
+`watch`, `w`) point at the core binary; deferred EXTRACT stubs point at
+pinned pre-release `v0.0.3-pre-release-21` and `eshu-hq/eshu#13290`.
 
 ## Consequences
 

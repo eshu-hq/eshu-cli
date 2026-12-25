@@ -43,6 +43,18 @@ check_count cli/resultshape 1
 check_count cli/doctor 3
 check_count cli/graphinstall 2
 check_count buildinfo 1
+# Wave 1A (#13290, #13283): restored EXTRACT families (demo, demo-benchmark,
+# vuln-scan) and their stdlib/bounded support packages; zero forbidden
+# packages and zero core go/internal imports.
+check_count cli/firstrunbench 1
+check_count cli/demo 2
+check_count cli/procexec 1
+check_count cli/scan 2
+check_count cli/vulnscan 9
+check_count exports 1
+check_count packageidentity 1
+check_count vulnerabilityparity 2
+check_count vulnerabilityparityproof 3
 # Tier-3 note: evidredact 1->2 and mcpsetup 3->4 come from the endpoint.go
 # move (Endpoint walks urlredact.Query). Core shows the same edge:
 # go/internal/cli/evidredact closes over urlredact plus itself at the pin.
