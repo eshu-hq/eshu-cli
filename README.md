@@ -21,11 +21,13 @@ binaries exist with a clear split:
 
 - **`eshu-cli` (this repo):** the standalone remote/API client for querying a
   running Eshu API (`ESHU_SERVICE_URL`, default `http://localhost:8080`),
-  configuring profiles, and wiring AI editors with `eshu mcp setup`.
+  inspecting and updating configuration (`eshu config`), and wiring AI editors
+  with `eshu mcp setup`.
 - **Core `eshu` binary ([`eshu-hq/eshu` releases](https://github.com/eshu-hq/eshu/releases)):**
-  currently owns local-runtime commands (`demo`, `graph`, `watch`, `first-run`,
-  `mcp start`) and server/admin repair commands. Running one of those commands
-  from `eshu-cli` points you to the core binary until extraction finishes.
+  currently owns local-runtime and server/admin commands (including `demo`,
+  `graph`, `watch`, `first-run`, `admin`, and `mcp start`). Running one of
+  those commands from `eshu-cli` points you to the core binary until extraction
+  finishes.
 
 ```mermaid
 flowchart LR
@@ -157,9 +159,8 @@ you want the full command list.
 
 [eshu](https://github.com/eshu-hq/eshu) holds the core.
 [eshu-api](https://github.com/eshu-hq/eshu-api) is the HTTP front door,
-[eshu-mcp](https://github.com/eshu-hq/eshu-mcp) serves tools to AI
-assistants (228 registered tools, 224 advertised in production, with a 3-tool
-router: `find_tool`, `call_tool`, `batch_call_tools`), and
+[eshu-mcp](https://github.com/eshu-hq/eshu-mcp) serves the MCP tool catalog to
+AI assistants, and
 [eshu-deploy](https://github.com/eshu-hq/eshu-deploy) runs the full stack.
 New to Eshu? Start at
 [Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md),
