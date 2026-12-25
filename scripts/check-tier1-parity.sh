@@ -59,7 +59,7 @@ HELP_CASES=(
   "component-schema-versions component schema-versions"
   "component-grant component grant" "component-revoke-grant component revoke-grant"
   "component-grants component grants"
-  "mcp mcp" "mcp-setup mcp setup" "mcp-tools mcp tools" "mcp-start mcp start"
+  "mcp mcp" "mcp-start mcp start"
 )
 # server cases: "<case-suffix> <expected-exit> <args...>"
 SERVER_CASES=(
@@ -128,8 +128,6 @@ LOCAL_CASES=(
   "component-enable-arg 1 component enable"
   "component-grants-arg 1 component grants extra"
   "mcp-setup-print 0 mcp setup --platform generic"
-  "mcp-setup-hosted 0 mcp setup --platform generic --hosted --auth token --service-url http://127.0.0.1:18091"
-  "mcp-tools 0 mcp tools"
 )
 # E3 stub cases (exit 1): top-level names. Tier-2 shrinks the set: report,
 # service-report, mcp, m, config, component, and answer-quality-scorecard are
@@ -437,13 +435,22 @@ capture_reference() {
   EXTRA_ENV=()
 }
 
-# Tier-2 hosted verify is dest-pinned (cli goldens): the tools-visible stage
-# reports the deployment's advertised count while the core binary reports its
-# embedded build count, so the two can never match byte-for-byte. Everything
-# else about the run (stage markers, structure, exit 0) is pinned here; the
-# shared stage mechanics stay covered by unit tests.
+# Tier-2 hosted verify + #13284 evolved MCP CLI surface are dest-pinned
+# (cli goldens): hosted verify reports the deployment's advertised tool count,
+# mcp setup adds --platform antigravity and Streamable HTTP /mcp on port 8081,
+# and mcp tools queries the running Streamable HTTP /mcp endpoint.
 capture_verify() {
   local bin="$1" prefix="$2"
+  run_one "$bin" "$prefix" "help-mcp-setup" 0 mcp setup --help
+  run_one "$bin" "$prefix" "help-mcp-tools" 0 mcp tools --help
+  run_one "$bin" "$prefix" "local-mcp-setup-hosted" 0 mcp setup --platform generic --hosted --auth token --service-url "http://127.0.0.1:$PORT"
+  EXTRA_ENV=(-i "ESHU_HOME=$ESHU_HOME")
+  run_one "$bin" "$prefix" "local-mcp-setup-hosted-default" 0 mcp setup --platform cursor --hosted --auth token
+  run_one "$bin" "$prefix" "local-mcp-setup-antigravity" 0 mcp setup --platform antigravity
+  run_one "$bin" "$prefix" "local-mcp-setup-antigravity-hosted" 0 mcp setup --platform antigravity --hosted --auth token
+  EXTRA_ENV=()
+  run_one "$bin" "$prefix" "server-mcp-tools" 0 mcp tools --service-url "http://127.0.0.1:$PORT"
+  run_one "$bin" "$prefix" "server-mcp-tools-json" 0 mcp tools --json --service-url "http://127.0.0.1:$PORT"
   EXTRA_ENV=(ESHU_MCP_TOKEN=parity-token)
   run_one "$bin" "$prefix" "server-mcp-verify-hosted" 0 mcp setup --platform generic --hosted --verify --service-url "http://127.0.0.1:$PORT"
   EXTRA_ENV=()

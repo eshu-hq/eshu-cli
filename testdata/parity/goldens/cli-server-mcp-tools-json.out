@@ -1,0 +1,20 @@
+{
+  "endpoint": "http://127.0.0.1:18091/mcp",
+  "count": 2,
+  "tools": [
+    {
+      "name": "call_tool",
+      "description": "call",
+      "inputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "find_tool",
+      "description": "find",
+      "inputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}

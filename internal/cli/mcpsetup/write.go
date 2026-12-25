@@ -104,12 +104,22 @@ func WriteMCPServerConfig(p *Platform, req SetupRequest, targetPath string) erro
 	return nil
 }
 
+var userHomeDir = os.UserHomeDir
+
 // DefaultWriteTarget resolves the default config file path for a writable
-// platform. Every current target is a project-scoped relative path, resolved
-// against the working directory by the caller; no target is user-scoped, so
-// this reads no environment.
+// platform. Project-scoped platforms (claude, cursor, vscode) return relative
+// paths; Antigravity resolves to ~/.gemini/antigravity/mcp_config.json.
 func DefaultWriteTarget(p *Platform) (string, error) {
 	switch p.Name {
+	case "antigravity":
+		home, err := userHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("resolve home directory for %q default --write target: %w", p.Name, err)
+		}
+		if strings.TrimSpace(home) == "" {
+			return "", fmt.Errorf("resolve home directory for %q default --write target: empty home directory", p.Name)
+		}
+		return filepath.Join(home, ".gemini", "antigravity", "mcp_config.json"), nil
 	case "claude":
 		// Project-scoped .mcp.json is the safest default to merge.
 		return ".mcp.json", nil
@@ -125,7 +135,7 @@ func DefaultWriteTarget(p *Platform) (string, error) {
 // DescribeWriteTarget returns a human label for where a write landed, trimming a
 // home prefix when present for readability.
 func DescribeWriteTarget(path string) string {
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
+	if home, err := userHomeDir(); err == nil && home != "" {
 		if rel, err := filepath.Rel(home, path); err == nil && !strings.HasPrefix(rel, "..") {
 			return filepath.Join("~", rel)
 		}

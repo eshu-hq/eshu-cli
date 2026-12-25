@@ -1,0 +1,22 @@
+MCP setup for Antigravity
+Add to: ~/.gemini/antigravity/mcp_config.json
+
+{
+  "mcpServers": {
+    "eshu": {
+      "headers": {
+        "Authorization": "Bearer ${ESHU_MCP_TOKEN}"
+      },
+      "serverUrl": "http://localhost:8081/mcp"
+    }
+  }
+}
+
+Create a personal API token in the Eshu console: https://<host>/profile
+(Profile -> API tokens), then export it before launching the client:
+  export ESHU_MCP_TOKEN=...
+The token authenticates you as yourself; it is scoped to your grants.
+
+Notes:
+  - Config path: ~/.gemini/antigravity/mcp_config.json (also editable from the MCP servers panel raw config view).
+  - Hosted Streamable HTTP uses "serverUrl" targeting /mcp (standalone eshu-mcp v0.3.0+).

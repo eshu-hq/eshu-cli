@@ -34,6 +34,10 @@ FAIL=0
 # Moved files: "<dest-path> <core-path>". Destination-authored files (new
 # commands and their tests, plus the Tier-1 seeds) are excluded: their
 # contract is pinned by parity goldens, not by the freeze.
+# internal/cli/mcpsetup/* is destination-owned after core retired
+# go/internal/cli/mcpsetup (eshu-hq/eshu#13288) and evolved here for
+# --platform antigravity, Streamable HTTP /mcp port 8081, and remote
+# tools/list (eshu-hq/eshu#13284).
 moved_files() {
   find cmd/eshu internal -name '*.go' | sort | while read -r dest; do
     case "$dest" in
@@ -62,8 +66,7 @@ moved_files() {
         internal/cli/component/component_cli_test.go | \
         internal/cli/trace/trace_cli_test.go | \
         internal/cli/opdigest/opdigest_cli_test.go | \
-        internal/cli/mcpsetup/mcpsetup_cli_test.go | \
-        internal/cli/mcpsetup/mcpsetup_verify_cli_test.go | \
+        internal/cli/mcpsetup/* | \
         internal/urlredact/query_tier3_test.go | \
         internal/urlredact/urlredact_cli_test.go | \
         internal/cli/doctor/doctor_cli_test.go | \
