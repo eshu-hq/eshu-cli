@@ -12,22 +12,31 @@ prints JSON you can read or pipe into other tools. This repo holds the CLI
 commands and their API clients. It does not store the graph or run the server;
 that work stays in Eshu core.
 
-### Transitional CLI split
+### Command ownership
 
-While CLI extraction completes (tracked in
-[eshu-hq/eshu#8874](https://github.com/eshu-hq/eshu/issues/8874) and
-[eshu-hq/eshu#9671](https://github.com/eshu-hq/eshu/issues/9671)), two `eshu`
-binaries exist with a clear split:
+The core-to-CLI extraction is mostly complete; the remaining 14 stubbed
+commands are tracked in
+[`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290):
 
-- **`eshu-cli` (this repo):** the standalone remote/API client for querying a
-  running Eshu API (`ESHU_SERVICE_URL`, default `http://localhost:8080`),
-  inspecting and updating configuration (`eshu config`), and wiring AI editors
-  with `eshu mcp setup`.
-- **Core `eshu` binary ([`eshu-hq/eshu` releases](https://github.com/eshu-hq/eshu/releases)):**
-  currently owns local-runtime and server/admin commands (including `demo`,
-  `graph`, `watch`, `first-run`, `admin`, and `mcp start`). Running one of
-  those commands from `eshu-cli` points you to the core binary until extraction
-  finishes.
+- **`eshu-cli` (this repo):** ships remote/API user commands (`list`, `stats`,
+  `index-status`, `config`, `mcp setup`, `query`, `find`, `analyze`, `change`,
+  `trace`, `map`, `freshness`, etc., defaulting
+  `ESHU_SERVICE_URL=http://localhost:8080`) plus `component`, `help`, `index`,
+  `install`, and `version` alongside core.
+- **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
+  owns `admin`, `api`, `graph`, `mcp start`, `serve`, `w`, and `watch` (and
+  also ships `component`, `help`, `index`, `install`, and `version`).
+- **Stubbed commands (`cmd/eshu/stubs.go`):** 18 stub entries total — 4
+  redirect to core `main` (`admin`, `graph`, `w`, `watch`), and 14 currently
+  live only in pinned core pre-release `v0.0.3-pre-release-21` pending
+  [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290)
+  (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
+  `first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
+  `investigation`, `evidence`, `competitive-parity`,
+  `evidence-packet-dogfood`).
+- **Known `eshu mcp setup` gaps:** `eshu mcp setup --hosted` URL/port handling
+  and `--platform antigravity` support are tracked in
+  [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284).
 
 ```mermaid
 flowchart LR
@@ -38,21 +47,31 @@ flowchart LR
 
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
-setup-flavored commands (`install`, `index`, `config set`,
-`mcp setup --write`) work on local files and binaries instead, and
-[Concepts: boundaries](docs/concepts/boundaries.md) draws that line exactly.
+local/setup-flavored commands (`config set`, `mcp setup --write`, `install`,
+`index`, `component`) also work on local files and binaries, while core-only
+runtime and server commands (`admin`, `api`, `graph`, `mcp start`, `serve`,
+`w`, `watch`) stay exclusively in the core `eshu` binary;
+[Concepts: boundaries](docs/concepts/boundaries.md) draws that line.
 
 ## Is this the repo you want?
 
 Use it to query a running Eshu server from a terminal or script, to wire an AI
 editor up to Eshu with `eshu mcp setup` (Claude Code, Cursor, VS Code, or
-Codex), or to work on command output, flags, and exit codes.
+Codex; see [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284)
+for `--hosted` URL/port issues and `--platform antigravity`), or to work on
+command output, flags, and exit codes.
 
-Don't use it to run the server or local-runtime workflows (`demo`, `graph`,
-`watch`, `first-run`, `mcp start`) — those currently live in the core `eshu`
-binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) releases — or as a
+Don't use it to run the server or core-only local-runtime workflows (`admin`,
+`api`, `graph`, `mcp start`, `serve`, `w`, `watch`) — those live in the core
+`eshu` binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a
 one-command full stack (see
-[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)).
+[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 14 stubbed
+commands (`demo`, `demo-benchmark`, `docs`, `vuln-scan`, `scan`, `first-run`,
+`first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
+`investigation`, `evidence`, `competitive-parity`,
+`evidence-packet-dogfood`), use pinned core pre-release
+`v0.0.3-pre-release-21` pending
+[`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290).
 
 ## Quickstart
 
