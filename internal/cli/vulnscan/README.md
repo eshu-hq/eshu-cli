@@ -13,10 +13,13 @@ the provider-parity mapping. `cmd/eshu/vuln_scan.go` holds the cobra wrappers
 around it.
 
 In `eshu-cli`, `vuln-scan repo` runs against a configured Eshu service URL
-(`--service-url` or `ESHU_SERVICE_URL`). Local runtime auto-start (`eshu
-local-host` / `localsupervisor` / `eshulocal`) stays in the core binary and is
-not ported here; calling `eshu vuln-scan repo` without a configured service URL
-fails closed with actionable guidance.
+(`--service-url` or `ESHU_SERVICE_URL`) when set, or auto-starts a local
+runtime over the core `local-host/v1` subprocess boundary
+(`internal/cli/localhost`, wired by `cmd/eshu/vuln_scan.go`). The local
+supervisor (`localsupervisor` / `eshulocal`) and all database/graph credentials
+stay in the core binary; if neither a configured service URL nor a compatible
+core binary is available, `vuln-scan repo` fails closed with actionable
+guidance.
 
 ## Ownership boundary
 
