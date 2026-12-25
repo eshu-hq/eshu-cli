@@ -79,6 +79,7 @@ moved_files() {
         internal/cli/change/change_cli_test.go | \
         internal/cli/change/change_render_cli_test.go | \
         cmd/eshu/demo.go | cmd/eshu/demo_benchmark_cmd_test.go | cmd/eshu/demo_cmd_test.go | \
+        cmd/eshu/docs*.go | \
         cmd/eshu/scan.go | cmd/eshu/scan_flag_name_test.go | cmd/eshu/scan_parity_test.go | cmd/eshu/scan_test.go | \
         cmd/eshu/first_run.go | cmd/eshu/first_run_benchmark_cmd_test.go | cmd/eshu/first_run_cmd_cli_test.go | cmd/eshu/first_run_evidence_cmd_test.go | cmd/eshu/first_run_test.go | \
         cmd/eshu/hosted.go | cmd/eshu/hosted_cmd_cli_test.go | cmd/eshu/hosted_probe_test.go | cmd/eshu/hosted_setup_cmd_test.go | \
@@ -98,6 +99,7 @@ moved_files() {
         internal/cli/assistantguidance/* | \
         internal/cli/compparity/* | \
         internal/cli/demo/* | \
+        internal/cli/docsverify/* | \
         internal/cli/evbundle/* | \
         internal/cli/evidpacket/* | \
         internal/cli/evidredact/text.go | internal/cli/evidredact/text_test.go | \

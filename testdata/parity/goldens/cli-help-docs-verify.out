@@ -1,0 +1,22 @@
+Verify documentation claims against Eshu truth sources
+
+Usage:
+  eshu docs verify [path] [flags]
+
+Flags:
+      --api-key string           API key for authentication
+      --fail-on string           Comma-separated finding statuses that should fail the command (default "contradicted")
+  -h, --help                     help for verify
+      --image-truth string       Container image truth source: auto, local, or api (default "auto")
+      --json                     Write documentation verification as JSON
+      --limit int                Maximum documentation files to scan (default 50)
+      --max-document-bytes int   Maximum bytes to read from each documentation file (default 262144)
+      --persist                  Unsupported in eshu-cli: persisting findings to Postgres stays core-internal
+      --profile string           Config profile name
+      --scope string             Documentation verification scope identifier
+      --service-url string       API service URL (overrides config)
+      --truth-file string        Path to docs-truth-surface.v1.json override (or set ESHU_DOCS_TRUTH_FILE)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

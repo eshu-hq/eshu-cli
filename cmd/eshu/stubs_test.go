@@ -59,43 +59,20 @@ func TestCoreRetainedStubsPointAtCoreBinary(t *testing.T) {
 	}
 }
 
-// TestDeferredExtractStubsPointAtPinnedPreRelease pins the deferred EXTRACT
-// stub class: these commands were retired from core v0.1.0+ and are owned by
-// eshu-cli, so their guidance must point at pinned v0.0.3-pre-release-21 and
-// their tracking issue instead of falsely sending users to core main.
-func TestDeferredExtractStubsPointAtPinnedPreRelease(t *testing.T) {
-	deferredRoots := []struct {
-		name  string
-		issue string
-	}{
-		{"docs", "eshu-hq/eshu#13311"},
+// TestNoDeferredExtractStubsRemain pins that only the four core-retained RETAIN
+// families (graph, watch, w, admin) remain registered as STUB commands; every
+// EXTRACT family is now a real command in eshu-cli.
+func TestNoDeferredExtractStubsRemain(t *testing.T) {
+	coreRetained := map[string]bool{
+		"graph": true,
+		"watch": true,
+		"w":     true,
+		"admin": true,
 	}
-	for _, tc := range deferredRoots {
-		t.Run(tc.name, func(t *testing.T) {
-			cmd, _, err := rootCmd.Find([]string{tc.name})
-			if err != nil {
-				t.Fatalf("find %q: %v", tc.name, err)
-			}
-			if cmd == nil || cmd.Name() != tc.name {
-				t.Fatalf("command %q not registered", tc.name)
-			}
-			var runErr error
-			out := captureStdout(t, func() {
-				runErr = cmd.RunE(cmd, []string{})
-			})
-			if runErr == nil {
-				t.Fatalf("stub %q returned nil error, want removed-command error", tc.name)
-			}
-			if !strings.Contains(strings.ToLower(runErr.Error()), "removed") {
-				t.Fatalf("stub %q error %q does not name the removal contract", tc.name, runErr.Error())
-			}
-			if !strings.Contains(out, "v0.0.3-pre-release-21") || !strings.Contains(out, tc.issue) {
-				t.Fatalf("deferred stub %q guidance %q must cite v0.0.3-pre-release-21 and %s", tc.name, out, tc.issue)
-			}
-			if strings.Contains(out, "Run the core binary instead") {
-				t.Fatalf("deferred stub %q guidance %q must not falsely point at core main", tc.name, out)
-			}
-		})
+	for _, cmd := range rootCmd.Commands() {
+		if strings.HasPrefix(cmd.Short, "STUB:") && !coreRetained[cmd.Name()] {
+			t.Fatalf("unexpected non-core STUB command %q: %q", cmd.Name(), cmd.Short)
+		}
 	}
 }
 
@@ -108,6 +85,8 @@ func TestRestoredExtractCommandsAreRealNotStubs(t *testing.T) {
 		{"demo", "down"},
 		{"demo", "status"},
 		{"demo-benchmark"},
+		{"docs"},
+		{"docs", "verify"},
 		{"vuln-scan"},
 		{"vuln-scan", "repo"},
 		{"vuln-scan", "provider-parity"},
