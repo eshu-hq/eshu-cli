@@ -28,7 +28,7 @@ Available Commands:
   delete                   Removed: use admin deletion flows instead
   demo                     Run a credential-free demo stack and reach a first correlated answer
   demo-benchmark           Score an eshu demo --json envelope for time-to-first-answer
-  docs                     STUB: docs verification (not yet ported; see eshu#13311)
+  docs                     Verify and inspect documentation truth
   doctor                   Run diagnostics to check system health and configuration
   ecosystem                Ecosystem-wide analysis (migrated to Go)
   evidence                 Work with portable evidence artifacts

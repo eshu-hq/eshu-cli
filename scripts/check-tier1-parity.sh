@@ -139,14 +139,15 @@ LOCAL_CASES=(
 # packet build is truth assembly in the query closure with no build endpoint,
 # so copying it would fork truth.
 STUB_CASES=(
-  docs
   graph watch w admin
 )
 
-# Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2) restored EXTRACT commands:
-# help surfaces pinned as cli- goldens now that these families are canonically
-# owned by eshu-cli.
+# Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2) + Wave 2C (#13311) restored
+# EXTRACT commands: help surfaces pinned as cli- goldens now that these families
+# are canonically owned by eshu-cli.
 CLI_HELP_CASES=(
+  "docs docs"
+  "docs-verify docs verify"
   "scan scan"
   "first-run first-run"
   "first-run-report first-run report"
