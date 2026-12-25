@@ -1,0 +1,14 @@
+Install or update Eshu guidance for supported assistants
+
+Usage:
+  eshu assistant install [flags]
+
+Flags:
+  -h, --help     help for install
+      --verify   Run safe assistant ritual diagnostics after install
+
+Global Flags:
+      --database string   Temporarily override database backend
+      --path string       Project root to operate on (defaults to the current directory)
+      --platform string   Restrict to one assistant: claude, codex, or cursor
+  -V, --visual            Show results as interactive graph visualization

@@ -1,0 +1,34 @@
+first-run walks the smallest truthful path from an Eshu checkout or
+installed binary to a single indexed repository, a readiness proof, and one
+bounded API-backed answer.
+
+It detects the runtime shape (reachable API, local binaries, or Docker
+Compose), verifies the runtime is usable, indexes the target repository (or
+reuses an already-indexed one), waits for indexing completeness rather than
+process health, and runs one bounded query before reporting success.
+
+Usage:
+  eshu first-run [path] [flags]
+  eshu first-run [command]
+
+Available Commands:
+  report      Render a redacted first-run evidence artifact from a saved --json envelope
+
+Flags:
+      --api-key string           API key for authentication
+  -h, --help                     help for first-run
+      --json                     Write the first-run result as a canonical JSON envelope
+      --no-start                 Never attempt to start a runtime; only verify and report
+      --poll-interval duration   Readiness polling interval (default 3s)
+      --profile string           Config profile name
+      --report                   Print a redacted first-run evidence summary after the run
+      --report-format string     Evidence artifact format for --report-out: md or json (default "md")
+      --report-out string        Write a redacted first-run evidence artifact to this path
+      --service-url string       API service URL (overrides config)
+      --timeout duration         Maximum time to spend proving indexing readiness (default 15m0s)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization
+
+Use "eshu first-run [command] --help" for more information about a command.

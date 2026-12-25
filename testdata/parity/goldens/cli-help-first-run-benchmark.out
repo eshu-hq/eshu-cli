@@ -1,0 +1,29 @@
+first-run-benchmark scores the canonical envelope emitted by
+"eshu first-run --json" against the first-five-minutes onboarding success
+criteria from issue #1772.
+
+It reads the envelope from a file (--envelope) or stdin, evaluates whether a
+new user reached one useful answer with bounded evidence, and prints a
+scorecard. The benchmark FAILS (non-zero exit) when the "first answer" comes
+from health-only status rather than a completed indexing and bounded query
+proof: a missing query answer, missing truth metadata, missing source handle,
+incomplete indexing, or an error envelope all reject the run.
+
+Typical use:
+
+  eshu first-run --json > /tmp/first-run.json
+  eshu first-run-benchmark --envelope /tmp/first-run.json --path local_binary
+
+Usage:
+  eshu first-run-benchmark [flags]
+
+Flags:
+      --envelope string    Path to a first-run --json envelope (default: read stdin)
+  -h, --help               help for first-run-benchmark
+      --json               Emit the scorecard as JSON
+      --manual-steps int   Declared manual copy/paste step count for this path (negative = not declared) (default -1)
+      --path string        Onboarding path label: local_binary, local_compose, or hosted (default "local_binary")
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

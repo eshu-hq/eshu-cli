@@ -18,18 +18,20 @@ here. We hold no server storage handles at all. The picture is in
 - Command output, flags, and exit codes.
 - The local setup surface listed below — and nothing beyond it.
 
-## The five things that act on your local machine
+## The local actions that touch your machine
 
 By design, and only these:
 
 - `eshu install nornicdb` verifies a NornicDB binary you point it at
   (with `--from`, plus `--sha256` for downloads) and copies it into
   Eshu's managed home. See `cmd/eshu/install.go`.
-- `eshu index [path]` doesn't index anything itself. It finds
+- `eshu index [path]` and `eshu scan [path]` (and `eshu first-run`,
+  which reuses `scan`) don't index anything themselves. `index` finds
   `eshu-bootstrap-index` in your `PATH` and hands over to it with
-  `syscall.Exec`, passing `--force` and an optional discovery-report
-  path through. No bootstrap binary, no indexing. That's `runIndex`
-  in `cmd/eshu/basic.go`.
+  `syscall.Exec`; `scan` executes `eshu-bootstrap-index` via
+  `internal/cli/procexec` and polls the API over HTTP until the
+  pipeline reports ready. No bootstrap binary, no indexing. See
+  `runIndex` in `cmd/eshu/basic.go` and `cmd/eshu/scan.go`.
 - `eshu config set <key> <value>` writes to `~/.eshu/.env` (mode
   `0600`, because it holds API keys). `config show` reads it back and
   `config reset` clears it. The write lives in
@@ -41,6 +43,14 @@ By design, and only these:
   local ones describe a stdio launch. Either way the snippet references an
   env var, never your raw secret. Note that `eshu mcp start` itself just
   redirects you to the core binary. Server launch didn't move here.
+- `eshu assistant install` and `eshu assistant uninstall` write or remove
+  a delimited Eshu managed guidance block inside project-scoped
+  assistant instruction files (`CLAUDE.md`, `AGENTS.md`,
+  `.cursor/rules/eshu.mdc`) under `--path` (default cwd), preserving
+  all surrounding operator content. `eshu assistant hook preflight` is
+  purely local, read-only, and makes no network or disk writes. See
+  `cmd/eshu/assistant.go`, `internal/cli/assistantguidance/`, and
+  `internal/cli/hookpreflight/`.
 - `eshu demo up|status|down` drives `docker compose` against an
   operator-supplied `docker-compose.demo.yaml` (or
   `compose/docker-compose.demo.yaml` inside an `eshu-deploy` checkout,
@@ -58,9 +68,11 @@ By design, and only these:
 - Admin repair work. Removed commands (say, `delete` or `clean`) print
   what to use instead; core-retained stubs (`admin`, `graph`, `watch`,
   `w`) redirect to the core binary; deferred EXTRACT stubs (marked
-  `STUB:` in `--help`) cite pinned `v0.0.3-pre-release-21` and
-  `eshu-hq/eshu#13290`. Follow the message rather than guessing
-  around it.
+  `STUB:` in `--help`) cite pinned `v0.0.3-pre-release-21` and their
+  tracking issue (`eshu-hq/eshu#13311` for `docs`,
+  `eshu-hq/eshu#13312` for `investigation`, `evidence`,
+  `evidence-packet-dogfood`, and `competitive-parity`). Follow the
+  message rather than guessing around it.
 
 The [command inventory](../contract/cli_extraction_inventory.md)
 classifies every command if you want the complete picture, and the

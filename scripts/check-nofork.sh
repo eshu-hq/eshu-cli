@@ -79,15 +79,28 @@ moved_files() {
         internal/cli/change/change_cli_test.go | \
         internal/cli/change/change_render_cli_test.go | \
         cmd/eshu/demo.go | cmd/eshu/demo_benchmark_cmd_test.go | cmd/eshu/demo_cmd_test.go | \
-        cmd/eshu/scan_helpers.go | \
+        cmd/eshu/scan.go | cmd/eshu/scan_flag_name_test.go | cmd/eshu/scan_parity_test.go | cmd/eshu/scan_test.go | \
+        cmd/eshu/first_run.go | cmd/eshu/first_run_benchmark_cmd_test.go | cmd/eshu/first_run_cmd_cli_test.go | cmd/eshu/first_run_evidence_cmd_test.go | cmd/eshu/first_run_test.go | \
+        cmd/eshu/hosted.go | cmd/eshu/hosted_cmd_cli_test.go | cmd/eshu/hosted_probe_test.go | cmd/eshu/hosted_setup_cmd_test.go | \
+        cmd/eshu/assistant.go | cmd/eshu/assistant_cmd_cli_test.go | cmd/eshu/assistant_guidance_test.go | cmd/eshu/assistant_hook_preflight_bench_test.go | cmd/eshu/assistant_hook_preflight_test.go | \
+        cmd/eshu/command_tree_test.go | \
         cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | \
+        internal/apicontract/* | \
+        internal/runtime/profile/* | \
+        internal/cli/assistantguidance/* | \
         internal/cli/demo/* | \
+        internal/cli/evidredact/text.go | internal/cli/evidredact/text_test.go | \
+        internal/cli/firstrun/* | \
         internal/cli/firstrunbench/* | \
+        internal/cli/hookpreflight/* | \
+        internal/cli/hosted/* | \
         internal/cli/procexec/* | \
         internal/cli/scan/* | \
         internal/cli/vulnscan/* | \
         internal/exports/* | \
         internal/packageidentity/* | \
+        internal/urlredact/free_text.go | internal/urlredact/free_text_test.go | \
+        internal/urlredact/boundary_cases.go | internal/urlredact/boundary_cases_test.go | internal/urlredact/differential_cases.go | internal/urlredact/differential_cases_test.go | \
         internal/vulnerabilityparity/* | \
         internal/vulnerabilityparityproof/*)
         continue

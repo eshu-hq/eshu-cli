@@ -8,17 +8,20 @@ import (
 	"io"
 	"os"
 	"strings"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/firstrun"
 )
 
-// EnvelopeError is the error object inside the canonical `{data, truth, error}`
-// JSON envelope shared by demo and first-run commands.
-type EnvelopeError struct {
-	// Message is the human-readable failure cause.
-	Message string `json:"message"`
-}
+// EnvelopeError aliases firstrun.EnvelopeError so sibling callers (such as
+// internal/cli/demo) can share the canonical `{data, truth, error}` error
+// object without importing internal/cli/firstrun directly.
+type EnvelopeError = firstrun.EnvelopeError
 
 // ReadEnvelope reads the envelope bytes from a file path or, when the path is
-// empty, from the provided reader (stdin).
+// empty, from the provided reader (stdin). Decoding belongs to
+// firstrun.ParseEnvelope, which owns the canonical `{data, truth, error}`
+// contract; this helper only fetches the bytes. The demo-benchmark family
+// reads its own envelope through the same helper via the cmd/eshu wrapper.
 func ReadEnvelope(stdin io.Reader, path string) ([]byte, error) {
 	if strings.TrimSpace(path) == "" {
 		raw, err := io.ReadAll(stdin)
@@ -27,7 +30,7 @@ func ReadEnvelope(stdin io.Reader, path string) ([]byte, error) {
 		}
 		return raw, nil
 	}
-	raw, err := os.ReadFile(path) // #nosec G304 -- operator-supplied local benchmark artifact path, not an HTTP request param
+	raw, err := os.ReadFile(path) // #nosec G304 -- operator-supplied local benchmark artifact path, not an HTTP request param //nolint:gosec // operator-supplied local benchmark artifact path
 	if err != nil {
 		return nil, fmt.Errorf("read envelope file %q: %w", path, err)
 	}

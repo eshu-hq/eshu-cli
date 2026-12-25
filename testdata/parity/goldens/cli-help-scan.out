@@ -1,0 +1,22 @@
+Index a local source and wait until it is queryable
+
+Usage:
+  eshu scan [path] [flags]
+
+Flags:
+      --allow-partial             Return success for partial or degraded readiness with warnings
+      --api-key string            API key for authentication
+      --discovery-report string   Write a discovery advisory JSON report to this path
+  -f, --force                     Force re-index
+  -h, --help                      help for scan
+      --json                      Write the canonical scan result envelope as JSON
+      --poll-interval duration    Readiness polling interval (default 3s)
+      --profile string            Config profile name
+      --service-url string        API service URL (overrides config)
+      --timeout duration          Maximum time to spend proving readiness (default 30m0s)
+      --wait                      Wait for indexing readiness after bootstrap completes (default true)
+      --workspace-root string     Explicit workspace root for source detection
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

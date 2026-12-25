@@ -1,0 +1,13 @@
+Remove the Eshu managed guidance block from instruction files
+
+Usage:
+  eshu assistant uninstall [flags]
+
+Flags:
+  -h, --help   help for uninstall
+
+Global Flags:
+      --database string   Temporarily override database backend
+      --path string       Project root to operate on (defaults to the current directory)
+      --platform string   Restrict to one assistant: claude, codex, or cursor
+  -V, --visual            Show results as interactive graph visualization

@@ -1,0 +1,31 @@
+hosted-setup verifies that an assistant can connect to a deployed Eshu
+service. It resolves the endpoint and bearer token from flags, environment, or
+safe config, then runs ordered, individually-reported checks: /health, /readyz
+(which also proves authentication), status/index readiness, MCP tool visibility,
+and one bounded query.
+
+It reports the specific reason a connection is not yet usable -- unavailable
+auth, an empty or stale index, a missing repository scope, partial readiness, or
+an unavailable MCP surface -- instead of a single generic failure. It reports
+connected only when the bounded query actually returns; health alone is never
+success. The raw bearer token is never printed.
+
+Pass --platform to also emit a hosted MCP setup snippet for an assistant
+client. The snippet references the ESHU_API_KEY environment variable rather than
+embedding the secret.
+
+Usage:
+  eshu hosted-setup [flags]
+
+Flags:
+      --api-key string       API key for authentication
+  -h, --help                 help for hosted-setup
+      --json                 Write the hosted-setup result as a canonical JSON envelope
+      --platform string      Emit a hosted MCP setup snippet for this assistant client: antigravity, claude, codex, cursor, generic, vscode
+      --profile string       Config profile name
+      --repository string    Require this repository to be present in the indexed scope
+      --service-url string   API service URL (overrides config)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

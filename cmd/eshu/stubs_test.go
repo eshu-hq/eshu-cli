@@ -62,52 +62,49 @@ func TestCoreRetainedStubsPointAtCoreBinary(t *testing.T) {
 // TestDeferredExtractStubsPointAtPinnedPreRelease pins the deferred EXTRACT
 // stub class: these commands were retired from core v0.1.0+ and are owned by
 // eshu-cli, so their guidance must point at pinned v0.0.3-pre-release-21 and
-// eshu-hq/eshu#13290 instead of falsely sending users to core main.
+// their tracking issue instead of falsely sending users to core main.
 func TestDeferredExtractStubsPointAtPinnedPreRelease(t *testing.T) {
-	deferredRoots := []string{
-		"docs",
-		"investigation",
-		"scan",
-		"first-run",
-		"first-run-benchmark",
-		"hosted-setup",
-		"hosted-onboard",
-		"assistant",
-		"competitive-parity",
-		"evidence",
-		"evidence-packet-dogfood",
+	deferredRoots := []struct {
+		name  string
+		issue string
+	}{
+		{"docs", "eshu-hq/eshu#13311"},
+		{"investigation", "eshu-hq/eshu#13312"},
+		{"competitive-parity", "eshu-hq/eshu#13312"},
+		{"evidence", "eshu-hq/eshu#13312"},
+		{"evidence-packet-dogfood", "eshu-hq/eshu#13312"},
 	}
-	for _, name := range deferredRoots {
-		t.Run(name, func(t *testing.T) {
-			cmd, _, err := rootCmd.Find([]string{name})
+	for _, tc := range deferredRoots {
+		t.Run(tc.name, func(t *testing.T) {
+			cmd, _, err := rootCmd.Find([]string{tc.name})
 			if err != nil {
-				t.Fatalf("find %q: %v", name, err)
+				t.Fatalf("find %q: %v", tc.name, err)
 			}
-			if cmd == nil || cmd.Name() != name {
-				t.Fatalf("command %q not registered", name)
+			if cmd == nil || cmd.Name() != tc.name {
+				t.Fatalf("command %q not registered", tc.name)
 			}
 			var runErr error
 			out := captureStdout(t, func() {
 				runErr = cmd.RunE(cmd, []string{})
 			})
 			if runErr == nil {
-				t.Fatalf("stub %q returned nil error, want removed-command error", name)
+				t.Fatalf("stub %q returned nil error, want removed-command error", tc.name)
 			}
 			if !strings.Contains(strings.ToLower(runErr.Error()), "removed") {
-				t.Fatalf("stub %q error %q does not name the removal contract", name, runErr.Error())
+				t.Fatalf("stub %q error %q does not name the removal contract", tc.name, runErr.Error())
 			}
-			if !strings.Contains(out, "v0.0.3-pre-release-21") || !strings.Contains(out, "eshu-hq/eshu#13290") {
-				t.Fatalf("deferred stub %q guidance %q must cite v0.0.3-pre-release-21 and eshu-hq/eshu#13290", name, out)
+			if !strings.Contains(out, "v0.0.3-pre-release-21") || !strings.Contains(out, tc.issue) {
+				t.Fatalf("deferred stub %q guidance %q must cite v0.0.3-pre-release-21 and %s", tc.name, out, tc.issue)
 			}
 			if strings.Contains(out, "Run the core binary instead") {
-				t.Fatalf("deferred stub %q guidance %q must not falsely point at core main", name, out)
+				t.Fatalf("deferred stub %q guidance %q must not falsely point at core main", tc.name, out)
 			}
 		})
 	}
 }
 
-// TestRestoredExtractCommandsAreRealNotStubs pins that demo, demo-benchmark,
-// and vuln-scan are real registered commands rather than E3 stubs.
+// TestRestoredExtractCommandsAreRealNotStubs pins that restored EXTRACT
+// families are real registered commands rather than E3 stubs.
 func TestRestoredExtractCommandsAreRealNotStubs(t *testing.T) {
 	for _, args := range [][]string{
 		{"demo"},
@@ -118,6 +115,18 @@ func TestRestoredExtractCommandsAreRealNotStubs(t *testing.T) {
 		{"vuln-scan"},
 		{"vuln-scan", "repo"},
 		{"vuln-scan", "provider-parity"},
+		{"scan"},
+		{"first-run"},
+		{"first-run", "report"},
+		{"first-run-benchmark"},
+		{"hosted-setup"},
+		{"hosted-onboard"},
+		{"assistant"},
+		{"assistant", "install"},
+		{"assistant", "status"},
+		{"assistant", "uninstall"},
+		{"assistant", "hook"},
+		{"assistant", "hook", "preflight"},
 	} {
 		t.Run(strings.Join(args, "-"), func(t *testing.T) {
 			cmd, _, err := rootCmd.Find(args)
