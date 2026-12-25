@@ -18,35 +18,35 @@ Available Commands:
   admin                    STUB: core-only repair stays in core
   analyze                  Graph relationships and code quality analysis
   answer-quality-scorecard Score captured answer evidence across API, MCP, CLI, and hosted surfaces
-  assistant                STUB: project guidance (not yet ported; see eshu#13290)
+  assistant                Manage project-scoped Eshu guidance for AI assistants
   change                   Inspect pre-change impact over Eshu evidence
   clean                    Removed: use admin cleanup flows instead
-  competitive-parity       STUB: shipped-surface validator (not yet ported; see eshu#13290)
+  competitive-parity       STUB: shipped-surface validator (not yet ported; see eshu#13312)
   completion               Generate the autocompletion script for the specified shell
   component                Manage optional Eshu components
   config                   Manage configuration settings
   delete                   Removed: use admin deletion flows instead
   demo                     Run a credential-free demo stack and reach a first correlated answer
   demo-benchmark           Score an eshu demo --json envelope for time-to-first-answer
-  docs                     STUB: docs verification (not yet ported; see eshu#13290)
+  docs                     STUB: docs verification (not yet ported; see eshu#13311)
   doctor                   Run diagnostics to check system health and configuration
   ecosystem                Ecosystem-wide analysis (migrated to Go)
-  evidence                 STUB: portable bundle client (not yet ported; see eshu#13290)
-  evidence-packet-dogfood  STUB: packet benchmark (not yet ported; see eshu#13290)
+  evidence                 STUB: portable bundle client (not yet ported; see eshu#13312)
+  evidence-packet-dogfood  STUB: packet benchmark (not yet ported; see eshu#13312)
   find                     Search and discover entities in the code graph
-  first-run                STUB: guided onboarding (not yet ported; see eshu#13290)
-  first-run-benchmark      STUB: first-run scorer (not yet ported; see eshu#13290)
+  first-run                Guided path from a checkout to one indexed repo and one answer
+  first-run-benchmark      Score a first-run --json envelope against the onboarding benchmark
   freshness                Inspect ingestion freshness and generation lifecycle
   graph                    STUB: sidecar lifecycle stays in core
-  help                     Show the main help message
   help                     Help about any command
-  hosted-onboard           STUB: team onboarding (not yet ported; see eshu#13290)
-  hosted-setup             STUB: first-connection flow (not yet ported; see eshu#13290)
+  help                     Show the main help message
+  hosted-onboard           Onboard a project team and repository set onto a hosted Eshu service
+  hosted-setup             First-five-minutes connection flow for a deployed Eshu service
   i                        Shortcut for 'eshu index'
   index                    Index a local path into the code graph
   index-status             Show the latest checkpointed indexing status
   install                  Install local graph backend tooling
-  investigation            STUB: evidence-packet export (not yet ported; see eshu#13290)
+  investigation            STUB: evidence-packet export (not yet ported; see eshu#13312)
   list                     List all indexed repositories
   ls                       Shortcut for 'eshu list'
   m                        Shortcut for 'eshu mcp setup'
@@ -58,7 +58,7 @@ Available Commands:
   query                    Execute a language query against indexed code
   report                   Render a deterministic operator digest for an explicit scope
   rm                       Shortcut for 'eshu delete'
-  scan                     STUB: local-owner scan (not yet ported; see eshu#13290)
+  scan                     Index a local source and wait until it is queryable
   service-report           Compose a service intelligence report from a captured service-story response
   stats                    Show indexing statistics
   trace                    Trace code-to-runtime evidence

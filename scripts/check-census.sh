@@ -43,11 +43,21 @@ check_count cli/resultshape 1
 check_count cli/doctor 3
 check_count cli/graphinstall 2
 check_count buildinfo 1
-# Wave 1A (#13290, #13283): restored EXTRACT families (demo, demo-benchmark,
-# vuln-scan) and their stdlib/bounded support packages; zero forbidden
-# packages and zero core go/internal imports.
-check_count cli/firstrunbench 1
-check_count cli/demo 2
+# Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1): restored EXTRACT
+# families (demo, demo-benchmark, vuln-scan, scan, first-run,
+# first-run-benchmark, hosted-setup, hosted-onboard, assistant) and their
+# stdlib/bounded support packages; zero forbidden packages and zero core
+# go/internal imports.
+check_count runtime/profile 1
+check_count apicontract 2
+check_count apicontract/toolcatalog 1
+check_count apicontract/playbook 3
+check_count cli/firstrun 6
+check_count cli/firstrunbench 7
+check_count cli/demo 8
+check_count cli/hosted 12
+check_count cli/assistantguidance 6
+check_count cli/hookpreflight 1
 check_count cli/procexec 1
 check_count cli/scan 2
 check_count cli/vulnscan 9

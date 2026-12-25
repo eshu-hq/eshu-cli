@@ -139,11 +139,26 @@ LOCAL_CASES=(
 # packet build is truth assembly in the query closure with no build endpoint,
 # so copying it would fork truth.
 STUB_CASES=(
-  investigation scan
-  docs first-run first-run-benchmark
-  hosted-setup hosted-onboard assistant
+  investigation
+  docs
   competitive-parity evidence evidence-packet-dogfood graph
   watch w admin
+)
+
+# Wave 1D (#13312 Part 1) restored EXTRACT commands: help surfaces pinned as
+# cli- goldens now that these families are canonically owned by eshu-cli.
+CLI_HELP_CASES=(
+  "scan scan"
+  "first-run first-run"
+  "first-run-report first-run report"
+  "first-run-benchmark first-run-benchmark"
+  "hosted-setup hosted-setup"
+  "hosted-onboard hosted-onboard"
+  "assistant assistant"
+  "assistant-install assistant install"
+  "assistant-status assistant status"
+  "assistant-uninstall assistant uninstall"
+  "assistant-hook-preflight assistant hook preflight"
 )
 
 isolate_home() {
@@ -286,6 +301,16 @@ capture_stubs() {
   local name
   for name in "${STUB_CASES[@]}"; do
     run_one "$bin" "$prefix" "stub-$name" 1 "$name"
+  done
+}
+
+capture_cli_help() {
+  local bin="$1" prefix="$2"
+  local entry suffix
+  for entry in "${CLI_HELP_CASES[@]}"; do
+    suffix="${entry%% *}"
+    # shellcheck disable=SC2086
+    run_one "$bin" "$prefix" "help-$suffix" 0 ${entry#* } --help
   done
 }
 
@@ -481,6 +506,7 @@ case "$CMD" in
     go build -o "$GOLDENS/.cli-eshu" ./cmd/eshu
     BIN="$GOLDENS/.cli-eshu"
     run_one "$BIN" cli "help-root" 0 --help
+    capture_cli_help "$BIN" cli
     capture_stubs "$BIN" cli
     capture_e4 "$BIN" cli
     capture_reference "$BIN" cli
@@ -494,6 +520,7 @@ case "$CMD" in
     BIN="$GOLDENS/.cli-eshu"
     capture_help "$BIN" core
     run_one "$BIN" cli "help-root" 0 --help
+    capture_cli_help "$BIN" cli
     capture_reference "$BIN" cli
     start_server
     trap stop_server EXIT

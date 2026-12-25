@@ -1,0 +1,27 @@
+Classify an opt-in assistant fast-path preflight
+
+Usage:
+  eshu assistant hook preflight [flags]
+
+Flags:
+      --budget duration      Hook preflight wall-time budget (default 200ms)
+      --enabled              Explicitly enable the hook preflight
+      --entity-id string     Eshu entity ID scope
+      --environment string   Environment scope
+      --freshness string     Freshness state: fresh, stale, building, or unavailable (default "fresh")
+  -h, --help                 help for preflight
+      --host string          Assistant hook host family; only claude is supported
+      --json                 Emit Claude hook JSON when advisory context is available
+      --permission string    Permission state: allowed or denied (default "allowed")
+      --repo-path string     Repo-relative path scope
+      --resource string      Resource handle scope
+      --service string       Service scope
+      --tool string          Host tool name, when available
+      --trigger string       Trigger class such as read, search, glob, symbol, or prompt
+      --workload string      Workload scope
+
+Global Flags:
+      --database string   Temporarily override database backend
+      --path string       Project root to operate on (defaults to the current directory)
+      --platform string   Restrict to one assistant: claude, codex, or cursor
+  -V, --visual            Show results as interactive graph visualization

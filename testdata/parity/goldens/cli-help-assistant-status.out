@@ -1,0 +1,14 @@
+Report whether Eshu guidance is installed and current
+
+Usage:
+  eshu assistant status [flags]
+
+Flags:
+  -h, --help     help for status
+      --verify   Include first-run assistant ritual diagnostics
+
+Global Flags:
+      --database string   Temporarily override database backend
+      --path string       Project root to operate on (defaults to the current directory)
+      --platform string   Restrict to one assistant: claude, codex, or cursor
+  -V, --visual            Show results as interactive graph visualization

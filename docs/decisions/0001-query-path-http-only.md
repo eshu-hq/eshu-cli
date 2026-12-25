@@ -20,13 +20,19 @@ older wording.
 
 Query commands go through HTTP only. They never open the graph store,
 a database table, or a queue, and the CLI holds no server storage
-handles at all. Exactly five things act locally, by design:
-`install nornicdb`, the `index` hand-off to `eshu-bootstrap-index`,
-`config set`, `mcp setup --write`, and `demo` (`docker compose` exec
-against an operator-supplied `docker-compose.demo.yaml` overlay plus
-HTTP readiness/question probes). Core-retained stubs (`admin`, `graph`,
-`watch`, `w`) point at the core binary; deferred EXTRACT stubs point at
-pinned pre-release `v0.0.3-pre-release-21` and `eshu-hq/eshu#13290`.
+handles at all. Local disk or subprocess actions happen only where
+explicitly named by design:
+`install nornicdb`, the `index` and `scan` hand-offs to
+`eshu-bootstrap-index` (plus `first-run` reusing `scan`),
+`config set`, `mcp setup --write`, `assistant install/uninstall`
+(writing managed guidance blocks in project assistant instruction
+files), and `demo` (`docker compose` exec against an operator-supplied
+`docker-compose.demo.yaml` overlay plus HTTP readiness/question
+probes). Core-retained stubs (`admin`, `graph`, `watch`, `w`) point at
+the core binary; deferred EXTRACT stubs point at pinned pre-release
+`v0.0.3-pre-release-21` and their tracking issue (`eshu-hq/eshu#13311`
+for `docs`, `eshu-hq/eshu#13312` for `investigation`, `evidence`,
+`evidence-packet-dogfood`, and `competitive-parity`).
 
 ## Consequences
 
