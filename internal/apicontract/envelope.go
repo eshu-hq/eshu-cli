@@ -4,6 +4,9 @@
 package apicontract
 
 import (
+	"fmt"
+	"strings"
+
 	runtimeprofile "github.com/eshu-hq/eshu-cli/internal/runtime/profile"
 )
 
@@ -31,3 +34,54 @@ const (
 	// GraphBackendNornicDB selects the NornicDB graph backend.
 	GraphBackendNornicDB = runtimeprofile.GraphBackendNornicDB
 )
+
+// ParseGraphBackend validates raw against the supported graph adapters.
+func ParseGraphBackend(raw string) (GraphBackend, error) {
+	backend, err := runtimeprofile.ParseGraphBackend(raw)
+	if err != nil {
+		return "", fmt.Errorf("parse graph backend: %w", err)
+	}
+	return backend, nil
+}
+
+// ParseQueryProfile validates raw against the supported query profiles.
+func ParseQueryProfile(raw string) (QueryProfile, error) {
+	p, err := runtimeprofile.ParseQueryProfile(raw)
+	if err != nil {
+		return "", fmt.Errorf("parse query profile: %w", err)
+	}
+	return p, nil
+}
+
+// NormalizeQueryProfile returns a supported profile or the empty profile.
+func NormalizeQueryProfile(raw string) QueryProfile {
+	return runtimeprofile.NormalizeQueryProfile(raw)
+}
+
+// AppendReason appends reason to reasons, trimmed, deduplicated, and skipped when blank.
+func AppendReason(reasons []string, reason string) []string {
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return reasons
+	}
+	for _, existing := range reasons {
+		if existing == reason {
+			return reasons
+		}
+	}
+	return append(reasons, reason)
+}
+
+// NonEmptyStrings returns a new slice containing trimmed non-empty strings.
+func NonEmptyStrings(values []string) []string {
+	if len(values) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(values))
+	for _, v := range values {
+		if s := strings.TrimSpace(v); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}

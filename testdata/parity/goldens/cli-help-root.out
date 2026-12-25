@@ -21,7 +21,7 @@ Available Commands:
   assistant                Manage project-scoped Eshu guidance for AI assistants
   change                   Inspect pre-change impact over Eshu evidence
   clean                    Removed: use admin cleanup flows instead
-  competitive-parity       STUB: shipped-surface validator (not yet ported; see eshu#13312)
+  competitive-parity       Validate shipped competitive-parity surfaces
   completion               Generate the autocompletion script for the specified shell
   component                Manage optional Eshu components
   config                   Manage configuration settings
@@ -31,8 +31,8 @@ Available Commands:
   docs                     STUB: docs verification (not yet ported; see eshu#13311)
   doctor                   Run diagnostics to check system health and configuration
   ecosystem                Ecosystem-wide analysis (migrated to Go)
-  evidence                 STUB: portable bundle client (not yet ported; see eshu#13312)
-  evidence-packet-dogfood  STUB: packet benchmark (not yet ported; see eshu#13312)
+  evidence                 Work with portable evidence artifacts
+  evidence-packet-dogfood  Score the investigation evidence packet dogfood benchmark
   find                     Search and discover entities in the code graph
   first-run                Guided path from a checkout to one indexed repo and one answer
   first-run-benchmark      Score a first-run --json envelope against the onboarding benchmark
@@ -46,7 +46,7 @@ Available Commands:
   index                    Index a local path into the code graph
   index-status             Show the latest checkpointed indexing status
   install                  Install local graph backend tooling
-  investigation            STUB: evidence-packet export (not yet ported; see eshu#13312)
+  investigation            Emit portable, source-backed investigation evidence packets
   list                     List all indexed repositories
   ls                       Shortcut for 'eshu list'
   m                        Shortcut for 'eshu mcp setup'

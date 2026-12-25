@@ -20,13 +20,6 @@ const deferredDocsGuidance = "This family is owned by eshu-cli (retired from " +
 	"use pinned core pre-release v0.0.3-pre-release-21. Tracked in " +
 	"eshu-hq/eshu#13311."
 
-// deferredExtractGuidance explains that an EXTRACT family is owned by eshu-cli
-// (retired from core v0.1.0+) and is tracked in eshu-hq/eshu#13312.
-const deferredExtractGuidance = "This family is owned by eshu-cli (retired from " +
-	"core v0.1.0+) and is not yet ported in this release. If you need it today, " +
-	"use pinned core pre-release v0.0.3-pre-release-21. Tracked in " +
-	"eshu-hq/eshu#13312."
-
 type stubFamily struct {
 	use      string
 	short    string
@@ -45,11 +38,7 @@ var coreRetainedStubs = []stubFamily{
 // deferredExtractStubs are the EXTRACT families owned by eshu-cli (retired
 // from core v0.1.0+) that have not yet been ported into this release.
 var deferredExtractStubs = []stubFamily{
-	{"investigation", "STUB: evidence-packet export (not yet ported; see eshu#13312)", deferredExtractGuidance},
 	{"docs", "STUB: docs verification (not yet ported; see eshu#13311)", deferredDocsGuidance},
-	{"competitive-parity", "STUB: shipped-surface validator (not yet ported; see eshu#13312)", deferredExtractGuidance},
-	{"evidence", "STUB: portable bundle client (not yet ported; see eshu#13312)", deferredExtractGuidance},
-	{"evidence-packet-dogfood", "STUB: packet benchmark (not yet ported; see eshu#13312)", deferredExtractGuidance},
 }
 
 func init() {

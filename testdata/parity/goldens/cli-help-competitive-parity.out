@@ -1,0 +1,16 @@
+Validate shipped competitive-parity surfaces
+
+Usage:
+  eshu competitive-parity [command]
+
+Available Commands:
+  validate    Run the offline competitive parity gate
+
+Flags:
+  -h, --help   help for competitive-parity
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization
+
+Use "eshu competitive-parity [command] --help" for more information about a command.

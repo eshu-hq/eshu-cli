@@ -1,0 +1,14 @@
+Run the offline competitive parity gate
+
+Usage:
+  eshu competitive-parity validate [flags]
+
+Flags:
+  -h, --help               help for validate
+      --json               Emit the parity artifact as JSON instead of Markdown
+      --out string         Optional path to write the parity artifact
+      --repo-root string   Repository root used to read public contract docs (default ".")
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

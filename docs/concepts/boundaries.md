@@ -67,12 +67,10 @@ By design, and only these:
   front door).
 - Admin repair work. Removed commands (say, `delete` or `clean`) print
   what to use instead; core-retained stubs (`admin`, `graph`, `watch`,
-  `w`) redirect to the core binary; deferred EXTRACT stubs (marked
-  `STUB:` in `--help`) cite pinned `v0.0.3-pre-release-21` and their
-  tracking issue (`eshu-hq/eshu#13311` for `docs`,
-  `eshu-hq/eshu#13312` for `investigation`, `evidence`,
-  `evidence-packet-dogfood`, and `competitive-parity`). Follow the
-  message rather than guessing around it.
+  `w`) redirect to the core binary; the remaining deferred EXTRACT stub
+  (`docs`, marked `STUB:` in `--help`) cites pinned `v0.0.3-pre-release-21`
+  and its tracking issue (`eshu-hq/eshu#13311`). Follow the message rather
+  than guessing around it.
 
 The [command inventory](../contract/cli_extraction_inventory.md)
 classifies every command if you want the complete picture, and the
