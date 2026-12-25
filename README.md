@@ -1,16 +1,33 @@
 # eshu-cli
 
-Status: pre-release. You can build and run the `eshu` command today.
-Some commands still point you at the core binary. That's expected, not a
-bug.
+> **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-`eshu-cli` is how you talk to Eshu from a terminal. Eshu maps code and
-cloud systems into a graph (things and how they connect), and most of us
-would rather type `eshu list` than hand-write HTTP calls. So that's the
-deal: you run a command, we call the Eshu API, and we print JSON you can
-read or pipe into something else. This repo holds the commands and their
-API clients. It doesn't store the graph and it doesn't run the server.
-That work stays in the core.
+Status: pre-release. You can build and run the standalone `eshu` CLI today.
+
+`eshu-cli` is the standalone remote/API terminal client for Eshu, a
+**self-hosted context graph** linking your code, dependencies, infrastructure,
+and runtime systems into a queryable graph. You run a command, `eshu-cli` calls
+the Eshu HTTP API (`ESHU_SERVICE_URL`, default `http://localhost:8080`), and it
+prints JSON you can read or pipe into other tools. This repo holds the CLI
+commands and their API clients. It does not store the graph or run the server;
+that work stays in Eshu core.
+
+### Transitional CLI split
+
+While CLI extraction completes (tracked in
+[eshu-hq/eshu#8874](https://github.com/eshu-hq/eshu/issues/8874) and
+[eshu-hq/eshu#9671](https://github.com/eshu-hq/eshu/issues/9671)), two `eshu`
+binaries exist with a clear split:
+
+- **`eshu-cli` (this repo):** the standalone remote/API client for querying a
+  running Eshu API (`ESHU_SERVICE_URL`, default `http://localhost:8080`),
+  inspecting and updating configuration (`eshu config`), and wiring AI editors
+  with `eshu mcp setup`.
+- **Core `eshu` binary ([`eshu-hq/eshu` releases](https://github.com/eshu-hq/eshu/releases)):**
+  currently owns local-runtime and server/admin commands (including `demo`,
+  `graph`, `watch`, `first-run`, `admin`, and `mcp start`). Running one of
+  those commands from `eshu-cli` points you to the core binary until extraction
+  finishes.
 
 ```mermaid
 flowchart LR
@@ -21,19 +38,20 @@ flowchart LR
 
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
-setup-flavoured commands (`install`, `index`, `config set`,
+setup-flavored commands (`install`, `index`, `config set`,
 `mcp setup --write`) work on local files and binaries instead, and
 [Concepts: boundaries](docs/concepts/boundaries.md) draws that line exactly.
 
 ## Is this the repo you want?
 
-Use it to query Eshu from a terminal or script, to wire an AI editor up
-to Eshu with `eshu mcp setup` (Claude Code, Cursor, VS Code, or Codex), or to work on command output, flags, and
-exit codes.
+Use it to query a running Eshu server from a terminal or script, to wire an AI
+editor up to Eshu with `eshu mcp setup` (Claude Code, Cursor, VS Code, or
+Codex), or to work on command output, flags, and exit codes.
 
-Don't use it to run the server (that's the core or `eshu-api`), for
-admin repair work (stub commands will send you to the core binary), or
-as a one-command full stack (see
+Don't use it to run the server or local-runtime workflows (`demo`, `graph`,
+`watch`, `first-run`, `mcp start`) — those currently live in the core `eshu`
+binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) releases — or as a
+one-command full stack (see
 [eshu-deploy](https://github.com/eshu-hq/eshu-deploy)).
 
 ## Quickstart
@@ -58,8 +76,10 @@ sibling repo checked out to install or run the CLI.
 Pick one. The examples use `v0.1.1`, the latest release when this was
 written; swap in the tag you want.
 
-**Pre-built binary** (Linux x86_64 or macOS arm64) from
-[GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases):
+**Pre-built binary** — published for **Linux `x86_64`** and **macOS `arm64`**
+on [GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases). For other
+platforms (such as Linux `arm64`, macOS `x86_64`, or Windows), build from
+source with Go `1.26.12` below.
 
 ```bash
 # macOS arm64 shown; on Linux x86_64 use eshu-linux-x86_64 instead.
@@ -100,7 +120,8 @@ docker run --rm \
 release version, so `version` prints `Eshu dev` there; check the tag you
 pulled instead.
 
-**From source**, with Go 1.26.12 (see `go.mod`):
+**From source**, with Go `1.26.12` (see [`go.mod`](go.mod)) — works on any
+platform supported by Go:
 
 ```bash
 go build -o /tmp/eshu ./cmd/eshu
@@ -133,18 +154,18 @@ you want the full command list.
 | [Architecture](docs/architecture/README.md) | Place in Eshu, components, and stack |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, with captions and text versions |
 | [Release](docs/release.md) | Versioned binaries, checksums, and upgrades |
-| [CLI contract](docs/contract/8874-eshu-cli-contract.md) | Supported version pairs, credentials, and boundaries |
-| [Command inventory](docs/contract/cli_extraction_inventory.md) | Every command, flag, and exit behaviour, classified |
 
 ## Related repos
 
 [eshu](https://github.com/eshu-hq/eshu) holds the core.
 [eshu-api](https://github.com/eshu-hq/eshu-api) is the HTTP front door,
-[eshu-mcp](https://github.com/eshu-hq/eshu-mcp) serves tools to AI
-assistants, and [eshu-deploy](https://github.com/eshu-hq/eshu-deploy)
-runs the full stack. New to Eshu? Start at
-[Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) or browse the 31-repo
-[Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md).
+[eshu-mcp](https://github.com/eshu-hq/eshu-mcp) serves the MCP tool catalog to
+AI assistants, and
+[eshu-deploy](https://github.com/eshu-hq/eshu-deploy) runs the full stack.
+New to Eshu? Start at
+[Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md),
+read the [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md),
+or browse the [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md).
 
 ## Development
 
@@ -153,8 +174,11 @@ at or under 500 lines.
 
 ## Contributing, security, and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the local checks and
-[SECURITY.md](SECURITY.md) if you need to report a vulnerability (please
-don't use a public issue). The license is MIT; see [LICENSE](LICENSE). Sources also carry
-`SPDX-License-Identifier: MIT`. And please never commit credentials or
-`.env` files.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/contributing/README.md](docs/contributing/README.md) for local checks and
+PR guidelines. Maintainers working on CLI parity and command compatibility can
+also consult the contract records under [`docs/contract/`](docs/contract/).
+See [SECURITY.md](SECURITY.md) if you need to report a vulnerability (please
+don't use a public issue). The license is MIT; see [LICENSE](LICENSE). Sources
+also carry `SPDX-License-Identifier: MIT`. And please never commit credentials
+or `.env` files.
