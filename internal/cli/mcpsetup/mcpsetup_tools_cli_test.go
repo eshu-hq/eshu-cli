@@ -4,6 +4,7 @@
 package mcpsetup
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -291,6 +292,67 @@ func TestListRemoteToolsErrorPaths(t *testing.T) {
 			if len(tools) != 2 || calls != 2 {
 				t.Fatalf("tools=%d calls=%d, want bounded stop", len(tools), calls)
 			}
+		}
+	})
+
+	t.Run("oversized response body rejected", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write(bytes.Repeat([]byte("a"), maxMCPResponseBytes+16))
+		}))
+		defer srv.Close()
+		_, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL+"/mcp", "")
+		if err == nil || !strings.Contains(err.Error(), "exceeded") {
+			t.Fatalf("err = %v, want oversized response error", err)
+		}
+	})
+
+	t.Run("large HTTP error body truncated", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Error(w, strings.Repeat("x", maxMCPErrorBodyBytes+200), http.StatusBadGateway)
+		}))
+		defer srv.Close()
+		_, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL+"/mcp", "")
+		var httpErr *MCPHTTPError
+		if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusBadGateway {
+			t.Fatalf("err = %v, want MCPHTTPError 502", err)
+		}
+		if len(httpErr.Body) != maxMCPErrorBodyBytes+3 || !strings.HasSuffix(httpErr.Body, "...") {
+			t.Fatalf("len(Body) = %d, want truncated %d+3 with ellipsis", len(httpErr.Body), maxMCPErrorBodyBytes)
+		}
+	})
+
+	t.Run("initialize JSON-RPC error surfaced", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"unsupported protocol"}}`))
+		}))
+		defer srv.Close()
+		_, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL+"/mcp", "")
+		if err == nil || !strings.Contains(err.Error(), "unsupported protocol") {
+			t.Fatalf("err = %v, want initialize RPC error", err)
+		}
+	})
+
+	t.Run("initialize method not found falls back stateless", func(t *testing.T) {
+		var sawVersion bool
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			raw, _ := io.ReadAll(r.Body)
+			w.Header().Set("Content-Type", "application/json")
+			if strings.Contains(string(raw), `"initialize"`) {
+				sawVersion = strings.Contains(string(raw), `"version":"`+mcpClientVersion+`"`)
+				_, _ = w.Write([]byte(`{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"method not found"}}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"stateless_tool"}]}}`))
+		}))
+		defer srv.Close()
+		tools, err := ListRemoteTools(context.Background(), srv.Client(), srv.URL+"/mcp", "")
+		if err != nil || len(tools) != 1 || tools[0].Name != "stateless_tool" {
+			t.Fatalf("tools = %+v, err = %v", tools, err)
+		}
+		if !sawVersion {
+			t.Fatal("initialize payload missing clientInfo.version")
 		}
 	})
 }

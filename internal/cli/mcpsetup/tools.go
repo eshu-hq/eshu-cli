@@ -19,11 +19,16 @@ import (
 )
 
 const (
-	mcpProtocolVersion = "2025-03-26"
-	mcpSessionHeader   = "Mcp-Session-Id"
-	mcpAcceptHeader    = "application/json, text/event-stream"
-	maxToolListPages   = 50
-	maxSSEScanBytes    = 4 * 1024 * 1024
+	mcpProtocolVersion   = "2025-03-26"
+	mcpClientVersion     = "1.0.0"
+	mcpSessionHeader     = "Mcp-Session-Id"
+	mcpAcceptHeader      = "application/json, text/event-stream"
+	maxToolListPages     = 50
+	maxSSEScanBytes      = 4 * 1024 * 1024
+	maxMCPResponseBytes  = 4 * 1024 * 1024
+	maxMCPDrainBytes     = 64 * 1024
+	maxMCPErrorBodyBytes = 512
+	mcpCleanupTimeout    = 3 * time.Second
 )
 
 // MCPHTTPError records a non-2xx HTTP status returned by an MCP endpoint.
@@ -67,7 +72,11 @@ func ListRemoteTools(ctx context.Context, client *http.Client, endpointURL, toke
 	}
 	if sessionID != "" {
 		notifyMCPInitialized(ctx, client, endpoint, token, sessionID)
-		defer deleteMCPSession(ctx, client, endpoint, token, sessionID)
+		defer func() {
+			cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), mcpCleanupTimeout)
+			defer cancel()
+			deleteMCPSession(cleanupCtx, client, endpoint, token, sessionID)
+		}()
 	}
 
 	var (
@@ -121,12 +130,21 @@ func initMCPSession(ctx context.Context, client *http.Client, endpoint, token st
 			"protocolVersion": mcpProtocolVersion,
 			"capabilities":    map[string]any{},
 			"clientInfo": map[string]any{
-				"name": "eshu-cli",
+				"name":    "eshu-cli",
+				"version": mcpClientVersion,
 			},
 		},
 	}
-	_, sessionID, err := postMCPJSONRPC(ctx, client, endpoint, token, "", payload)
+	rpcResp, sessionID, err := postMCPJSONRPC(ctx, client, endpoint, token, "", payload)
 	if err == nil {
+		if rpcResp != nil && rpcResp.Error != nil {
+			if rpcResp.Error.Code == -32601 {
+				// Stateless endpoints that report method-not-found on initialize still
+				// allow tools/list without a session ID.
+				return "", nil
+			}
+			return "", fmt.Errorf("MCP initialize error %d: %s", rpcResp.Error.Code, rpcResp.Error.Message)
+		}
 		return sessionID, nil
 	}
 	var httpErr *MCPHTTPError
@@ -152,7 +170,7 @@ func notifyMCPInitialized(ctx context.Context, client *http.Client, endpoint, to
 	if err != nil {
 		return
 	}
-	_, _ = io.Copy(io.Discard, resp.Body)
+	_, _ = io.CopyN(io.Discard, resp.Body, maxMCPDrainBytes)
 	_ = resp.Body.Close()
 }
 
@@ -169,7 +187,7 @@ func deleteMCPSession(ctx context.Context, client *http.Client, endpoint, token,
 	if err != nil {
 		return
 	}
-	_, _ = io.Copy(io.Discard, resp.Body)
+	_, _ = io.CopyN(io.Discard, resp.Body, maxMCPDrainBytes)
 	_ = resp.Body.Close()
 }
 
@@ -201,12 +219,19 @@ func postMCPJSONRPC(ctx context.Context, client *http.Client, endpoint, token, s
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(io.LimitReader(resp.Body, maxMCPResponseBytes+1))
 	if err != nil {
 		return nil, "", fmt.Errorf("read MCP response: %w", err)
 	}
+	if len(respBody) > maxMCPResponseBytes {
+		return nil, "", fmt.Errorf("MCP response exceeded %d bytes", maxMCPResponseBytes)
+	}
 	if resp.StatusCode >= 400 {
-		return nil, "", &MCPHTTPError{StatusCode: resp.StatusCode, Body: string(respBody)}
+		errBody := strings.TrimSpace(string(respBody))
+		if len(errBody) > maxMCPErrorBodyBytes {
+			errBody = errBody[:maxMCPErrorBodyBytes] + "..."
+		}
+		return nil, "", &MCPHTTPError{StatusCode: resp.StatusCode, Body: errBody}
 	}
 	decoded, err := decodeMCPRPCResponse(resp.Header.Get("Content-Type"), respBody)
 	if err != nil {

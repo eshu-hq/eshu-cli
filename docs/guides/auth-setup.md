@@ -56,7 +56,8 @@ way assistants call tools. The flags you'll actually use:
 
 - `--platform` picks the client (default `generic`).
 - `--hosted` generates hosted HTTP setup pointing at
-  `<service>/mcp/message`. Without it you get a local stdio snippet.
+  `<service>/mcp` (default `http://localhost:8081/mcp`). Without it you
+  get a local stdio snippet.
 - `--auth` chooses the hosted credential story: `auto` (default),
   `sso`, `token`, or `shared-key`. `--shared-key` forces the legacy
   shared key and is meant for admin or dev use.
