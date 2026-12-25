@@ -6,37 +6,36 @@ This package holds what `eshu vuln-scan repo` and `eshu vuln-scan provider-parit
 actually do. `RunRepo` is the repo subcommand once its inputs are resolved: it
 runs the scan and waits for readiness, resolves the repository, reads the
 reducer-owned impact-findings envelope, decides whether the evidence behind it
-is good enough to call the answer clean, stamps the performance block, stops
-the one-shot local runtime if the wrapper started one, and writes the JSON
-envelope, the SARIF or VEX export, or the human summary. It also holds the
-report builder, both export writers, the fail-closed guards, and the local
-runtime startup those steps depend on. `go/cmd/eshu/vuln_scan.go` holds the cobra wrappers around it.
+is good enough to call the answer clean, stamps the performance block, and
+writes the JSON envelope, the SARIF or VEX export, or the human summary. It
+also holds the report builder, both export writers, the fail-closed guards, and
+the provider-parity mapping. `cmd/eshu/vuln_scan.go` holds the cobra wrappers
+around it.
 
-The logic lived in `go/cmd/eshu` until #6059. That package is `package main`,
-so nothing could import it and none of this was reachable from a test outside
-the binary. The report, guards, exports and local runtime moved first; the
-orchestration that strung them together followed as `RunRepo`, so the failure
-paths -- which verdict maps to which exit code, and which paths still write a
-document -- are testable without cobra.
+In `eshu-cli`, `vuln-scan repo` runs against a configured Eshu service URL
+(`--service-url` or `ESHU_SERVICE_URL`). Local runtime auto-start (`eshu
+local-host` / `localsupervisor` / `eshulocal`) stays in the core binary and is
+not ported here; calling `eshu vuln-scan repo` without a configured service URL
+fails closed with actionable guidance.
 
 ## Ownership boundary
 
 This package owns the vuln-scan decision and output surface: scope-plan
 derivation, the fail-closed guards, exit classification, the report shape, both
-export formats, the local runtime lifecycle, and the provider-parity mapping.
+export formats, and the provider-parity mapping.
 
 It does not own:
 
 - **Flags, streams, and exit codes.** Reading cobra flags, resolving
   `cmd.OutOrStdout()`, looking up `ESHU_SERVICE_URL` or a provider token in the
-  environment, deciding whether to start the local runtime, building the API
+  environment, enforcing that a service URL is configured, building the API
   client, and turning a `Failure` into a process exit code all stay in
-  `go/cmd/eshu`. `RunRepo` receives the streams, the client and the scan
+  `cmd/eshu`. `RunRepo` receives the streams, the client and the scan
   runtime through `RepoDeps` and the resolved flags through `RepoOptions`;
   nothing here reads a flag, calls `os.Exit`, or writes to `os.Stdout`.
-- **The scan itself.** `eshu scan` — target resolution, bootstrap, readiness
-  waiting — is `go/internal/cli/scan`, and its process seams (PATH lookup, the
-  bootstrap child, the inherited environment) are wired by `go/cmd/eshu`.
+- **The scan itself.** Target resolution, bootstrap hand-off, and readiness
+  waiting live in `internal/cli/scan`, and its process seams (PATH lookup, the
+  bootstrap child, the inherited environment) are wired by `cmd/eshu`.
   `RunRepo` calls `scan.Execute` with the `scan.Runtime` the wrapper hands it
   and starts no bootstrap child of its own. The scan result reaches the
   envelope through `Result.Scan`, typed `any`, which this package carries and
@@ -69,32 +68,27 @@ See [`doc.go`](doc.go) for the godoc contract. In outline:
   `RenderSummary`, `ReachabilityFromFinding`, `RemediationFromFinding`.
 - **Exports** — `WriteSARIF`, `WriteVEX`, `BuildVEXDocument`,
   `RemediationForVEX`, `ExportFormatSARIF`, `ExportFormatVEX`.
-- **Local runtime** — `LocalRuntime` and `PrepareLocalRuntime`. The individual
-  startup steps are unexported seams; see
-  [Gotchas / invariants](#gotchas--invariants).
 - **Provider parity** — `ParityOptions`, `ParitySource`, `ParityData`,
   `ParityEvidenceSource`, `ParityEvidenceFromReadiness`, `RenderParitySummary`,
   `EshuSource`, `MapEshuFindings`, `NormalizeProviderName`, `CleanStringSlice`.
 
 ## Dependencies
 
-Internal packages: `internal/cli/scan` for the scan `RunRepo` runs first and
-the truth envelope it falls back to, `internal/cli/reposelector` for resolving
-the scanned root to a repository id, `internal/cli/localsupervisor` and
-`internal/cli/procexec` for the local runtime, `internal/eshulocal` for
-workspace layout and the owner record, `internal/query/querycontract` for
-the profile and graph-backend constants,
-`internal/exports` for the shared SARIF snapshot shape, `internal/buildinfo`
-for the tool version stamped into a SARIF run, and
-`internal/vulnerabilityparity` plus `internal/vulnerabilityparityproof` for the
-parity comparison.
+Internal packages (verified by `go list -f '{{.Imports}}' ./internal/cli/vulnscan`
+and pinned by `doc_lockstep_test.go`):
+- `internal/buildinfo` — tool version stamped into SARIF runs.
+- `internal/cli/reposelector` — resolving the scanned root to a repository id.
+- `internal/cli/scan` — running the scan and building fallback truth envelopes.
+- `internal/exports` — shared SARIF snapshot types and writers.
+- `internal/vulnerabilityparity` and `internal/vulnerabilityparityproof` —
+  aggregate-only provider-parity comparison.
 
-Cobra is not among them, directly or transitively —
-`go list -deps ./internal/cli/vulnscan | rg spf13` prints nothing. Transport is
-the `RepoClient` interface (a plain GET plus the envelope GET), not the CLI's
-concrete API client. `doc_lockstep_test.go` pins the direct import set and the
-`os` and `fmt` calls this package makes, so a new dependency or a new piece of
-process contact fails a test until the docs name it.
+Neither `localsupervisor`, `eshulocal`, `storage`, nor Cobra is imported
+directly or transitively (`scripts/check-census.sh` enforces this). Transport
+is the `RepoClient` interface (a plain GET plus the envelope GET), not the
+CLI's concrete API client. `doc_lockstep_test.go` pins the direct import set
+and the `os` and `fmt` calls this package makes, so a new dependency or a new
+piece of process contact fails a test until the docs name it.
 
 ## Telemetry
 
@@ -157,23 +151,10 @@ and the process exit code.
 - **Export writers refuse rather than truncate.** An unresolved repository id or
   an unparseable `generated_at` fails the write; a scopeless SARIF run is worse
   for the ingesting tool than no file.
-- **The local runtime never half-starts.** Every failure after a child has
-  started stops what it started. Attaching to an existing owner is refused —
-  not replaced — when the workspace, Postgres socket, profile, or graph backend
-  does not match, because the answer depends on which service was read.
-- **The startup steps are unexported on purpose.** Port reservation, owner
-  start, API start, process stop, and the health wait are package variables
-  (`reserveLocalAPIPortFn` and friends) so this package's own tests can drive
-  startup without binding a port or spawning a process. They stay unexported
-  because nothing outside substitutes them, and an exported one would let any
-  importer swap the path that spawns the local service owner.
 
 ## Related docs
 
-- [`go/cmd/eshu/README.md`](../../../cmd/eshu/README.md) — the CLI wrapper and
-  the rest of the command families.
-- [`go/internal/cli/localsupervisor/README.md`](../localsupervisor/README.md) —
-  the owner record, child environment composition, and process supervision this
-  package builds on.
-- [Local Testing](../../../../docs/public/reference/local-testing.md) — the
-  gates that cover this package.
+- [`cmd/eshu/vuln_scan.go`](../../../cmd/eshu/vuln_scan.go) — the cobra wrapper
+  for `eshu vuln-scan repo` and `eshu vuln-scan provider-parity`.
+- [`internal/cli/scan/README.md`](../scan/README.md) — the internal scan engine
+  that `RunRepo` delegates indexing and readiness polling to.

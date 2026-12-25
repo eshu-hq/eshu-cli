@@ -26,8 +26,9 @@ release targets — `eshu-linux-x86_64` and `eshu-linux-arm64` (on
 `macos-latest`) — with `buildinfo.Version` stamped to the tag, records
 `govulncheck ./...`, and publishes the GitHub Release with an SLSA
 build-provenance attestation covering the binaries, `SHA256SUMS` (canonical,
-matching `scripts/install.sh`), `SHA256SUMS.txt` (one-cycle backwards-compatibility
-alias), and the SPDX SBOM file. Note: `v0.1.0` and `v0.1.1` shipped only
+matching `eshu-hq/eshu`'s `scripts/install.sh` once it switches to `eshu-cli`),
+`SHA256SUMS.txt` (one-cycle backwards-compatibility alias), and the SPDX SBOM
+file. Note: `v0.1.0` through `v0.2.1` shipped only
 `eshu-linux-x86_64` and `eshu-macos-arm64` with `SHA256SUMS.txt`; the 4-target
 matrix and `SHA256SUMS` apply starting with the next tagged release
 (`eshu-hq/eshu#13282`). Asset names match the core `eshu` release assets on

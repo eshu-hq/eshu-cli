@@ -15,11 +15,13 @@ Owns the scan request shape (`Options`, `Target`), the scan result envelope
 (`Result` and its `Timings`/`Evidence` blocks), the pipeline status types the
 family reads, and the readiness rule (`EvaluateReadiness`).
 
-Does not own process wiring. `go/cmd/eshu/scan.go` is `package main`, so
-nothing here can import it; every process-facing collaborator arrives through
-`Runtime`. Flag parsing, cobra stream resolution, the JSON envelope, and the
-exit-code mapping all stay in that wrapper. See `doc.go` for the contract and
-the exact environment this package does read.
+Does not own process wiring. `cmd/eshu` is `package main`, so nothing here can
+import it; every process-facing collaborator arrives through `Runtime`. Flag
+parsing, cobra stream resolution, the JSON envelope, and the exit-code mapping
+all stay in the CLI wrapper (`cmd/eshu/scan_helpers.go` and
+`cmd/eshu/vuln_scan.go`; the top-level `eshu scan` command remains a deferred
+stub in `cmd/eshu/stubs.go`). See `doc.go` for the contract and the exact
+environment this package reads.
 
 ## Exported surface
 
@@ -28,7 +30,7 @@ the exact environment this package does read.
 | `Execute` | Run one scan end to end |
 | `Runtime`, `Client` | The process seams `Execute` needs, and the API read surface |
 | `Options`, `Target` | The resolved request; `BootstrapArgs`/`BootstrapEnv` build the child's argv and environment |
-| `WaitFlag` | The `--wait` flag's name, registered by `go/cmd/eshu/scan.go` and printed by `internal/cli/vulnscan` in its not-ready message, so the string has one owner |
+| `WaitFlag` | The `--wait` flag's name, registered by `cmd/eshu/scan_helpers.go` and printed by `internal/cli/vulnscan` in its not-ready message, so the string has one owner |
 | `Result`, `Timings`, `Evidence` | The result envelope |
 | `PipelineStatus` and its `Health`, `Queue`, `GenerationHistory`, `StageSummary`, `DomainBacklog`, `ScopeActivity` | The status report shape |
 | `EvaluateReadiness`, `ReadinessVerdict` | The readiness rule, reused by first-run and hosted verification |
@@ -40,14 +42,15 @@ the exact environment this package does read.
 
 ## Dependencies
 
-One internal package: `go/internal/eshulocal`, for workspace-root detection
-(`ResolveWorkspaceRoot`) and the managed-home layout (`BuildLayout`).
-Everything else is stdlib. `eshulocal` pulls a large transitive tree
-(`embedded-postgres/v2`, `pgx`) into the build graph; this package touches none of
-it and opens no database connection.
+One internal package: `internal/cli/apierr` for HTTP status classification.
+Workspace-root detection and managed-home path resolution live in stdlib-only
+`workspace.go` in this package (following `internal/cli/graphinstall`
+precedent), so `eshu-cli` pulls in zero core storage, `eshulocal`,
+`embedded-postgres`, or `pgx` dependencies (`scripts/check-census.sh` enforces
+this). Everything else is Go standard library.
 
 `Client` is a consumer-side interface with one method, deliberately narrow so
-`go/cmd/eshu`'s `*APIClient` satisfies it without an adapter.
+`cmd/eshu`'s `*APIClient` satisfies it without an adapter.
 
 ## Telemetry
 
@@ -74,11 +77,10 @@ stderr, which `Execute` streams straight through to the writers it was handed.
 - **`AllowPartial` only downgrades a failure once a health state was observed.**
   With no health state there is nothing to call partial, and the error stands.
 - **Error text is an operator contract.** Several returns carry a
-  `//nolint:wrapcheck` because wrapping them would change what `eshu scan`
-  prints. `go/cmd/eshu` is excluded from `wrapcheck` in `go/.golangci.yml` and
-  `go/internal/cli` is not, so code moved here attracts wrap suggestions that
-  the CLI's byte-level output cannot absorb.
+  `//nolint:wrapcheck` because wrapping them would change operator-facing CLI
+  output.
 
 ## Related docs
 
-- `go/cmd/eshu/scan.go` — the cobra wrapper and `defaultScanRuntime`
+- [`cmd/eshu/scan_helpers.go`](../../../cmd/eshu/scan_helpers.go) — flag wiring
+  and `defaultScanRuntime` shared with `eshu vuln-scan repo`.

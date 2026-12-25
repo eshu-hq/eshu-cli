@@ -85,7 +85,7 @@ func ResolveComposeFile(dir string, getenv func(string) string) (string, error) 
 			candidate := filepath.Join(current, rel)
 			// #nosec G703 -- candidate is the walked directory plus a constant
 			// relative path; Stat only tests existence and the path is never opened here
-			if _, err := os.Stat(candidate); err == nil {
+			if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
 				return candidate, nil
 			}
 		}

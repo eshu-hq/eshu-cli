@@ -20,14 +20,16 @@ the ownership guard, the readiness loop, the manifest question executor, and
 the TTFA scorecard. It does not own process wiring. Reading cobra flags,
 calling `os.Getwd` and `os.Getenv`, resolving `cmd.InOrStdin()` /
 `cmd.OutOrStdout()`, and mapping an error to an exit code all stay in
-`go/cmd/eshu/demo.go`, because `go/cmd/eshu` is `package main` and nothing
+`cmd/eshu/demo.go`, because `cmd/eshu` is `package main` and nothing
 can import it.
 
 `APIBase`, `MCPBase`, and `ResolveComposeFile` each take a
 `getenv func(string) string` parameter instead of calling `os.Getenv`. The
-wrapper passes `os.Getenv` in. Reading a file behind an explicit path
-parameter is not process wiring — `LoadManifest` calls `os.ReadFile` directly,
-the same shape as `internal/cli/servicereport`'s `ReadInput`.
+wrapper passes `os.Getenv` in. `LoadManifest` reads an explicit on-disk path
+first and falls back to the `//go:embed specs/demo-first-answers.v1.yaml` copy
+when no on-disk file is present; `ResolveComposeFile` probes both
+`<dir>/docker-compose.demo.yaml` and `<dir>/compose/docker-compose.demo.yaml`
+walking upward (with `ESHU_DEMO_COMPOSE_FILE` taking precedence).
 
 ## Exported surface
 
@@ -99,15 +101,12 @@ vocabulary and envelope error object.
 
 <!-- dependencies:end -->
 
-`go list -f '{{.Imports}}' ./internal/cli/demo` names exactly those three.
-(Use `-f '{{.Imports}}'`, not `go list -deps`: `-deps` is the transitive
-closure, and `firstrun` reaches the query and storage layers through its own
-imports.) Test-only imports are deliberately out of scope, matching
+`go list -f '{{.Imports}}' ./internal/cli/demo` lists only stdlib plus those
+two packages. Test-only imports are deliberately out of scope, matching
 `.Imports`; `.TestImports` is a separate set this claim does not cover. This
-package itself sits below the graph, storage, and query layers rather than
-beside them.
+package sits purely in the CLI layer with no graph, storage, or query imports.
 
-Consumed by `go/cmd/eshu`: `demo.go`, which carries both the
+Consumed by `cmd/eshu`: `demo.go`, which carries both the
 `demo up|down|status` tree and the `demo-benchmark` scorer.
 
 ## Telemetry
@@ -142,22 +141,16 @@ measurement lane consumes.
 - **`Status` recovers the stack's own key.** `Up`'s ephemeral credential dies
   with its process, so `Status` reads `ESHU_API_KEY` back out of the running
   `eshu` service instead of minting a second key the stack would reject.
-  `serviceName` must match the service key in
-  `docker-compose.demo.runtime.yaml`; `TestDemoServiceNameMatchesComposeOverlay`
-  reads the committed fragment and fails if they drift.
+  `serviceName` must match the service key in `eshu-deploy`'s
+  `compose/docker-compose.demo.yaml` runtime overlay.
 - **The scorecard vocabulary is imported, not copied.** `Criterion`,
-  `CriterionName`, `CriterionStatus`, and their constants are
-  `go/internal/cli/firstrunbench`'s exported types; `EnvelopeError` is
-  `go/internal/cli/firstrun`'s, alongside the envelope contract it belongs to.
-  Importing both is why the two scorecards cannot drift apart. Only the two
-  demo-only criterion names (`CriterionPhaseTimings`, `CriterionModeObserved`)
-  live in `criteria.go`.
+  `CriterionName`, `CriterionStatus`, `EnvelopeError`, and their constants are
+  imported from `internal/cli/firstrunbench`. Only the two demo-only criterion
+  names (`CriterionPhaseTimings`, `CriterionModeObserved`) live in `criteria.go`.
 
 ## Related docs
 
 - [Docker Compose](https://github.com/eshu-hq/eshu-deploy/blob/main/docs/run-locally/docker-compose.md) — the Compose stacks this
   overlay sits beside (in `eshu-deploy`)
-- `specs/demo-first-answers.v1.yaml` — the acceptance oracle for the questions
-  the demo asks
-- `go/internal/cli/servicereport/README.md` — the sibling extraction whose
-  wrapper/package split this one follows
+- `specs/demo-first-answers.v1.yaml` — the embedded acceptance oracle for the
+  questions the demo asks (byte-identical to `eshu-hq/eshu` core)
