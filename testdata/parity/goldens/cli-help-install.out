@@ -1,10 +1,10 @@
-Install local graph backend tooling
+Removed: Neo4j is the canonical graph backend
 
 Usage:
   eshu install [command]
 
 Available Commands:
-  nornicdb    Install the local NornicDB binary
+  nornicdb    Removed: NornicDB is not supported for deployment; use Neo4j
 
 Flags:
   -h, --help   help for install

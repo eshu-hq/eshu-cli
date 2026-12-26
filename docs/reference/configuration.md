@@ -20,11 +20,12 @@ time.) For a walkthrough, see [Auth setup](../guides/auth-setup.md).
 | `ESHU_HOME` (env) | No | `~/.eshu` | Config directory. A leading `~` expands |
 
 Per-command flags vary a lot, so treat `eshu <command> --help` as the
-authority and this table as the map. A couple worth calling out:
-`eshu index` takes `--force` / `-f` and `--discovery-report <path>`,
-and `eshu install nornicdb` takes `--from`, `--sha256` (required for
-HTTP sources), `--force`, and `--full` (reserved; it errors today and
-tells you to use `--from`).
+authority and this table as the map. For example, `eshu index` takes
+`--force` / `-f` and `--discovery-report <path>`. `eshu install nornicdb`
+has been removed; it retains its legacy flags (`--from`, `--sha256`,
+`--force`, `--full`) only so scripted calls exit `1` with redirect
+guidance to Neo4j or the core `eshu` binary rather than failing with a
+flag-parse error.
 
 ## Saved settings and profiles
 

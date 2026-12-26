@@ -41,7 +41,6 @@ check_count cli/evidredact 2
 check_count urlredact 1
 check_count cli/resultshape 1
 check_count cli/doctor 3
-check_count cli/graphinstall 2
 check_count buildinfo 1
 # Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2):
 # restored EXTRACT families (demo, demo-benchmark, vuln-scan, scan, first-run,

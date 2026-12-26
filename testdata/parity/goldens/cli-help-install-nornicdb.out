@@ -1,0 +1,23 @@
+eshu install nornicdb has been removed.
+
+Neo4j is the canonical supported graph backend for deployments: configure it
+with `eshu neo4j setup` or deploy the stack with `eshu-deploy` (Compose/Helm).
+
+For local single-workspace development, embedded NornicDB is built into the
+core `eshu` binary (`./scripts/install-local-binaries.sh`) with no separate
+install required; explicit process-mode testing remains in the core `eshu`
+binary.
+
+Usage:
+  eshu install nornicdb [flags]
+
+Flags:
+      --force           Removed legacy flag (ignored)
+      --from string     Removed legacy flag (ignored)
+      --full            Removed legacy flag (ignored)
+  -h, --help            help for nornicdb
+      --sha256 string   Removed legacy flag (ignored)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization
