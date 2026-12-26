@@ -4,6 +4,7 @@
 package mcpsetup
 
 import (
+	"strings"
 	"testing"
 
 	resultshape "github.com/eshu-hq/eshu-sdk/wirecontract/resultshape"
@@ -36,8 +37,12 @@ func TestResultShapeDefaultsToDual(t *testing.T) {
 		}
 	}
 	for _, raw := range []string{"json", " dual", "dual ", "xml"} {
-		if got, err := resultshape.Parse(raw); err == nil {
+		got, err := resultshape.Parse(raw)
+		if err == nil {
 			t.Fatalf("Parse(%q) = %q, want error", raw, got)
+		}
+		if !strings.Contains(err.Error(), "dual") || !strings.Contains(err.Error(), "structured") {
+			t.Fatalf("Parse(%q) error = %q, want both allowed modes (dual, structured) named", raw, err)
 		}
 	}
 	for _, tc := range []struct {
