@@ -9,7 +9,7 @@ If you want to install or use the CLI, start at
 | --- | --- |
 | [PROVENANCE.md](PROVENANCE.md) | Source commits and verbatim-file record for the day-one contract seed (`eshu-hq/eshu#8874`) |
 | [pins/tier1-pin.md](pins/tier1-pin.md), [pins/tier2-pin.md](pins/tier2-pin.md), [pins/tier3-pin.md](pins/tier3-pin.md) | Per-file sha256 pins for the moved-package freeze, one file per tier |
-| [pins/install-pin.md](pins/install-pin.md) | Pin and parity notes for the destination-authored `install nornicdb` command |
+| [pins/install-pin.md](pins/install-pin.md) | Historical pin and `#90` retirement record for `install nornicdb` |
 
 ## Who reads these
 

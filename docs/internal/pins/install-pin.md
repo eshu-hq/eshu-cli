@@ -1,4 +1,33 @@
-# Install population pin (Refs eshu-hq/eshu#8874)
+# Install population pin — RETIRED (Refs eshu-hq/eshu-cli#90, eshu-hq/eshu#8874)
+
+## Retirement record (`eshu-hq/eshu-cli#90`)
+
+`eshu install nornicdb` and its backing `internal/cli/graphinstall/`
+package have been retired. Neo4j is the canonical supported graph backend
+for deployments (`eshu neo4j setup` or `eshu-deploy` Compose/Helm), while
+local single-workspace development uses embedded NornicDB built into the
+core `eshu` binary (`./scripts/install-local-binaries.sh`) with no
+separate install required.
+
+What changed on retirement:
+
+- Deleted `internal/cli/graphinstall/` completely.
+- Replaced `cmd/eshu/install.go` with a fail-closed removed-command stub
+  (`removedCommandError`, exit `1`, zero writes to `ESHU_HOME`, zero
+  network or subprocess activity). Both `install` and `install nornicdb`
+  use `"Removed: ..."` short descriptions (not `"STUB:"`, which remains
+  reserved for core-retained families) and retain legacy flags (`--from`,
+  `--sha256`, `--force`, `--full`) plus `cobra.ArbitraryArgs` so scripted
+  invocations reach the redirect guidance deterministically.
+- Removed `check_count cli/graphinstall 2` from `scripts/check-census.sh`
+  and `internal/cli/graphinstall/*` from `scripts/check-nofork.sh`.
+- Moved parity coverage in `scripts/check-tier1-parity.sh` from obsolete
+  `core-help-install*` / `core-local-install-*` goldens to dest-pinned
+  `cli-help-install`, `cli-help-install-nornicdb`,
+  `cli-local-install-nornicdb`, and `cli-local-install-nornicdb-from`
+  goldens, and refreshed `cli-help-root.out`.
+
+## Historical record (superseded by retirement above)
 
 Fourth-population slice: `install nornicdb` lands as destination-authored
 code pinned to the install contract, not as a moved copy. The core package

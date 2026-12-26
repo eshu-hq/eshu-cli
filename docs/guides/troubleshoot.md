@@ -36,10 +36,14 @@ retry.
 
 ## `eshu install nornicdb` refuses to run
 
-Without `--from`, that's deliberate while the no-argument installer
-policy is in force. Point it at a local binary, archive, or package,
-or at a release URL with `--sha256`. Add `--force` when you're
-replacing a managed binary that's already there.
+`eshu install nornicdb` has been removed and always exits `1` without
+touching `ESHU_HOME` or downloading files. Neo4j is the canonical
+supported graph backend for deployments: configure it with
+`eshu neo4j setup` or deploy the stack with `eshu-deploy` (Compose or
+Helm). For local single-workspace development, embedded NornicDB is
+built into the core `eshu` binary (`./scripts/install-local-binaries.sh`)
+with no separate install required; explicit process-mode testing remains
+in the core `eshu` binary.
 
 ## `eshu config set` fails with a path error
 

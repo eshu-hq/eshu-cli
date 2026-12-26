@@ -56,7 +56,6 @@ moved_files() {
         cmd/eshu/change_impact_command_test.go | cmd/eshu/config_command_test.go | \
         cmd/eshu/freshness_map_selector_test.go | cmd/eshu/remote_commands_test.go | \
         cmd/eshu/trace_service_test.go | \
-        internal/cli/graphinstall/* | \
         internal/cli/change/redaction_helper_test.go | internal/cli/config/credential_roundtrip_test.go | \
         internal/cli/resultshape/shape_cli_test.go | \
         internal/cli/apierr/apierr_cli_test.go | \

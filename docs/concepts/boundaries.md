@@ -22,9 +22,6 @@ here. We hold no server storage handles at all. The picture is in
 
 By design, and only these:
 
-- `eshu install nornicdb` verifies a NornicDB binary you point it at
-  (with `--from`, plus `--sha256` for downloads) and copies it into
-  Eshu's managed home. See `cmd/eshu/install.go`.
 - `eshu index [path]` and `eshu scan [path]` (and `eshu first-run`,
   which reuses `scan`) don't index anything themselves. `index` finds
   `eshu-bootstrap-index` in your `PATH` and hands over to it with
@@ -86,11 +83,13 @@ By design, and only these:
 - The graph, the server's tables, or its queues. Storing the graph and
   running the server stay in the core (or `eshu-api` for the HTTP
   front door).
-- Admin repair work. Removed commands (say, `delete` or `clean`) print
-  what to use instead, and core-retained stubs (`admin`, `graph`, `watch`,
-  `w`, marked `STUB:` in `--help`) redirect to the core binary. Every
-  EXTRACT command family is now owned and implemented directly in
-  `eshu-cli`. Follow the message rather than guessing around it.
+- Admin repair work and removed commands. Removed commands (such as
+  `delete`, `clean`, and `install nornicdb`) exit `1` without touching
+  local state and print what to use instead; core-retained stubs (`admin`,
+  `graph`, `watch`, `w`, marked `STUB:` in `--help`) redirect to the core
+  binary. Every active EXTRACT command family is owned and implemented
+  directly in `eshu-cli`. Follow the message rather than guessing around
+  it.
 
 The [command inventory](../contract/cli_extraction_inventory.md)
 classifies every command if you want the complete picture, and the

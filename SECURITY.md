@@ -42,8 +42,11 @@ When running eshu-cli:
 - Keep dependencies up to date (`go mod tidy`, Dependabot actions-only scope).
 - Never commit credentials or `.env` files. The `~/.eshu/.env` (0600)
   filesystem contract the CLI reads is local-only.
-- The `install nornicdb` family refuses remote `--from` sources without an
-  independently obtained `--sha256`; checksum mismatch fails closed.
+- `eshu install nornicdb` has been removed and fails closed with exit code `1`
+  without writing to `ESHU_HOME`, performing network requests, or spawning
+  subprocesses. Neo4j is the canonical supported graph backend for
+  deployments (`eshu neo4j setup` or `eshu-deploy`); local single-workspace
+  development uses embedded NornicDB built into the core `eshu` binary.
 
 ## Maintainer
 

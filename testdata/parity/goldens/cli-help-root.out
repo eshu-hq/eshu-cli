@@ -45,7 +45,7 @@ Available Commands:
   i                        Shortcut for 'eshu index'
   index                    Index a local path into the code graph
   index-status             Show the latest checkpointed indexing status
-  install                  Install local graph backend tooling
+  install                  Removed: Neo4j is the canonical graph backend
   investigation            Emit portable, source-backed investigation evidence packets
   list                     List all indexed repositories
   ls                       Shortcut for 'eshu list'

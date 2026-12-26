@@ -1,0 +1,2 @@
+Neo4j is the canonical supported graph backend for deployments (use `eshu neo4j setup` or `eshu-deploy` Compose/Helm).
+For local single-workspace development, embedded NornicDB is built into the core `eshu` binary (`./scripts/install-local-binaries.sh`) with no separate install required; explicit process-mode testing remains in the core `eshu` binary.
