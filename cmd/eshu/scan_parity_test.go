@@ -187,17 +187,14 @@ func TestScanPathExistsCopyIsTokenIdentical(t *testing.T) {
 // internal/cli/vulnscan against writeScanJSON here, the same way
 // TestScanPathExistsCopyIsTokenIdentical pins pathExists.
 //
-// The two writers must agree byte for byte because they produce the same
-// operator-facing document: indent two spaces, HTML escaping off. Nothing else
-// enforced it. The vuln-scan JSON golden pins writeJSONEnvelope's output only,
-// so an edit to writeScanJSON -- which has other callers in scan, first-run,
-// hosted-setup, provider-parity and the benchmark commands -- could change one
-// side with no test failing, and the drift would show up as a diff in operator
-// output rather than as a red build.
-//
-// The right long-term fix is one writer in an importable package. Until then
-// this is the guard, and it fails loudly rather than leaving the lockstep to a
-// comment.
+// Both wrappers delegate to the shared internal/cli/jsonwrite writer, which
+// is what guarantees byte-identical output (indent two spaces, HTML escaping
+// off). This check pins the wrappers to each other at the source level so one
+// of them cannot silently grow its own encoding again; the vuln-scan JSON
+// golden pins writeJSONEnvelope's output only, so without it an edit to
+// writeScanJSON -- which has other callers in scan, first-run, hosted-setup,
+// provider-parity and the benchmark commands -- could diverge with no test
+// failing.
 func TestVulnScanJSONWriterCopyIsTokenIdentical(t *testing.T) {
 	lockCommandTree(t)
 

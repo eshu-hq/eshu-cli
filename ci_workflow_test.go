@@ -48,7 +48,7 @@ var toolPins = map[string]string{
 	"module":                "eshu-cli",
 	"go-version-file":       "go.mod",
 	"coverage-floor":        "90.2",
-	"golangci-lint-version": "v2.12.2",
+	"golangci-lint-version": "v2.13.0",
 	"govulncheck-version":   "v1.9.0",
 	"gosec-version":         "v2.30.0",
 	"actionlint-version":    "1.7.12",

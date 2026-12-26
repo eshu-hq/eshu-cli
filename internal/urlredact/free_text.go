@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/eshu-hq/eshu-sdk/collector"
+	sdkurlredact "github.com/eshu-hq/eshu-sdk/collector/urlredact"
 )
 
 // This file owns the FREE-TEXT walk: the scan that finds a credential written
@@ -55,7 +56,7 @@ const FreeTextMarker = "[redacted]"
 // inside a pair whose own "=" arrived encoded — see
 // freeTextEscapedValueTerminators for what counting the prose half one layer
 // down did to a credential.
-const freeTextValueTerminators = " \t\r\n" + PairSeparators + "'\"`"
+const freeTextValueTerminators = " \t\r\n" + sdkurlredact.PairSeparators + "'\"`"
 
 // FreeText removes every credential-shaped "key=value" and "key: value" span it
 // finds in text, returning the cleaned text and whether anything was removed.
@@ -184,8 +185,8 @@ func isFreeTextPadRune(r rune) bool {
 // which is what Query has always decoded, and what this walk used to read as
 // "5Fkey" — walks back as one key.
 func freeTextRuneBefore(line string, i int) (rune, int) {
-	if b, ok := DecodedEscapeBefore(line, i); ok {
-		return rune(b), EscapeWidth
+	if b, ok := sdkurlredact.DecodedEscapeBefore(line, i); ok {
+		return rune(b), sdkurlredact.EscapeWidth
 	}
 	r, size := utf8.DecodeLastRuneInString(line[:i])
 	return r, size
@@ -218,7 +219,7 @@ func freeTextKeyBefore(line string, sep int, sensitive func(string) bool) (int, 
 		start -= size
 	}
 	key := line[start:end]
-	if decoded, changed := Decode(key); changed {
+	if decoded, changed := sdkurlredact.Decode(key); changed {
 		key = decoded
 	}
 	if key == "" || !sensitive(key) {
@@ -236,7 +237,7 @@ func freeTextKeyBefore(line string, sep int, sensitive func(string) bool) (int, 
 // when the separator was written "%3D".
 func freeTextValueStart(line string, valueStart int) int {
 	for valueStart < len(line) {
-		b, width := DecodedByteAt(line, valueStart)
+		b, width := sdkurlredact.DecodedByteAt(line, valueStart)
 		if width == 0 || !isFreeTextPadRune(rune(b)) {
 			break
 		}
@@ -297,7 +298,7 @@ func redactFreeTextLine(line string, sensitive func(string) bool) (string, bool,
 // as "%3A".
 func freeTextHeaderKeyStart(line string, sensitive func(string) bool) (int, bool) {
 	for i := 0; i < len(line); {
-		separator, width := DecodedByteAt(line, i)
+		separator, width := sdkurlredact.DecodedByteAt(line, i)
 		if separator != ':' {
 			i += width
 			continue
@@ -337,8 +338,8 @@ func freeTextHeaderKeyStart(line string, sensitive func(string) bool) (int, bool
 // the paragraph above, and both directions leak when they are collapsed into one
 // set.
 func freeTextEscapedValueTerminators(separatorWidth int) string {
-	if separatorWidth == EscapeWidth {
-		return PairSeparators
+	if separatorWidth == sdkurlredact.EscapeWidth {
+		return sdkurlredact.PairSeparators
 	}
 	return ""
 }
@@ -363,7 +364,7 @@ func redactFreeTextPairs(line string, sensitive func(string) bool) (string, bool
 	// cursor is the start of the text not yet copied into out.
 	cursor := 0
 	for i := 0; i < len(line); {
-		separator, width := DecodedByteAt(line, i)
+		separator, width := sdkurlredact.DecodedByteAt(line, i)
 		if separator != '=' {
 			i += width
 			continue
@@ -375,7 +376,7 @@ func redactFreeTextPairs(line string, sensitive func(string) bool) (string, bool
 		}
 		valueStart := freeTextValueStart(line, i+width)
 		end := len(line)
-		if offset, _ := IndexBoundaryBySpelling(line[valueStart:], freeTextValueTerminators, freeTextEscapedValueTerminators(width)); offset >= 0 {
+		if offset, _ := sdkurlredact.IndexBoundaryBySpelling(line[valueStart:], freeTextValueTerminators, freeTextEscapedValueTerminators(width)); offset >= 0 {
 			end = valueStart + offset
 		}
 		out.WriteString(line[cursor:start])

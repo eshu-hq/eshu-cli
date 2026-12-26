@@ -325,7 +325,7 @@ func TestConfigureDatabaseBackendWriteFailure(t *testing.T) {
 
 func testRegistry(t *testing.T) *wirecontract.Registry {
 	t.Helper()
-	registry, err := wirecontract.New([]wirecontract.Entry{
+	registry, err := wirecontract.NewRegistry([]wirecontract.Entry{
 		{Name: "ESHU_SERVICE_URL", Type: wirecontract.VarString},
 		{Name: "ESHU_TIMEOUT", Type: wirecontract.VarInt},
 		{Name: "ESHU_DEBUG", Type: wirecontract.VarBool},
@@ -334,7 +334,7 @@ func testRegistry(t *testing.T) *wirecontract.Registry {
 		{Name: "ESHU_ALIASED", Type: wirecontract.VarString, Aliases: []string{"ESHU_ALIAS"}},
 	})
 	if err != nil {
-		t.Fatalf("wirecontract.New = %v", err)
+		t.Fatalf("wirecontract.NewRegistry = %v", err)
 	}
 	return registry
 }

@@ -4,9 +4,10 @@
 package change
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
 )
 
 // FinishImpact writes the pre-change impact result to w and returns cmdErr
@@ -58,14 +59,12 @@ func finish(w io.Writer, opts Options, envelope Envelope, cmdErr error, renderSu
 
 // writeJSON serializes v as indented JSON with HTML escaping off, so a path or
 // URL in the response keeps its literal &, < and > instead of arriving as \u
-// escapes an operator then has to decode.
+// escapes an operator then has to decode. It delegates to the shared jsonwrite
+// writer so all six envelope renderers keep byte-identical output.
 //
 //nolint:wrapcheck // the encoder error reaches the operator as cobra's "Error: ..." line; wrapping it would change that text and break CLI output parity.
 func writeJSON(w io.Writer, v any) error {
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	enc.SetEscapeHTML(false)
-	return enc.Encode(v)
+	return jsonwrite.Write(w, v)
 }
 
 // renderError prints the one-line form of an envelope error. It is a no-op for

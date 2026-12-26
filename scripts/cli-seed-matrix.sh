@@ -23,7 +23,7 @@
 # cleanup trap removes them on every exit path.
 #
 # Usage: bash scripts/cli-seed-matrix.sh
-# Needs: go, rg (ripgrep), golangci-lint v2.12.2 in GOPATH/bin. Race runs write
+# Needs: go, rg (ripgrep), golangci-lint v2.13.0 in GOPATH/bin. Race runs write
 # large temp files (graphinstall tests): point TMPDIR at a roomy disk.
 # Must leave the tree exactly as found: every seed is removed after its check.
 set -euo pipefail

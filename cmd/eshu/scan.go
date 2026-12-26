@@ -5,7 +5,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
 	"github.com/eshu-hq/eshu-cli/internal/cli/procexec"
 	"github.com/eshu-hq/eshu-cli/internal/cli/scan"
 )
@@ -183,12 +183,9 @@ func finishScan(cmd *cobra.Command, opts scan.Options, result scan.Result, err e
 	return nil
 }
 
-// writeScanJSON writes an indented JSON envelope without HTML escaping. It is
-// the shared writer for every CLI command that emits the canonical envelope,
-// not only scan.
+// writeScanJSON writes an indented JSON envelope without HTML escaping. It
+// delegates to the shared jsonwrite writer every CLI command that emits the
+// canonical envelope uses, not only scan.
 func writeScanJSON(w io.Writer, v any) error {
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	enc.SetEscapeHTML(false)
-	return enc.Encode(v)
+	return jsonwrite.Write(w, v)
 }

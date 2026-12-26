@@ -78,6 +78,7 @@ func TestPackageStaysCobraFreeAndDeclaresItsProcessContact(t *testing.T) {
 		"errors",
 		"fmt",
 		"github.com/eshu-hq/eshu-cli/internal/buildinfo",
+		"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite",
 		"github.com/eshu-hq/eshu-cli/internal/cli/reposelector",
 		"github.com/eshu-hq/eshu-cli/internal/cli/scan",
 		"github.com/eshu-hq/eshu-cli/internal/exports",

@@ -60,7 +60,7 @@
 # - actionlint runs from the sha256-checked 1.7.12 tarball instead of
 #   `go install ...@v1.7.7`, so it is a newer pin and findings of 1.7.12
 #   apply.
-# - Tool pins that are inputs here: golangci-lint v2.12.2, govulncheck
+# - Tool pins that are inputs here: golangci-lint v2.13.0, govulncheck
 #   v1.9.0, gosec v2.30.0 (newer than the reusable default v2.27.1, held
 #   at the retired pin), actionlint 1.7.12 (sha256 8aca8db9...a3d8).
 #
@@ -170,7 +170,7 @@ jobs:
       # Pin every tool the retired lanes pinned; the reusable defaults float
       # across tags and this move must neither downgrade nor silently
       # upgrade a scanner.
-      golangci-lint-version: v2.12.2
+      golangci-lint-version: v2.13.0
       govulncheck-version: v1.9.0
       gosec-version: v2.30.0
       actionlint-version: 1.7.12

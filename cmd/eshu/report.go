@@ -16,7 +16,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/eshu-hq/eshu-cli/internal/cli/opdigest"
-	"github.com/eshu-hq/eshu-cli/internal/urlredact"
+	sdkurlredact "github.com/eshu-hq/eshu-sdk/collector/urlredact"
 	"github.com/eshu-hq/eshu-sdk/wirecontract"
 )
 
@@ -297,7 +297,7 @@ func checkReportTargetCredentials(flag, value string) error {
 	if strings.TrimSpace(value) == "" {
 		return nil
 	}
-	parsed, _, err := urlredact.Authority(strings.TrimSpace(value))
+	parsed, _, err := sdkurlredact.Authority(strings.TrimSpace(value))
 	if err != nil {
 		return &reportTargetCredentialError{Flag: flag, Reason: "cannot be parsed as a URL, so it cannot be checked for an embedded credential; pass a plain path or tool name"}
 	}
@@ -394,7 +394,7 @@ func reportRequestError(err error, safePath string) error {
 		return err
 	}
 	if urlErr.Op == "parse" {
-		return fmt.Errorf("%s %s: %s", urlErr.Op, reportSafeErrorPath(safePath), urlredact.ParseErrorReason(urlErr.Err))
+		return fmt.Errorf("%s %s: %s", urlErr.Op, reportSafeErrorPath(safePath), sdkurlredact.ParseErrorReason(urlErr.Err))
 	}
 	return fmt.Errorf("%s %s: %w", urlErr.Op, reportSafeErrorPath(safePath), urlErr.Err)
 }
@@ -404,7 +404,7 @@ func reportRequestError(err error, safePath string) error {
 // refusing: the caller is already reporting a failure, and the host and path
 // are what a reader needs to fix it.
 func reportSafeErrorPath(path string) string {
-	parsed, rewritten, err := urlredact.Authority(path)
+	parsed, rewritten, err := sdkurlredact.Authority(path)
 	if err != nil {
 		return "[unparseable endpoint]"
 	}

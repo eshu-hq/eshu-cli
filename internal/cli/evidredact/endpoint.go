@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/eshu-hq/eshu-cli/internal/urlredact"
+	sdkurlredact "github.com/eshu-hq/eshu-sdk/collector/urlredact"
 )
 
 // Marker is the placeholder this package substitutes for a removed credential,
@@ -54,11 +54,11 @@ func Endpoint(raw string) string {
 	if parsed.User != nil {
 		parsed.User = url.User(Marker)
 	}
-	// urlredact owns the pair boundary for this walk and for
+	// The SDK urlredact package owns the pair boundary for this walk and for
 	// internal/reportbundle's. Splitting a query string here by hand is how the
 	// two drifted: this one knew only "&", so "?a=1;token=<credential>" and
 	// "?next=/v0/y?api_key=<credential>" reached the artifact whole.
-	parsed.RawQuery = urlredact.Query(parsed.RawQuery, Marker)
+	parsed.RawQuery = sdkurlredact.Query(parsed.RawQuery, Marker)
 	parsed.Fragment = ""
 	parsed.RawFragment = ""
 	return parsed.String()

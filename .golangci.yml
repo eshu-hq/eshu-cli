@@ -1,6 +1,6 @@
 # Eshu-CLI golangci-lint configuration.
 #
-# Pinned to golangci-lint v2.12.2, the same version Eshu uses
+# Pinned to golangci-lint v2.13.0, the same version Eshu uses
 # (see .github/workflows/ci.yml GOLANGCI_LINT_VERSION).
 # Org lint set from eshu-hq/eshu-cli#1: govet, staticcheck, ineffassign,
 # unused, errcheck, gosimple; formatter gofumpt.
@@ -22,10 +22,16 @@ linters:
     - unused
     - errcheck
     # Note: the epic names gosimple as part of the org set, but
-    # golangci-lint v2.12.2 (the pinned version) removed the standalone
+    # golangci-lint v2.13.0 (the pinned version) removed the standalone
     # gosimple linter and folds its checks into staticcheck, so naming
     # it here fails the lane. Tracked in the bootstrap PR body.
 
 formatters:
   enable:
     - gofumpt
+
+issues:
+  # Report every issue: no per-linter or per-text cap, so a noisy linter
+  # cannot hide findings behind a default limit.
+  max-issues-per-linter: 0
+  max-same-issues: 0

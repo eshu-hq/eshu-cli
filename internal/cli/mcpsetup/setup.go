@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/eshu-hq/eshu-cli/internal/cli/evidredact"
-	resultshape "github.com/eshu-hq/eshu-cli/internal/cli/resultshape"
+	resultshape "github.com/eshu-hq/eshu-sdk/wirecontract/resultshape"
 )
 
 // mcpServerKey is the server name Eshu registers in every MCP client config.
