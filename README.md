@@ -2,9 +2,7 @@
 
 > **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-Status: pre-release. You can build and run the standalone `eshu` CLI today.
-
-`eshu-cli` is the standalone remote/API terminal client for Eshu, a
+`eshu-cli` (`v0.2.3+`) is the standalone user CLI for Eshu, a
 **self-hosted context graph** linking your code, dependencies, infrastructure,
 and runtime systems into a queryable graph. You run a command, `eshu-cli` calls
 the Eshu HTTP API (`ESHU_SERVICE_URL`, default `http://localhost:8080`), and it
@@ -14,29 +12,27 @@ that work stays in Eshu core.
 
 ### Command ownership
 
-The core-to-CLI extraction is mostly complete; the remaining 11 deferred
-EXTRACT stubbed commands are tracked in
-[`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290):
+All user-facing CLI command families are implemented directly in `eshu-cli`;
+only four core-retained stubs remain:
 
-- **`eshu-cli` (this repo):** ships remote/API user commands (`list`, `stats`,
-  `index-status`, `config`, `mcp setup`, `query`, `find`, `analyze`, `change`,
-  `trace`, `map`, `freshness`, `demo`, `demo-benchmark`, `vuln-scan`, etc.,
-  defaulting `ESHU_SERVICE_URL=http://localhost:8080`) plus `component`,
-  `help`, `index`, `install`, and `version` alongside core.
-- **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
-  owns `admin`, `api`, `graph`, `mcp start`, `serve`, `w`, and `watch` (and
-  also ships `component`, `help`, `index`, `install`, and `version`).
-- **Stubbed commands (`cmd/eshu/stubs.go`):** 15 stub entries total — 4
-  redirect to core `main` (`admin`, `graph`, `w`, `watch`), and 11 deferred
-  EXTRACT families currently live only in pinned core pre-release
-  `v0.0.3-pre-release-21` pending
-  [`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290)
-  (`docs`, `scan`, `first-run`, `first-run-benchmark`, `hosted-setup`,
+- **`eshu-cli` (this repo):** owns all standalone user-facing commands —
+  remote/API queries (`list`, `stats`, `index-status`, `config`, `mcp setup`,
+  `mcp tools`, `query`, `find`, `analyze`, `change`, `trace`, `map`,
+  `freshness`, defaulting `ESHU_SERVICE_URL=http://localhost:8080`),
+  operational and workflow families (`docs`, `scan`, `vuln-scan`, `demo`,
+  `demo-benchmark`, `first-run`, `first-run-benchmark`, `hosted-setup`,
   `hosted-onboard`, `assistant`, `investigation`, `evidence`,
-  `competitive-parity`, `evidence-packet-dogfood`).
-- **Known `eshu mcp setup` gaps:** `eshu mcp setup --hosted` URL/port handling
-  and `--platform antigravity` support are tracked in
-  [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284).
+  `competitive-parity`, `evidence-packet-dogfood`, `doctor`, `workspace`,
+  `playbooks`, `ecosystem`, `neo4j`), plus `component`, `help`, `index`,
+  and `version` alongside core.
+- **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
+  owns server launchers and core-only runtime commands (`admin`, `api`,
+  `graph`, `mcp start`, `serve`, `w`, and `watch`, and also ships `component`,
+  `help`, `index`, `install`, and `version`).
+- **Core-retained stubs (`cmd/eshu/stubs.go`):** 4 stub entries total
+  (`admin`, `graph`, `watch`, `w`), each redirecting to the core `eshu` binary.
+  No deferred extraction stubs remain (enforced by
+  `TestNoDeferredExtractStubsRemain`).
 
 ```mermaid
 flowchart LR
@@ -47,8 +43,8 @@ flowchart LR
 
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
-local/setup-flavored commands (`config set`, `mcp setup --write`, `install`,
-`index`, `demo`, `component`) also work on local files and binaries, while
+local/setup-flavored commands (`config set`, `mcp setup --write`, `index`,
+`demo`, `component`) also work on local files and binaries, while
 core-only runtime and server commands (`admin`, `api`, `graph`, `mcp start`,
 `serve`, `w`, `watch`) stay exclusively in the core `eshu` binary;
 [Concepts: boundaries](docs/concepts/boundaries.md) draws that line.
@@ -56,22 +52,16 @@ core-only runtime and server commands (`admin`, `api`, `graph`, `mcp start`,
 ## Is this the repo you want?
 
 Use it to query a running Eshu server from a terminal or script, to wire an AI
-editor up to Eshu with `eshu mcp setup` (Claude Code, Cursor, VS Code, or
-Codex; see [`eshu-hq/eshu#13284`](https://github.com/eshu-hq/eshu/issues/13284)
-for `--hosted` URL/port issues and `--platform antigravity`), or to work on
-command output, flags, and exit codes.
+editor up to Eshu with `eshu mcp setup` (Claude Code, Cursor, VS Code, Codex,
+or Antigravity), or to run user-facing operational and verification workflows
+(`scan`, `vuln-scan`, `docs`, `demo`, `first-run`, `hosted-setup`,
+`assistant`, `evidence`, `investigation`).
 
 Don't use it to run the server or core-only local-runtime workflows (`admin`,
 `api`, `graph`, `mcp start`, `serve`, `w`, `watch`) — those live in the core
 `eshu` binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a
 one-command full stack (see
-[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)). For the 11 remaining
-deferred EXTRACT commands (`docs`, `scan`, `first-run`,
-`first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
-`investigation`, `evidence`, `competitive-parity`,
-`evidence-packet-dogfood`), use pinned core pre-release
-`v0.0.3-pre-release-21` pending
-[`eshu-hq/eshu#13290`](https://github.com/eshu-hq/eshu/issues/13290).
+[eshu-deploy](https://github.com/eshu-hq/eshu-deploy)).
 
 ## Quickstart
 
@@ -92,26 +82,22 @@ sibling repo checked out to install or run the CLI.
 
 ### Install
 
-Pick one. The examples use `v0.1.1`, the latest release when this was
-written; swap in the tag you want.
+Pick one. The examples use `v0.2.3`; swap in the release tag you want.
 
-**Pre-built binary** — `v0.1.1` on
-[GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases) ships
-**Linux `x86_64`** and **macOS `arm64`** (`SHA256SUMS.txt`). Starting with the
-next tagged release (`eshu-hq/eshu#13282`), `.github/workflows/release.yml`
-builds all four targets (**Linux `x86_64`/`arm64`** and **macOS
-`arm64`/`x86_64`**) with canonical `SHA256SUMS` (and `SHA256SUMS.txt` alias).
-For Windows or before the next release tag is cut, build from source with Go
-`1.26.12` below.
+**Pre-built binary** —
+[GitHub Releases](https://github.com/eshu-hq/eshu-cli/releases) ships all four
+targets (**Linux `x86_64`/`arm64`** and **macOS `arm64`/`x86_64`**) with
+canonical `SHA256SUMS` (and a `SHA256SUMS.txt` alias). For Windows, build from
+source with Go `1.26.12` below.
 
 ```bash
 # macOS arm64 shown; on Linux x86_64 use eshu-linux-x86_64 instead.
 mkdir -p ~/bin && cd ~/bin
 curl -fsSL -O https://github.com/eshu-hq/eshu-cli/releases/latest/download/eshu-macos-arm64
-curl -fsSL -O https://github.com/eshu-hq/eshu-cli/releases/latest/download/SHA256SUMS.txt
-shasum -a 256 -c --ignore-missing SHA256SUMS.txt   # Linux: sha256sum -c --ignore-missing SHA256SUMS.txt
+curl -fsSL -O https://github.com/eshu-hq/eshu-cli/releases/latest/download/SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS   # Linux: sha256sum -c --ignore-missing SHA256SUMS
 chmod +x eshu-macos-arm64 && mv eshu-macos-arm64 eshu
-./eshu version                                      # Eshu v0.1.1
+./eshu version                                 # Eshu v0.2.3
 ```
 
 Put `~/bin` on your `PATH` so the later examples can say plain `eshu`.
@@ -123,7 +109,7 @@ provenance attestation with `gh attestation verify`.
 and it holds just the `eshu` binary (no shell):
 
 ```bash
-docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.1.1 --help
+docker run --rm ghcr.io/eshu-hq/eshu-cli:v0.2.3 --help
 ```
 
 Tags are `vX.Y.Z` for releases, plus `latest` and `main` for the newest
@@ -134,7 +120,7 @@ pass a service URL it can reach:
 docker run --rm \
   -e ESHU_SERVICE_URL=http://host.docker.internal:8080 \
   -e ESHU_API_KEY \
-  ghcr.io/eshu-hq/eshu-cli:v0.1.1 list
+  ghcr.io/eshu-hq/eshu-cli:v0.2.3 list
 ```
 
 (`host.docker.internal` works on Docker Desktop. On Linux, add
