@@ -28,18 +28,18 @@ check_count() {
 
 check_count cli/trace 1
 check_count cli/apierr 1
-check_count cli/playbooks 1
-check_count cli/change 2
+check_count cli/playbooks 2
+check_count cli/change 3
 check_count cli/entitymap 2
 check_count cli/freshness 2
 check_count cli/config 1
 check_count cli/reposelector 1
-check_count cli/mcpsetup 4
+check_count cli/mcpsetup 3
 check_count cli/opdigest 1
-check_count cli/component 1
+check_count cli/component 2
 check_count cli/evidredact 2
 check_count urlredact 1
-check_count cli/resultshape 1
+check_count cli/jsonwrite 1
 check_count cli/doctor 3
 check_count buildinfo 1
 # Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2):
@@ -60,13 +60,13 @@ check_count cli/firstrun 6
 check_count cli/firstrunbench 7
 check_count cli/demo 8
 check_count cli/docsverify 1
-check_count cli/hosted 12
+check_count cli/hosted 11
 check_count cli/localhost 1
-check_count cli/assistantguidance 6
+check_count cli/assistantguidance 5
 check_count cli/hookpreflight 1
 check_count cli/procexec 1
 check_count cli/scan 2
-check_count cli/vulnscan 9
+check_count cli/vulnscan 10
 check_count cli/evbundle 3
 check_count cli/evidpacket 2
 check_count cli/investigation 7
@@ -83,6 +83,10 @@ check_count vulnerabilityparityproof 3
 # move (Endpoint walks urlredact.Query). Core shows the same edge:
 # go/internal/cli/evidredact closes over urlredact plus itself at the pin.
 # No new forbidden package; the closure stays urlredact-only beyond itself.
+# Wave-4 note (eshu-hq/eshu-cli#92): mcpsetup 4->3 (the resultshape copy is
+# deleted; importers read the SDK type), playbooks/change/component/vulnscan
+# +1 (they delegate to the new jsonwrite helper), hosted 12->11 and
+# assistantguidance 6->5 (the resultshape edge is gone).
 
 # 2. forbidden packages and core imports nowhere in any populated closure.
 FORBIDDEN="query|mcp|serviceintel|doctruth|component|storage|eshulocal|localsupervisor"

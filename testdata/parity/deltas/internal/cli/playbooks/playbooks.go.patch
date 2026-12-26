@@ -1,0 +1,32 @@
+--- core/go/internal/cli/playbooks/playbooks.go
++++ dest/internal/cli/playbooks/playbooks.go
+@@ -4,11 +4,12 @@
+ package playbooks
+ 
+ import (
+-	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io"
+ 	"strings"
++
++	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
+ )
+ 
+ // EnvelopeClient is the part of the CLI's API client this package needs: the
+@@ -135,12 +136,10 @@
+ 
+ // writeJSON prints the envelope the way the playbook commands always have:
+ // two-space indent, HTML escaping off so URLs and Cypher fragments survive
+-// verbatim, and a trailing newline from Encode.
++// verbatim, and a trailing newline from Encode. It delegates to the shared
++// jsonwrite writer so the bytes stay identical to every other renderer.
+ //
+ //nolint:wrapcheck // a failed write's error is the operator-facing text; wrapping would change what the CLI has always printed
+ func writeJSON(w io.Writer, v any) error {
+-	enc := json.NewEncoder(w)
+-	enc.SetIndent("", "  ")
+-	enc.SetEscapeHTML(false)
+-	return enc.Encode(v)
++	return jsonwrite.Write(w, v)
+ }

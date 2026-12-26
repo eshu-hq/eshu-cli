@@ -33,16 +33,17 @@ func TestWriteKeepsExactEnvelopeBytes(t *testing.T) {
 	}
 }
 
-type failWriter struct{}
+type failWriter struct{ err error }
 
-func (failWriter) Write([]byte) (int, error) { return 0, errors.New("boom") }
+func (w failWriter) Write([]byte) (int, error) { return 0, w.err }
 
 // TestWritePropagatesWriterErrors pins that a broken writer surfaces its own
 // error unwrapped, the way every caller's stable text output always has.
 func TestWritePropagatesWriterErrors(t *testing.T) {
 	t.Parallel()
 
-	if err := jsonwrite.Write(failWriter{}, map[string]any{"a": 1}); err == nil {
-		t.Fatal("Write(failWriter) = nil, want write error")
+	wantErr := errors.New("boom")
+	if err := jsonwrite.Write(failWriter{err: wantErr}, map[string]any{"a": 1}); err != wantErr {
+		t.Fatalf("Write(failWriter) = %v, want %v", err, wantErr)
 	}
 }

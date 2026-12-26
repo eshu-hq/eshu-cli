@@ -18,10 +18,12 @@
 # offline check reads both pin files.
 #
 # Tier-3 reuses the same pin SHA: every Tier-3 source (doctor, evidredact
-# endpoint, urlredact query) is byte-identical between the Tier-2 pin and
-# eshu origin/main, verified per file before the copy. Tier-3 rows live in
-# docs/internal/pins/tier3-pin.md. The pin notes are maintainer records, so
-# they live under docs/internal/pins/, outside the public docs navigation.
+# endpoint) is byte-identical between the Tier-2 pin and
+# eshu origin/main, verified per file before the copy (the urlredact query
+# seam moved to eshu-sdk/collector in Wave 4, eshu-hq/eshu-cli#92).
+# Tier-3 rows live in docs/internal/pins/tier3-pin.md. The pin notes are
+# maintainer records, so they live under docs/internal/pins/, outside the
+# public docs navigation.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,6 +40,13 @@ FAIL=0
 #   port 8081, remote tools/list; eshu-hq/eshu#13284)
 # - demo, demo-benchmark, vuln-scan and their support packages
 #   (eshu-hq/eshu#13290, eshu-hq/eshu#13283)
+# - internal/cli/jsonwrite/* (Wave 4: the single canonical-envelope JSON
+#   writer the six renderers delegate to; eshu-hq/eshu-cli#92)
+# - internal/urlredact/* (Wave 4: the Authority/query/escape seam now comes
+#   from eshu-sdk/collector; only the CLI-specific FreeText walk and its
+#   boundary corpus stay; eshu-hq/eshu-cli#92)
+# (retired in Wave 4: internal/cli/resultshape/* — importers now read the SDK
+# wirecontract/resultshape type; eshu-hq/eshu-cli#92)
 # Their contract is pinned by parity goldens and unit tests, not the freeze.
 moved_files() {
   find cmd/eshu internal -name '*.go' | sort | while read -r dest; do
@@ -57,7 +66,6 @@ moved_files() {
         cmd/eshu/freshness_map_selector_test.go | cmd/eshu/remote_commands_test.go | \
         cmd/eshu/trace_service_test.go | \
         internal/cli/change/redaction_helper_test.go | internal/cli/config/credential_roundtrip_test.go | \
-        internal/cli/resultshape/shape_cli_test.go | \
         internal/cli/apierr/apierr_cli_test.go | \
         internal/buildinfo/buildinfo_cli_test.go | \
         internal/cli/evidredact/evidredact_cli_test.go | \
@@ -67,8 +75,7 @@ moved_files() {
         internal/cli/trace/trace_cli_test.go | \
         internal/cli/opdigest/opdigest_cli_test.go | \
         internal/cli/mcpsetup/* | \
-        internal/urlredact/query_tier3_test.go | \
-        internal/urlredact/urlredact_cli_test.go | \
+        internal/urlredact/* | \
         internal/cli/doctor/doctor_cli_test.go | \
         internal/cli/config/config_cli_test.go | \
         internal/cli/freshness/freshness_cli_test.go | \
@@ -99,6 +106,7 @@ moved_files() {
         internal/cli/compparity/* | \
         internal/cli/demo/* | \
         internal/cli/docsverify/* | \
+        internal/cli/jsonwrite/* | \
         internal/cli/evbundle/* | \
         internal/cli/evidpacket/* | \
         internal/cli/evidredact/text.go | internal/cli/evidredact/text_test.go | \
@@ -113,8 +121,6 @@ moved_files() {
         internal/cli/vulnscan/* | \
         internal/exports/* | \
         internal/packageidentity/* | \
-        internal/urlredact/free_text.go | internal/urlredact/free_text_test.go | \
-        internal/urlredact/boundary_cases.go | internal/urlredact/boundary_cases_test.go | internal/urlredact/differential_cases.go | internal/urlredact/differential_cases_test.go | \
         internal/vulnerabilityparity/* | \
         internal/vulnerabilityparityproof/*)
         continue
@@ -122,7 +128,6 @@ moved_files() {
     esac
     case "$dest" in
       cmd/eshu/*) echo "$dest go/$dest" ;;
-      internal/cli/resultshape/*) echo "$dest go/internal/mcp/result/shape/$(basename "$dest")" ;;
       internal/*) echo "$dest go/$dest" ;;
     esac
   done

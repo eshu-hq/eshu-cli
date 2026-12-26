@@ -10,9 +10,9 @@ tag, leaving the core pin (frozen-file oracle) unchanged.
 
 - Core commit: `78c5b3d1a4b7f5309a4df6eed4487162634c4010` (eshu origin/main,
   carries S2 apicontract + S4 CLI-support endpoints).
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.1.0` (published non-RC tag;
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.2.0` (published GA tag;
   `go.sum` pins hashes; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu#9631,
-  part of eshu-hq/eshu#6707).
+  eshu-hq/eshu-cli#92, part of eshu-hq/eshu#6707).
   Supersedes `github.com/eshu-hq/eshu/sdk/go/apicontract
   v0.0.0-20261029223206-78c5b3d1a4b7` (toolchain-derived pseudo-version at
   the pin, retired by this repoint).
@@ -26,20 +26,18 @@ tag, leaving the core pin (frozen-file oracle) unchanged.
 ## Verbatim copies (decision 7 moved-package freeze)
 
 Import repoint `eshu/go/internal` -> `eshu-cli/internal` only, except the
-recorded deltas below. `internal/cli/resultshape` mirrors
-`go/internal/mcp/result/shape` (renamed: the census forbids `internal/mcp/*`
-paths; the rename is expressed by the nofork mapping, content identical so no
-patch file). `internal/urlredact` copies only the Authority seam (`authority.go`,
-`doc.go`, `escape.go`): `query.go` and `free_text.go` need the published
-`eshu-sdk/collector` module, which this CLI does not take, and
-`boundary_cases.go` / `differential_cases.go` are unreferenced differential
-test vectors (nothing in the copied set reads `BoundaryCases` /
-`DifferentialCases`; dropping them also keeps the credential scan clean).
+recorded deltas below. Wave-4 (eshu-hq/eshu-cli#92) retired two frozen copies:
+`internal/cli/resultshape` (importers now read the SDK
+`wirecontract/resultshape` type) and the `internal/urlredact` Authority seam
+(`authority.go`, `doc.go`, `escape.go`; the query walk now comes from
+`eshu-sdk/collector/urlredact`). The whole `internal/urlredact` package is
+destination-authored since: the CLI-specific FreeText walk and its boundary
+corpus on top of the SDK helpers, excluded from the freeze by the
+`internal/urlredact/*` line in `scripts/check-nofork.sh`.
 
 Destination-authored tests (coverage ratchet, eshu-hq/eshu-cli#6): new
 `*_cli_test.go` files testing frozen sources are named exclusions in
 `scripts/check-nofork.sh`, never pin rows — Tier-2 currently names
-`internal/cli/resultshape/shape_cli_test.go`,
 `internal/cli/evidredact/evidredact_cli_test.go`,
 `internal/cli/playbooks/playbooks_cli_test.go`,
 `internal/cli/reposelector/reposelector_cli_test.go`,
@@ -75,26 +73,22 @@ Exclusions retire at re-pin if core gains the test.
 | `internal/cli/component/doc.go` | 9ed4004677c2fb346068aa8d74fb79c49c6c48b2af8b94ffe3fe73cab969a381 |
 | `internal/cli/component/flags.go` | 5116c2b92458df5350fe02833b8d9d879e8db20c46c6bdd7aa206bf68f8b8b03 |
 | `internal/cli/component/values.go` | 216b0fbfc2b17016cdfad56de27be4d434040edecd08c262b33cc7e51584b565 |
-| `internal/cli/component/write.go` | 32dec8bf4e661d2ac45383107e35ebd497fe0ef73169e38d8cacbe10e84262e6 |
+| `internal/cli/component/write.go` | a40baffcb136faac1ddea394355f49e653ed2f333496ec6606d3208881d3f4ae |
 | `internal/cli/mcpsetup/doc.go` | d0d925bb11a4bcc3c3bc2a8e22a1842f310cca2f370a9ef81897a310573fad6f |
 | `internal/cli/mcpsetup/posture.go` | 36d1a1219462f01b2e99ed012a4e5ad70d14948070bab8cfb45642eb2d49b65f |
-| `internal/cli/mcpsetup/setup.go` | 18432c848c7db0a76634c92246f91bf03cfaecd57b45616c785906e8df5fa4e8 |
-| `internal/cli/mcpsetup/snippet.go` | 280268989813acfc560c3ff58719a3f90a41a22fe74680fd77603f72925a158f |
+| `internal/cli/mcpsetup/setup.go` | b9c333ec2a545a0c3a00c9545be7de8a339ce343fc17702efba295d49236b3c5 |
+| `internal/cli/mcpsetup/snippet.go` | c373e215ed77d2934764c6286c42daf9d322a1c6963ae8b1f66910f79649acf7 |
 | `internal/cli/mcpsetup/verify.go` | 3fd4f47293e4921ec1970ea54eca5159e9b0a978f3f35c4302f8ec8942495e10 |
 | `internal/cli/mcpsetup/write.go` | cfb2974a4b7931619c79559d93b8c3c50845138c45f1315d23db5259678c21fd |
-| `internal/cli/resultshape/doc.go` | ec57c94a65c38c9dcafe6c7d92cb2d7609414d134c087b2eadb4effe186576e7 |
-| `internal/cli/resultshape/shape.go` | e2ca3bf593694d87aaa3207b5236f199f4ba42b2537ab3a199658d83140fd82b |
 | `internal/cli/evidredact/doc.go` | 05808ee065be941a3db6e03682e80f6ca4c7af38821200dcd4bf49cc1fea0532 |
 | `internal/cli/evidredact/token.go` | e3364245c4f1e81752739964d6f83d1788c2aa5d5a2faade18f29c0462e621c0 |
-| `internal/urlredact/authority.go` | bc4b8f16749445d10d3d06e80d440a6f173789c4d4ce18fa92124704c4461058 |
-| `internal/urlredact/doc.go` | fcb8678c2f7f74522321c781284879c7d3dc08f2fa2c7b94c5ad44f975e570d7 |
-| `internal/urlredact/escape.go` | 5ec19d917823bd8c7086dda17dba7d379268774ebc214194c56b76d31368c607 |
 | `internal/cli/config/validate.go` | 585dcf8beedc76a2cec9cdfc30a227623fce0667fb9babfd7de7d2915493ec15 |
 | `internal/cli/config/doc.go` | 49632c472da719d977cd3b3fcec7c8c1fe08997cbd01ef892d4b5db4962b18ce |
 
-Closures (`go list -deps`, internal packages): opdigest 1, component 1,
-mcpsetup 3 (itself + resultshape + evidredact), evidredact 1, urlredact 1,
-resultshape 1. No query/mcp/serviceintel/extension-host imports.
+Closures (`go list -deps`, internal packages): opdigest 1, component 2
+(itself + jsonwrite), mcpsetup 3 (itself + evidredact + urlredact),
+evidredact 2 (itself + urlredact), urlredact 1. No
+query/mcp/serviceintel/extension-host imports.
 
 Retired: `internal/envregistry` (the superseded full-table copy; `config
 validate` now validates against the published client table). Tier-1 pin rows
@@ -120,10 +114,14 @@ for it are historical.
 - `cmd/eshu/output.go`: Tier-1 `nolint:unused` guards removed (printTable,
   printSuccess, printWarning all have Tier-2 callers). The Tier-1 patch file
   is deleted: live diff vs the pin is empty.
-- `internal/cli/resultshape`: path rename only (see above); content
-  identical, no patch file. Its two importers record the rename:
-  `testdata/parity/deltas/internal/cli/mcpsetup/setup.go.patch` and
-  `snippet.go.patch`.
+- `internal/cli/component/write.go`: the `writeJSON` envelope renderer
+  delegates to the shared `internal/cli/jsonwrite` writer (byte-identical
+  output). Patch:
+  `testdata/parity/deltas/internal/cli/component/write.go.patch`.
+- `internal/cli/resultshape` (retired in Wave 4, eshu-hq/eshu-cli#92): the
+  `go/internal/mcp/result/shape` copy is deleted; `mcpsetup` importers now
+  read the SDK `wirecontract/resultshape` type. The old rename patches
+  (`mcpsetup/setup.go.patch`, `snippet.go.patch`) are deleted with it.
 
 ## Tier-2 surface decisions
 
