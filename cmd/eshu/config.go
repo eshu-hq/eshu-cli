@@ -117,7 +117,7 @@ func runConfigValidate(cmd *cobra.Command, _ []string) error {
 		return nil
 	}
 
-	registry, err := wirecontract.New(wirecontract.ClientEntries())
+	registry, err := wirecontract.NewRegistry(wirecontract.ClientEntries())
 	if err != nil {
 		return err
 	}
@@ -129,7 +129,7 @@ func runConfigValidate(cmd *cobra.Command, _ []string) error {
 // Registry.Entries order (subsystem, then name), the same order the registry
 // round-trips through.
 func renderConfigReference() string {
-	registry, err := wirecontract.New(wirecontract.ClientEntries())
+	registry, err := wirecontract.NewRegistry(wirecontract.ClientEntries())
 	if err != nil {
 		return ""
 	}

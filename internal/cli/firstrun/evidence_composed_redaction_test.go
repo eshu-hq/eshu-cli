@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/eshu-hq/eshu-cli/internal/urlredact"
+	sdkurlredact "github.com/eshu-hq/eshu-sdk/collector/urlredact"
 )
 
 // Synthetic leak sentinels. These are not real credentials; they exist so a
@@ -359,8 +360,8 @@ func TestEvidenceArtifactOnDiskRedactsComposedStrings(t *testing.T) {
 // lets internal/reportbundle's differential stand for the production endpoint
 // walk.
 //
-// That differential compares redactFreeText against urlredact.Query, because
-// package main is not importable from another package. This test closes the gap
+// That differential compares redactFreeText against the SDK urlredact.Query,
+// because package main is not importable from another package. This test closes the gap
 // from the other side: over the identical rows, redactEndpoint must remove
 // exactly the fragments Query removes. redactEndpoint adds URL parsing, the
 // userinfo rule and the fragment rule around Query and touches no query
@@ -375,10 +376,10 @@ func TestRedactEndpointDelegatesTheQueryWalkForTheDifferential(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.Name, func(t *testing.T) {
 			endpoint := redactEndpoint("http://127.0.0.1:8080/x?" + tc.Input)
-			query := urlredact.Query(tc.Input, evidenceRedactedMarker)
+			query := sdkurlredact.Query(tc.Input, evidenceRedactedMarker)
 			for _, fragment := range tc.Fragments() {
 				if strings.Contains(endpoint, fragment) != strings.Contains(query, fragment) {
-					t.Fatalf("redactEndpoint and urlredact.Query disagree on a fragment of %q", tc.Input)
+					t.Fatalf("redactEndpoint and SDK urlredact.Query disagree on a fragment of %q", tc.Input)
 				}
 			}
 		})

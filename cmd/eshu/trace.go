@@ -4,7 +4,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -12,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/eshu-hq/eshu-cli/internal/cli/apierr"
+	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
 	"github.com/eshu-hq/eshu-cli/internal/cli/trace"
 )
 
@@ -206,10 +206,7 @@ func traceErrorCodeFromTransport(err error) string {
 }
 
 func writeTraceJSON(w io.Writer, v any) error {
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	enc.SetEscapeHTML(false)
-	return enc.Encode(v)
+	return jsonwrite.Write(w, v)
 }
 
 // The envelope value readers (traceMap / traceSlice / traceString / traceInt

@@ -6,9 +6,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -382,5 +384,95 @@ func TestReportValidatePassAndFail(t *testing.T) {
 				t.Fatalf("validate bundle = %v", input.Bundle)
 			}
 		})
+	}
+}
+
+// TestReportTargetCredentialRefusalAndErrorSanitization pins the SDK
+// collector/urlredact behaviors that cmd/eshu/report.go relies on: opaque and
+// scheme-bearing userinfo refusal/redaction, fail-closed unparseable target
+// handling, and input-free ParseErrorReason output.
+func TestReportTargetCredentialRefusalAndErrorSanitization(t *testing.T) {
+	t.Parallel()
+
+	refused := []struct {
+		name      string
+		target    string
+		wantSub   string
+		forbidden string
+	}{
+		{
+			name:      "scheme userinfo",
+			target:    "https://svc:canary-cred-99@example.invalid/api",
+			wantSub:   "carries a credential",
+			forbidden: "canary-cred-99",
+		},
+		{
+			name:      "opaque userinfo",
+			target:    "svc:canary-cred-99@example.invalid/api",
+			wantSub:   "carries a credential",
+			forbidden: "canary-cred-99",
+		},
+		{
+			name:      "mailto userinfo",
+			target:    "mailto:svc:canary-cred-99@example.invalid",
+			wantSub:   "carries a credential",
+			forbidden: "canary-cred-99",
+		},
+		{
+			name:      "unparseable target fails closed",
+			target:    "https://example.invalid:canary-cred-99/api",
+			wantSub:   "cannot be parsed as a URL",
+			forbidden: "canary-cred-99",
+		},
+	}
+	for _, tc := range refused {
+		err := checkReportTargetCredentials("--endpoint", tc.target)
+		if err == nil {
+			t.Fatalf("%s: checkReportTargetCredentials(%q) = nil, want error", tc.name, tc.target)
+		}
+		if !strings.Contains(err.Error(), tc.wantSub) {
+			t.Errorf("%s: error = %q, want %q", tc.name, err.Error(), tc.wantSub)
+		}
+		if strings.Contains(err.Error(), tc.forbidden) {
+			t.Errorf("%s: error leaked userinfo value: %q", tc.name, err.Error())
+		}
+	}
+
+	for _, okTarget := range []string{"", "   ", "/api/v0/entities", "find_entity"} {
+		if err := checkReportTargetCredentials("--endpoint", okTarget); err != nil {
+			t.Errorf("checkReportTargetCredentials(%q) = %v, want nil", okTarget, err)
+		}
+	}
+
+	safeCases := []struct {
+		in   string
+		want string
+	}{
+		{"https://svc:canary-cred-99@example.invalid/api", "https://redacted@example.invalid/api"},
+		{"svc:canary-cred-99@example.invalid/api", "redacted@example.invalid/api"},
+		{"https://example.invalid:canary-cred-99/api", "[unparseable endpoint]"},
+		{"/api/v0/entities", "/api/v0/entities"},
+	}
+	for _, tc := range safeCases {
+		if got := reportSafeErrorPath(tc.in); got != tc.want {
+			t.Errorf("reportSafeErrorPath(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+
+	parseErr := reportRequestError(&url.Error{
+		Op:  "parse",
+		URL: "https://svc:canary-cred-99@example.invalid:badport99/api",
+		Err: errors.New(`invalid port ":badport99" after host`),
+	}, "https://svc:canary-cred-99@example.invalid/api")
+	if parseErr == nil {
+		t.Fatal("reportRequestError(parse) = nil, want sanitized error")
+	}
+	if !strings.Contains(parseErr.Error(), "invalid port after host") {
+		t.Errorf("reportRequestError(parse) = %q, want input-free reason %q", parseErr.Error(), "invalid port after host")
+	}
+	for _, leaked := range []string{"canary-cred-99", "badport99"} {
+		if strings.Contains(parseErr.Error(), leaked) {
+			t.Errorf("reportRequestError(parse) leaked %q: %q", leaked, parseErr.Error())
+		}
 	}
 }

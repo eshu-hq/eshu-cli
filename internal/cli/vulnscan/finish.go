@@ -4,11 +4,11 @@
 package vulnscan
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 
+	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
 	"github.com/eshu-hq/eshu-cli/internal/cli/scan"
 )
 
@@ -133,14 +133,11 @@ func isScannerExit(err error) bool {
 }
 
 // writeJSONEnvelope writes an indented JSON document without HTML escaping.
-// It must stay byte-identical to go/cmd/eshu's writeScanJSON, which every other
-// canonical-envelope command still uses; the wrapper's tests compare the
-// vuln-scan envelope against a committed golden.
+// It delegates to the shared jsonwrite writer, which is what keeps it
+// byte-identical to go/cmd/eshu's writeScanJSON; the wrapper's tests compare
+// the vuln-scan envelope against a committed golden.
 //
 //nolint:wrapcheck // Deliberate: the encoder's error text is what the operator sees for a failed write.
 func writeJSONEnvelope(w io.Writer, v any) error {
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	enc.SetEscapeHTML(false)
-	return enc.Encode(v)
+	return jsonwrite.Write(w, v)
 }

@@ -4,9 +4,10 @@
 package component
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/jsonwrite"
 )
 
 // writef writes one formatted chunk and returns the write error unchanged.
@@ -21,14 +22,10 @@ func writef(w io.Writer, format string, args ...any) error {
 
 // writeJSON writes v as indented JSON with HTML escaping off, so a component
 // id or config path containing <, > or & round-trips as the operator typed
-// it. Both the component CLI payload and the API envelope go through it,
-// which keeps the two JSON surfaces byte-compatible with the single writers
-// they had before this package was extracted from go/cmd/eshu.
+// it. It delegates to the shared jsonwrite writer, which keeps the two JSON
+// surfaces here byte-compatible with every other envelope renderer.
 //
 //nolint:wrapcheck // Same reason as writef: this error is the operator-facing text of a failed write, and wrapping would change it.
 func writeJSON(w io.Writer, v any) error {
-	encoder := json.NewEncoder(w)
-	encoder.SetEscapeHTML(false)
-	encoder.SetIndent("", "  ")
-	return encoder.Encode(v)
+	return jsonwrite.Write(w, v)
 }

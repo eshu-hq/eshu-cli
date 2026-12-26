@@ -29,6 +29,10 @@ hint + gosec comment from `ae06199fea`/`1a12b1b93c`). The exact recorded
 diffs live in `testdata/parity/deltas/<path>.patch` (stable `core/` /
 `dest/` labels); `check-nofork.sh --fetch` requires the live diff to equal
 the committed patch byte-for-byte, so any unrecorded hunk fails closed.
+Wave-4 (eshu-hq/eshu-cli#92) adds three Tier-1 deltas: the jsonwrite
+consolidation in `cmd/eshu/trace.go`, `internal/cli/change/render.go`, and
+`internal/cli/playbooks/playbooks.go` (Tier-2/3 deltas live in their pin
+files).
 The CI parity lane runs `--fetch --require-fetch`, so a fetch failure is a
 hard FAIL there instead of a SKIP.
 
@@ -46,7 +50,6 @@ core's `render_test.go` helper),
 `internal/cli/config/credential_roundtrip_test.go` (decision-7 proof), and
 coverage-ratchet `*_cli_test.go` files (destination-authored tests for frozen
 sources, named exclusions in `scripts/check-nofork.sh`, never pin rows:
-`internal/cli/resultshape/shape_cli_test.go`,
 `internal/cli/apierr/apierr_cli_test.go`,
 `internal/buildinfo/buildinfo_cli_test.go`; eshu-hq/eshu-cli#6).
 
@@ -69,7 +72,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `cmd/eshu/playbooks.go` | `go/cmd/eshu/playbooks.go` | df92e661ae0e71e6b62d5c356abef309aab0b01faa6d8b3b3e5a597059ec09f0 |
 | `cmd/eshu/repository_selector.go` | `go/cmd/eshu/repository_selector.go` | e4cebe6dcb14e8a9c53d481d34a90c39c71330b0db767a81b6fe67a310e31b25 |
 | `cmd/eshu/root.go` | `go/cmd/eshu/root.go` | e53b331eb57b22498eae4446fbb40e6c016be2bbc8b673793a7c31c9ec06420f |
-| `cmd/eshu/trace.go` | `go/cmd/eshu/trace.go` | af66fe8e36aed58589fce91ae5d1ed5228bd13785a3606eeee18094be79203bf |
+| `cmd/eshu/trace.go` | `go/cmd/eshu/trace.go` | c76e50f2cc0ea70fb5b9b6d9040efdc73b2b3141d3d883cce6fbe501fedfe6f4 |
 | `internal/buildinfo/buildinfo.go` | `go/internal/buildinfo/buildinfo.go` | cdb1de4e5c9f219c721cedd2c90bb6e7068922bf3649221dcfe125b846c72f83 |
 | `internal/buildinfo/cli.go` | `go/internal/buildinfo/cli.go` | db77f0f7927a37e0aa0aa5bb3b4c79d8aaae2a9727e2e19138be5ddb2b4d1a13 |
 | `internal/buildinfo/doc.go` | `go/internal/buildinfo/doc.go` | 2eb3601930c85c3a31aed3ce3aea23199d64547894816c96797b11b17d00b88b |
@@ -80,7 +83,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `internal/cli/change/envelope.go` | `go/internal/cli/change/envelope.go` | 2585f74f849af94d5f2f5f19a2f4b28ccbcbfe5a6d3219388b8593a2e91fc529 |
 | `internal/cli/change/failure.go` | `go/internal/cli/change/failure.go` | e317305da8d2f230f77411ee523e8145c99a51722d9fb7ca81230bc90dffba88 |
 | `internal/cli/change/redaction_test.go` | `go/internal/cli/change/redaction_test.go` | 58d6cfcac783544df8a95c197dc33b6f99f2fb5beef238575eb0413fbd5769e3 |
-| `internal/cli/change/render.go` | `go/internal/cli/change/render.go` | 950be348d12151afe30f2bf9f9bbb4913b5d3ed611ac3b46524578b4c16652c6 |
+| `internal/cli/change/render.go` | `go/internal/cli/change/render.go` | b1df68361356e5f32a3647b196803028e79dc333c943adc49364815f41945d15 |
 | `internal/cli/change/request.go` | `go/internal/cli/change/request.go` | 42558831fb485280741cfdd5f0d52af46de2af318b01c7ee5430215c53d67aa0 |
 | `internal/cli/config/backend.go` | `go/internal/cli/config/backend.go` | 41e3bf7aec6f7ee4a74420098a0d6b61ed54fed7612301c52df31d0d4a9aa7d9 |
 | `internal/cli/config/doc.go` | `go/internal/cli/config/doc.go` | 49632c472da719d977cd3b3fcec7c8c1fe08997cbd01ef892d4b5db4962b18ce |
@@ -100,7 +103,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `internal/cli/freshness/values.go` | `go/internal/cli/freshness/values.go` | 48d4d167e2ea36d4506fd260fed9ddabc1766fd82e9727b93633ce0241d4f4fe |
 | `internal/cli/freshness/write.go` | `go/internal/cli/freshness/write.go` | 22eb97bded18031b2cff789858d069a8d919c798bfad544ee0e7eb3af607cfbf |
 | `internal/cli/playbooks/doc.go` | `go/internal/cli/playbooks/doc.go` | 9b3bf1aa1b147628cc03f369cc930698504347411c04a7de5c646d44e86b70a1 |
-| `internal/cli/playbooks/playbooks.go` | `go/internal/cli/playbooks/playbooks.go` | 903f1815789921a71f16a687af9862354846c07e915dafc0f298fddadcaf077f |
+| `internal/cli/playbooks/playbooks.go` | `go/internal/cli/playbooks/playbooks.go` | 7448455e84a9f8d8068467b65c19c191d668025ba3d5958677ec0546ff972328 |
 | `internal/cli/reposelector/doc.go` | `go/internal/cli/reposelector/doc.go` | 4763bc47bed28dc74feb608abbe39450ab739c02ce6545ed0d3b064bf7c493fe |
 | `internal/cli/reposelector/reposelector.go` | `go/internal/cli/reposelector/reposelector.go` | b32d93ad9f1224471e5ec396b99a25a670a0119747713314cc081bc2f0bedd5f |
 | `internal/cli/trace/doc.go` | `go/internal/cli/trace/doc.go` | 585bcd56fc3d216e6ad74e210cdde528bfd45423f92696dc87962e60fda87bea |

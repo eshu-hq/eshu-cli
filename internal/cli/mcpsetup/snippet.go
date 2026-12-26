@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"strings"
 
-	resultshape "github.com/eshu-hq/eshu-cli/internal/cli/resultshape"
+	resultshape "github.com/eshu-hq/eshu-sdk/wirecontract/resultshape"
 )
 
 // marshalIndentNoHTML renders v as 2-space-indented JSON without HTML escaping

@@ -16,9 +16,9 @@ import (
 // command validates against.
 func validateTestRegistry(t *testing.T) *wirecontract.Registry {
 	t.Helper()
-	registry, err := wirecontract.New(wirecontract.ClientEntries())
+	registry, err := wirecontract.NewRegistry(wirecontract.ClientEntries())
 	if err != nil {
-		t.Fatalf("New(ClientEntries()) error = %v", err)
+		t.Fatalf("NewRegistry(ClientEntries()) error = %v", err)
 	}
 	return registry
 }
