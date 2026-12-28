@@ -15,9 +15,16 @@ import (
 )
 
 // execLocalProcess runs eshu-local as a child on platforms without
-// process replacement, forwarding stdio verbatim and preserving the exact
-// exit code through commandExitError (consumed by main).
+// process replacement (including Windows), forwarding stdio verbatim
+// and preserving the exact exit code through commandExitError
+// (consumed by main). A child that exits non-zero reports one clean
+// line ("<binary> exited with code N"); the underlying
+// *exec.ExitError text ("exit status N") is not folded into the
+// message, so stderr never carries double-wrapped exit text.
 func execLocalProcess(cmd *cobra.Command, binary string, argv []string) error {
+	if len(argv) == 0 {
+		return errors.New("exec eshu-local: empty argv")
+	}
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()
@@ -33,7 +40,7 @@ func execLocalProcess(cmd *cobra.Command, binary string, argv []string) error {
 			if code <= 0 {
 				code = 1
 			}
-			return commandExitError{message: fmt.Sprintf("%s exited: %v", argv[0], err), code: code}
+			return commandExitError{message: fmt.Sprintf("%s exited with code %d", argv[0], code), code: code}
 		}
 		return err
 	}

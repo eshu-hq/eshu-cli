@@ -59,7 +59,7 @@ moved_files() {
         cmd/eshu/config.go | cmd/eshu/config_test.go | \
         cmd/eshu/component.go | cmd/eshu/component_test.go | \
         cmd/eshu/mcp.go | cmd/eshu/mcp_test.go | \
-        cmd/eshu/local.go | cmd/eshu/local_boundary_test.go | cmd/eshu/local_exec_other.go | cmd/eshu/local_exec_unix.go | cmd/eshu/local_test.go | \
+        cmd/eshu/local.go | cmd/eshu/local_boundary_test.go | cmd/eshu/local_exec_other.go | cmd/eshu/local_exec_unix.go | cmd/eshu/local_exec_unix_test.go | cmd/eshu/local_test.go | \
         cmd/eshu/doctor.go | cmd/eshu/doctor_test.go | \
         cmd/eshu/workspace.go | cmd/eshu/workspace_test.go | \
         cmd/eshu/install.go | cmd/eshu/install_test.go | \

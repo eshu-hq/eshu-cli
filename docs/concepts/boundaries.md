@@ -33,13 +33,23 @@ By design, and only these:
   `0600`, because it holds API keys). `config show` reads it back and
   `config reset` clears it. The write lives in
   `internal/cli/config/env.go`.
+- `eshu local index|dead-code|mcp|hooks` delegates to the separate
+  `eshu-local` companion binary (the local SQLite code graph) and never
+  opens SQLite itself. Resolution is strict: `ESHU_LOCAL_BIN` when set
+  (must resolve and must not be the running `eshu` binary, or it fails
+  closed), else a sibling `eshu-local` next to the running binary (or
+  its symlink target), else `eshu-local` on `PATH` with empty/relative
+  entries skipped and the running binary itself skipped. On Unix the
+  process is replaced via `syscall.Exec`, so stdio MCP traffic keeps a
+  zero-process hop. See `cmd/eshu/local.go`.
 - `eshu mcp setup` prints an MCP client snippet by default. Add
   `--write` and it merges that snippet into your editor's config file
   instead, atomically, via `internal/cli/mcpsetup/write.go`. Hosted
   snippets point at `<service>/mcp` (default `http://localhost:8081/mcp`);
-  local ones describe a stdio launch. Either way the snippet references an
-  env var, never your raw secret. Note that `eshu mcp start` itself just
-  redirects you to the core binary. Server launch didn't move here.
+  local ones describe a stdio launch invoking `eshu-local mcp`. Either
+  way the snippet references an env var, never your raw secret. Note
+  that `eshu mcp start` itself just redirects you to the core binary.
+  Server launch didn't move here.
 - `eshu assistant install` and `eshu assistant uninstall` write or remove
   a delimited Eshu managed guidance block inside project-scoped
   assistant instruction files (`CLAUDE.md`, `AGENTS.md`,

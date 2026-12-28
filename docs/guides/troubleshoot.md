@@ -19,10 +19,13 @@ exactly like no key at all.
 
 ## A `STUB:` message
 
-That family still lives in the core binary. The message tells you
-where to go. It's not a failure in your setup. Same for a "removed"
-message from commands like `delete` or `clean`: follow the pointer to
-the admin flow it names.
+The stub families redirect rather than run here: `admin` points at
+the separate `eshu-admin` Postgres ops CLI, and `graph`/`watch`/`w`
+report the embedded-Postgres local mode retired, pointing at
+`eshu local` (the `eshu-local` SQLite companion) or `eshu demo up`.
+Follow the pointer the message names — it's not a failure in your
+setup. Same for a "removed" message from commands like `delete` or
+`clean`: follow the pointer to the flow it names.
 
 ## `eshu index` can't find its helper
 

@@ -41,7 +41,8 @@ so flags pass through verbatim and stdio MCP traffic keeps a zero-process hop.
 Binary resolution order (strict, no silent fallback past an explicit choice):
   1. ESHU_LOCAL_BIN, when set: it must resolve (exec.LookPath) and must not
      be the running eshu binary itself, or delegation fails closed.
-  2. A sibling eshu-local next to the running eshu binary.
+  2. A sibling eshu-local next to the running eshu binary (or next to
+     its symlink target when eshu itself is invoked through a symlink).
   3. eshu-local on PATH (the running eshu binary is skipped).
 
 Install eshu-local from github.com/eshu-hq/eshu-local.`
@@ -54,6 +55,15 @@ func newLocalParentCommand() *cobra.Command {
 		Use:   "local",
 		Short: "Delegate to the eshu-local companion (local SQLite code graph)",
 		Long:  localParentLong,
+		Args:  cobra.NoArgs,
+		// Mirror newDemoCommand: bare `eshu local` prints help and exits
+		// 0, while `eshu local <unknown>` fails non-zero via Args instead
+		// of silently exiting 0.
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(c *cobra.Command, _ []string) error {
+			return c.Help()
+		},
 	}
 	subs := []struct {
 		name  string
@@ -106,7 +116,11 @@ func runLocalDelegation(sub string) func(cmd *cobra.Command, args []string) erro
 // the running binary itself, fails closed: the sibling/PATH steps never
 // silently substitute for it, and the running binary is never re-execed.
 func resolveLocalBinary(selfExe string) (string, error) {
-	if explicit := strings.TrimSpace(os.Getenv(localBinEnvVar)); explicit != "" {
+	if raw := os.Getenv(localBinEnvVar); raw != "" {
+		explicit := strings.TrimSpace(raw)
+		if explicit == "" {
+			return "", localBinaryError(fmt.Sprintf("%s=%q is blank (whitespace-only values fail closed)", localBinEnvVar, raw))
+		}
 		resolved, err := localLookPath(explicit)
 		if err != nil {
 			return "", localBinaryError(fmt.Sprintf("%s=%q could not be resolved: %v", localBinEnvVar, explicit, err))
@@ -118,15 +132,31 @@ func resolveLocalBinary(selfExe string) (string, error) {
 	}
 
 	if selfExe != "" {
-		sibling := filepath.Join(filepath.Dir(selfExe), localBinaryName)
-		if isLocalExecutableFile(sibling) && !sameLocalFile(sibling, selfExe) {
-			return sibling, nil
+		// Check next to the running binary as invoked, and — when the
+		// running binary is itself a symlink (e.g. /usr/local/bin/eshu
+		// -> /opt/eshu/eshu on macOS) — next to its resolved target.
+		// A sibling that is the running binary itself (symlink to self)
+		// is skipped so resolution falls through to PATH.
+		siblingDirs := []string{filepath.Dir(selfExe)}
+		if resolved, err := filepath.EvalSymlinks(selfExe); err == nil {
+			if resolvedDir := filepath.Dir(resolved); resolvedDir != siblingDirs[0] {
+				siblingDirs = append(siblingDirs, resolvedDir)
+			}
+		}
+		for _, dir := range siblingDirs {
+			sibling := filepath.Join(dir, localBinaryName)
+			if isLocalExecutableFile(sibling) && !sameLocalFile(sibling, selfExe) {
+				return sibling, nil
+			}
 		}
 	}
 
 	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
-		if dir == "" {
-			dir = "."
+		// Empty entries (leading/trailing/doubled colons) and relative
+		// entries would resolve against the process CWD; never execute
+		// a binary planted there by the working directory.
+		if dir == "" || !filepath.IsAbs(dir) {
+			continue
 		}
 		candidate := filepath.Join(dir, localBinaryName)
 		if !isLocalExecutableFile(candidate) || sameLocalFile(candidate, selfExe) {
@@ -146,7 +176,7 @@ func localBinaryError(detail string) error {
 }
 
 func isLocalExecutableFile(path string) bool {
-	info, err := os.Stat(path)
+	info, err := os.Stat(path) // #nosec G703 -- path is built from the operator-controlled sibling/PATH/env resolution above; traversal there is operator-controlled, not an HTTP attack surface
 	if err != nil || info.IsDir() {
 		return false
 	}
@@ -157,7 +187,7 @@ func sameLocalFile(a, b string) bool {
 	if a == "" || b == "" {
 		return false
 	}
-	infoA, errA := os.Stat(a)
-	infoB, errB := os.Stat(b)
+	infoA, errA := os.Stat(a) // #nosec G703 -- both paths come from the operator-controlled resolution above (self exe, env, sibling, PATH); see isLocalExecutableFile
+	infoB, errB := os.Stat(b) // #nosec G703 -- see isLocalExecutableFile
 	return errA == nil && errB == nil && os.SameFile(infoA, infoB)
 }

@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -18,11 +17,10 @@ import (
 // The local SQLite graph lives in the separate eshu-local companion binary;
 // eshu-cli only delegates to it.
 func TestPureGoBoundary(t *testing.T) {
-	_, thisFile, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("runtime.Caller failed")
-	}
-	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(thisFile), "..", ".."))
+	// Resolve the repo root relative to the test's working directory
+	// (the package dir). runtime.Caller breaks under -trimpath, where
+	// recorded source paths are module-relative rather than absolute.
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
 
 	cmd := exec.Command("go", "list", "-deps", "./...")
 	cmd.Dir = repoRoot
@@ -42,7 +40,8 @@ func TestPureGoBoundary(t *testing.T) {
 	}
 
 	forbidden := []string{
-		"ncruces/go-sqlite3",
+		"sqlite",
+		"eshulocal",
 		"tree-sitter",
 		"embedded-postgres",
 		"runtime/cgo",

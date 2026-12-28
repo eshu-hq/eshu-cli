@@ -283,3 +283,215 @@ func TestLocalSelfExecutableErrorFailsClosed(t *testing.T) {
 	err := runLocalDelegation("dead-code")(&cobra.Command{Use: "dead-code"}, nil)
 	assertLocalMissingError(t, err)
 }
+
+func TestResolveLocalBinarySkipsCwdFromEmptyAndRelativePATH(t *testing.T) {
+	cwd := t.TempDir()
+	writeLocalFakeFile(t, filepath.Join(cwd, localBinaryName), true)
+	t.Chdir(cwd)
+	self := writeLocalFakeFile(t, filepath.Join(t.TempDir(), "eshu"), true)
+	// A trailing colon yields an empty entry (cwd in shell semantics, and
+	// the old dir == "" -> "." mapping); "." and "rel" are relative. None
+	// may resolve to the executable ./eshu-local planted in the CWD.
+	for _, path := range []string{"/nonexistent-eshu-dir:", ".", "rel", ":/nonexistent-eshu-dir", ":"} {
+		t.Setenv("ESHU_LOCAL_BIN", "")
+		t.Setenv("PATH", path)
+		got, err := resolveLocalBinary(self)
+		if err == nil {
+			t.Fatalf("PATH=%q resolved to %q; the CWD binary must never execute", path, got)
+		}
+		assertLocalMissingError(t, err)
+	}
+}
+
+func TestResolveLocalBinaryWhitespaceEnvFailsClosed(t *testing.T) {
+	dir := t.TempDir()
+	writeLocalFakeFile(t, filepath.Join(dir, "eshu-local"), true)
+	self := writeLocalFakeFile(t, filepath.Join(t.TempDir(), "eshu"), true)
+	t.Setenv("ESHU_LOCAL_BIN", "   ")
+	t.Setenv("PATH", dir)
+
+	_, err := resolveLocalBinary(self)
+	assertLocalMissingError(t, err)
+}
+
+func TestResolveLocalBinarySymlinkedSelfFindsResolvedSibling(t *testing.T) {
+	realDir := t.TempDir()
+	linkDir := t.TempDir()
+	real := writeLocalFakeFile(t, filepath.Join(realDir, "eshu"), true)
+	sibling := writeLocalFakeFile(t, filepath.Join(realDir, "eshu-local"), true)
+	link := filepath.Join(linkDir, "eshu")
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatalf("symlink eshu into %s: %v", linkDir, err)
+	}
+	t.Setenv("ESHU_LOCAL_BIN", "")
+	t.Setenv("PATH", t.TempDir())
+
+	got, err := resolveLocalBinary(link)
+	if err != nil {
+		t.Fatalf("resolveLocalBinary(symlinked self): %v", err)
+	}
+	if got != sibling {
+		t.Fatalf("resolveLocalBinary = %q, want resolved-dir sibling %q", got, sibling)
+	}
+}
+
+func TestResolveLocalBinaryEnvSymlinkToSelfRefused(t *testing.T) {
+	dir := t.TempDir()
+	self := writeLocalFakeFile(t, filepath.Join(dir, "eshu"), true)
+	link := filepath.Join(dir, "alias-local")
+	if err := os.Symlink(self, link); err != nil {
+		t.Fatalf("symlink alias-local to self: %v", err)
+	}
+	t.Setenv("ESHU_LOCAL_BIN", link)
+	t.Setenv("PATH", dir)
+
+	_, err := resolveLocalBinary(self)
+	assertLocalMissingError(t, err)
+}
+
+func TestResolveLocalBinaryEnvSymlinkToValidAccepted(t *testing.T) {
+	dir := t.TempDir()
+	valid := writeLocalFakeFile(t, filepath.Join(dir, "real-local"), true)
+	link := filepath.Join(dir, "alias-local")
+	if err := os.Symlink(valid, link); err != nil {
+		t.Fatalf("symlink alias-local to companion: %v", err)
+	}
+	self := writeLocalFakeFile(t, filepath.Join(t.TempDir(), "eshu"), true)
+	t.Setenv("ESHU_LOCAL_BIN", link)
+	t.Setenv("PATH", t.TempDir())
+
+	got, err := resolveLocalBinary(self)
+	if err != nil {
+		t.Fatalf("resolveLocalBinary: %v", err)
+	}
+	if got != link {
+		t.Fatalf("resolveLocalBinary = %q, want env symlink %q", got, link)
+	}
+}
+
+func TestResolveLocalBinarySiblingSymlinkToSelfFallsThroughToPATH(t *testing.T) {
+	selfDir := t.TempDir()
+	pathDir := t.TempDir()
+	self := writeLocalFakeFile(t, filepath.Join(selfDir, "eshu"), true)
+	if err := os.Symlink(self, filepath.Join(selfDir, "eshu-local")); err != nil {
+		t.Fatalf("symlink sibling to self: %v", err)
+	}
+	onPath := writeLocalFakeFile(t, filepath.Join(pathDir, "eshu-local"), true)
+	t.Setenv("ESHU_LOCAL_BIN", "")
+	t.Setenv("PATH", pathDir)
+
+	got, err := resolveLocalBinary(self)
+	if err != nil {
+		t.Fatalf("resolveLocalBinary: %v", err)
+	}
+	if got != onPath {
+		t.Fatalf("resolveLocalBinary = %q, want PATH candidate %q (self sibling skipped)", got, onPath)
+	}
+}
+
+func TestResolveLocalBinaryNonExecutableAndDirectoryFailClosed(t *testing.T) {
+	dir := t.TempDir()
+	self := writeLocalFakeFile(t, filepath.Join(t.TempDir(), "eshu"), true)
+	t.Setenv("PATH", dir)
+
+	nonExec := writeLocalFakeFile(t, filepath.Join(dir, "eshu-local"), false)
+	t.Setenv("ESHU_LOCAL_BIN", nonExec)
+	if _, err := resolveLocalBinary(self); err == nil {
+		t.Fatal("non-executable ESHU_LOCAL_BIN must fail closed")
+	}
+
+	asDir := filepath.Join(dir, "local-as-dir")
+	if err := os.Mkdir(asDir, 0o755); err != nil {
+		t.Fatalf("mkdir %s: %v", asDir, err)
+	}
+	t.Setenv("ESHU_LOCAL_BIN", asDir)
+	if _, err := resolveLocalBinary(self); err == nil {
+		t.Fatal("directory ESHU_LOCAL_BIN must fail closed")
+	}
+
+	// A sibling that is a directory falls through to a valid PATH hit.
+	selfDir := t.TempDir()
+	self2 := writeLocalFakeFile(t, filepath.Join(selfDir, "eshu"), true)
+	if err := os.Mkdir(filepath.Join(selfDir, "eshu-local"), 0o755); err != nil {
+		t.Fatalf("mkdir sibling dir: %v", err)
+	}
+	pathDir := t.TempDir()
+	onPath := writeLocalFakeFile(t, filepath.Join(pathDir, "eshu-local"), true)
+	t.Setenv("ESHU_LOCAL_BIN", "")
+	t.Setenv("PATH", pathDir)
+	got, err := resolveLocalBinary(self2)
+	if err != nil {
+		t.Fatalf("resolveLocalBinary with directory sibling: %v", err)
+	}
+	if got != onPath {
+		t.Fatalf("resolveLocalBinary = %q, want PATH candidate %q", got, onPath)
+	}
+}
+
+// executeLocalRoot runs the shared root command tree with args and
+// rootCmd's streams captured, restoring them afterwards.
+func executeLocalRoot(t *testing.T, args ...string) (string, error) {
+	t.Helper()
+	var streams bytes.Buffer
+	rootCmd.SetOut(&streams)
+	rootCmd.SetErr(&streams)
+	rootCmd.SetArgs(args)
+	t.Cleanup(func() {
+		rootCmd.SetOut(nil)
+		rootCmd.SetErr(nil)
+		rootCmd.SetArgs(nil)
+	})
+	err := rootCmd.Execute()
+	return streams.String(), err
+}
+
+func TestLocalRootDispatchForwardsVerbatim(t *testing.T) {
+	lockCommandTree(t)
+	dir := t.TempDir()
+	target := writeLocalFakeFile(t, filepath.Join(dir, "eshu-local"), true)
+	t.Setenv("ESHU_LOCAL_BIN", target)
+
+	var gotBinary string
+	var gotArgv []string
+	stubLocalExecProcess(t, func(_ *cobra.Command, binary string, argv []string) error {
+		gotBinary = binary
+		gotArgv = append([]string{}, argv...)
+		return nil
+	})
+
+	out, err := executeLocalRoot(t, "local", "index", "--help", "-V", "--database", "x")
+	if err != nil {
+		t.Fatalf("root dispatch eshu local index: %v (output: %s)", err, out)
+	}
+	if gotBinary != target {
+		t.Fatalf("exec binary = %q, want %q", gotBinary, target)
+	}
+	want := []string{target, "index", "--help", "-V", "--database", "x"}
+	if strings.Join(gotArgv, "\x00") != strings.Join(want, "\x00") {
+		t.Fatalf("argv = %q, want verbatim %q", gotArgv, want)
+	}
+}
+
+func TestLocalUnknownSubcommandFailsNonZero(t *testing.T) {
+	lockCommandTree(t)
+	out, err := executeLocalRoot(t, "local", "unknown")
+	if err == nil {
+		t.Fatalf("eshu local unknown must fail non-zero (output: %s)", out)
+	}
+}
+
+func TestLocalBareAndHelpExitZero(t *testing.T) {
+	lockCommandTree(t)
+	for _, args := range [][]string{{"local"}, {"local", "--help"}} {
+		var streams bytes.Buffer
+		rootCmd.SetOut(&streams)
+		rootCmd.SetErr(&streams)
+		rootCmd.SetArgs(args)
+		if err := rootCmd.Execute(); err != nil {
+			t.Fatalf("eshu %v must exit 0: %v (output: %s)", args, err, streams.String())
+		}
+		rootCmd.SetOut(nil)
+		rootCmd.SetErr(nil)
+		rootCmd.SetArgs(nil)
+	}
+}
