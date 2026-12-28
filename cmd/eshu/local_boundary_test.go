@@ -42,6 +42,7 @@ func TestPureGoBoundary(t *testing.T) {
 	forbidden := []string{
 		"sqlite",
 		"eshulocal",
+		"eshu-local",
 		"tree-sitter",
 		"embedded-postgres",
 		"runtime/cgo",
