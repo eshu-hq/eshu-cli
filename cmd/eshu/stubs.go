@@ -10,7 +10,8 @@ import (
 // coreStubGuidance redirects commands that remain exclusively in the core
 // eshu binary (RETAIN class: admin, graph, watch, w).
 const coreStubGuidance = "This family stays in the core eshu binary until its " +
-	"Tier-2 contract or core endpoint lands. Run the core binary instead."
+	"Tier-2 contract or core endpoint lands. Run the core binary instead. " +
+	"Refs eshu-hq/eshu#8874."
 
 type stubFamily struct {
 	use      string

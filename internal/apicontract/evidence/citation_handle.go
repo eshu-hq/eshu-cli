@@ -8,7 +8,7 @@ package evidence
 // visualization-packet response resolves and cites back.
 //
 // This type moved here from root package query's evidence_citation.go
-//  and on into this leaf. The querycontract/answer packets
+// and on into this leaf. The querycontract/answer packets
 // and the querycontract/visualization nodes carry it, so it sits below both.
 // query/evidence still publishes the exported alias
 // evidence.EvidenceCitationHandle in citation_public.go for serviceintel;

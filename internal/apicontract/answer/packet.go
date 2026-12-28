@@ -21,8 +21,8 @@ import (
 //
 // The packet never carries a confident Summary while Supported is false.
 // That invariant is the core contract of this type and is enforced by
-// NewAnswerPacket. The implementation moved from root's answer_packet.go for
-//  so a handler-family subpackage can build the same packet without
+// NewAnswerPacket. The implementation moved from root's answer_packet.go
+// so a handler-family subpackage can build the same packet without
 // importing root.
 type AnswerPacket struct {
 	// PromptFamily is the canonical prompt-family / capability identifier the

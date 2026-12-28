@@ -36,8 +36,7 @@ type AnswerMetadata struct {
 // AttachAnswerMetadata derives the normalized answer companion from an
 // already-built response payload and stores it under "answer_metadata".
 // Exported because the handler families (impact, codequery, repository,
-// service) and root package query attach it from outside this package
-//
+// service) and root package query attach it from outside this package.
 func AttachAnswerMetadata(data map[string]any) map[string]any {
 	if data == nil {
 		return data
