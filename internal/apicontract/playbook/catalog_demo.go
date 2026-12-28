@@ -5,7 +5,7 @@ package playbook
 
 import querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 
-// Demo first-five-questions catalog entries (issue #4745).
+// Demo first-five-questions catalog entries.
 //
 // specs/demo-first-answers.v1.yaml is the acceptance oracle: it pins each of
 // the five demo questions to a bounded call on an existing read surface. Two

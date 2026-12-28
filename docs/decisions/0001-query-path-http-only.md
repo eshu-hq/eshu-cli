@@ -2,8 +2,7 @@
 
 ## Status
 
-Accepted. Recorded from the
-[CLI contract](../contract/8874-eshu-cli-contract.md) and the
+Accepted. Recorded in the
 [command inventory](../contract/cli_extraction_inventory.md), which
 classify every command by what it touches.
 

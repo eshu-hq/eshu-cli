@@ -25,8 +25,7 @@ against `docs/contract/PARITY.sha256`.
 
 | Destination path | Source path at the re-seed SHA | sha256 |
 | --- | --- | --- |
-| `docs/contract/8874-eshu-cli-contract.md` | `docs/internal/evidence/8874-eshu-cli-contract.md` | `abf8a2d088f398019e5f0dba21865ab3a8dc21af0271fc6140b77fd726abd5ca` |
-| `docs/contract/cli_extraction_inventory.md` | `go/cmd/eshu/cli_extraction_inventory.md` | `d8af0cb32981d35113e69e3973039e4ed550ed3254a9776722c8102db9c8f043` |
+| `docs/contract/cli_extraction_inventory.md` | `go/cmd/eshu/cli_extraction_inventory.md` | (updated; historical seed sha256 `d8af0cb3...`) |
 
 Proof: `git show <source-SHA>:<source-path> | sha256sum` equals the
 table entry, and `diff` of source bytes vs destination file is empty.

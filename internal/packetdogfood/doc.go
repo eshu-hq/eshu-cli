@@ -8,7 +8,7 @@
 //
 // The package is pure and deterministic. ParseBenchmark decodes and structurally
 // validates a captured benchmark artifact, and Score evaluates it across five
-// scoring dimensions from issue #3143 — family coverage, answer correctness,
+// scoring dimensions — family coverage, answer correctness,
 // answer time, token budget, and missing-evidence clarity — returning a Verdict
 // the CLI renders and uses as a pass/fail gate. The benchmark covers tasks for
 // supply-chain impact, deployable drift, and service context, each measuring the

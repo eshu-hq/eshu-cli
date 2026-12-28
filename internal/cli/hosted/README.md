@@ -9,7 +9,7 @@ ingestion, and the redacted onboarding artifact a project team is handed.
 
 Before this package existed the same code lived in `cmd/eshu`, which is
 `package main` — nothing could import it, so none of it could be tested outside
-the binary. The split (issue #6059) moved the decisions here and left the cobra
+the binary. The split moved the decisions here and left the cobra
 registration, flag reads, stream resolution, HTTP transport, and exit-code
 mapping in `cmd/eshu/hosted.go`.
 

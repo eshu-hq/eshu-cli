@@ -11,7 +11,7 @@ import "strings"
 // Package identity folds case with this function, never with strings.ToLower:
 // Unicode case mapping lowers U+0130 (capital I with dot above) to "i" and
 // U+212A (Kelvin sign) to "k", which would give a lookalike name such as
-// "Ser\u0130log" the key of the real "Serilog" package (#9584).
+// "Ser\u0130log" the key of the real "Serilog" package.
 func LowerASCII(value string) string {
 	first := -1
 	for i := 0; i < len(value); i++ {

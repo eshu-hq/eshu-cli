@@ -173,7 +173,7 @@ func freshnessChangedSinceOptionsFromCommand(cmd *cobra.Command) (freshness.Chan
 // newFreshnessServiceChangedSinceCommand builds the
 // `eshu freshness service-changed-since` subcommand. It diffs a prior service
 // materialization generation against the current active generation of a service
-// and renders the bounded per-family delta summary (#1943).
+// and renders the bounded per-family delta summary.
 func newFreshnessServiceChangedSinceCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "service-changed-since",

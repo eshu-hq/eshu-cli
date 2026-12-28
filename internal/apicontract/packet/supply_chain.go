@@ -15,7 +15,7 @@ import (
 // explanation into the portable investigation_evidence_packet.v2 shape. It is
 // the single composer for the supply-chain family, so the CLI, API, and MCP
 // surfaces emit an identical packet for the same investigation (the parity
-// requirement from #3140). It reads nothing: it transforms the explanation
+// requirement). It reads nothing: it transforms the explanation
 // result and the canonical truth envelope the explain route already produced.
 //
 // The mapping keeps the layers separated: result.Evidence becomes the

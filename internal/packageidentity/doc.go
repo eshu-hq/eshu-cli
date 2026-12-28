@@ -3,8 +3,8 @@
 
 // Package packageidentity holds the ASCII case-folding slice used by
 // internal/vulnerabilityparity to normalize package identifiers without
-// Unicode lookalike collisions (#9584).
+// Unicode lookalike collisions.
 //
 // Provenance: ported from eshu-hq/eshu go/internal/packageidentity/fold.go at
-// pre-retirement commit a61cf18e7d~1 (Refs eshu-hq/eshu#13290).
+// pre-retirement commit a61cf18e7d~1.
 package packageidentity

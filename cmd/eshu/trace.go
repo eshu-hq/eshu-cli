@@ -210,8 +210,8 @@ func writeTraceJSON(w io.Writer, v any) error {
 }
 
 // The envelope value readers (traceMap / traceSlice / traceString / traceInt
-// / traceStrings) lived here until the component extraction (#6139) and this
-// trace extraction (#6059) together removed their last cmd/eshu callers.
+// / traceStrings) lived here until the component extraction and this
+// trace extraction together removed their last cmd/eshu callers.
 // Their surviving copies are the mapValue / sliceValue / stringValue /
 // intValue / stringsValue sets in go/internal/cli/change,
 // go/internal/cli/freshness, go/internal/cli/component, and

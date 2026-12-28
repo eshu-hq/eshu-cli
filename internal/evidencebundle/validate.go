@@ -120,7 +120,7 @@ func validatePrivateCanaries(bundle Bundle) error {
 	// sensitive-shape taxonomy. Check it first: the four package-local patterns
 	// below were written against endpoint/credential/prompt/path shapes and
 	// match none of the registry's canaries, so relying on them alone let a
-	// credential-bearing URL or a raw token through (#4045).
+	// credential-bearing URL or a raw token through.
 	if err := redact.HostedGovernanceRegistry().
 		AssertNoForbiddenCanary(redact.SurfaceOnboardingArtifacts, raw); err != nil {
 		return fmt.Errorf("hosted-governance canary is not allowed in evidence bundle: %w", err)

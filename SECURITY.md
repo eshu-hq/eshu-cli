@@ -9,7 +9,7 @@ Security fixes target the latest release only.
 | Latest  | Yes       |
 | Older   | No        |
 
-The first versioned release is `v0.1.0` (Refs `eshu-hq/eshu#9738`). Before
+The first versioned release is `v0.1.0`. Before
 that tag, the tree is pre-release with no cutover authority: report issues
 against `main` and name the commit SHA.
 

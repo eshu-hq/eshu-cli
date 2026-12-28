@@ -227,12 +227,12 @@ func nextSteps(result Result) []string {
 }
 
 // tokenReference returns a display-safe reference for the resolved bearer
-// token, never the raw value. It reuses the #1767 mcpsetup.TokenReference/
+// token, never the raw value. It reuses the mcpsetup.TokenReference/
 // evidredact.RedactToken helpers: when a platform supports env-var references it
 // returns ${ESHU_API_KEY}; otherwise it returns a masked placeholder so the
 // operator can recognize which key is configured without exposing it. `eshu
 // hosted-setup` connects using this resolved ESHU_API_KEY (the shared admin/dev
-// credential, issue #1767) regardless of the deployment's F-8 auth posture, so
+// credential) regardless of the deployment's F-8 auth posture, so
 // this always references mcpsetup.APIKeyEnvVar -- it is showing the credential
 // the command actually used to connect, not re-deriving a posture.
 func tokenReference(platform, apiKey string) string {
@@ -246,7 +246,7 @@ func tokenReference(platform, apiKey string) string {
 }
 
 // setupHint renders a hosted MCP setup snippet for the requested platform
-// by delegating to the #1767 mcpsetup.RenderSetupSnippet helper. It returns an
+// by delegating to the mcpsetup.RenderSetupSnippet helper. It returns an
 // empty string when no platform was requested or the platform is unknown. The
 // snippet is pinned to shared-key posture: this command authenticates via the
 // resolved ESHU_API_KEY (see tokenReference), so the hint it shows must

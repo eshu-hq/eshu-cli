@@ -3,9 +3,9 @@
 ## Purpose
 
 Scoring engine for `eshu first-run-benchmark`. It grades a captured
-`eshu first-run --json` envelope against the issue #1772 onboarding criteria:
+`eshu first-run --json` envelope against the onboarding criteria:
 did a new user reach one useful, evidence-backed answer, or did the run only
-look healthy? Extracted from `cmd/eshu` under #6059 so the grading logic is
+look healthy? Extracted from `cmd/eshu` so the grading logic is
 importable and unit-testable outside `package main`.
 
 ## Ownership boundary
@@ -54,5 +54,5 @@ outcome through its exit code.
 
 ## Related docs
 
-Issue #1772 defines the criteria; #6059 tracks the `cmd/eshu` extraction
-series.
+See `internal/cli/firstrun/README.md` for the envelope contract and `doc.go`
+for the exported scoring API.

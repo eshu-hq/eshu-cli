@@ -14,8 +14,8 @@ import "fmt"
 // the whole request.
 //
 // They live here rather than in package query because they carry no
-// dependency on anything: no driver type, no handler, no store. Epic #6053
-// (#6060) moves each handler family in go/internal/query into its own
+// dependency on anything: no driver type, no handler, no store.
+//  moves each handler family in go/internal/query into its own
 // subpackage, and a subpackage cannot import the root package back without an
 // import cycle, because root names family symbols in its compatibility
 // aliases. A call to StringVal alone appeared in 195 of the 866 non-test root
@@ -44,7 +44,7 @@ import "fmt"
 // and at this head. The 437 likewise returns the identical file list at
 // d3d4c2d3e, which is the frame this argument needs: the move touched no
 // caller. At the older base 514534567 it read 435 -- 241 non-test, 194 test --
-// a gap that is #6060's rename churn on main, not callers this branch added.
+// a gap that is's rename churn on main, not callers this branch added.
 // The \b is load-bearing: unanchored, the pattern also counts cStringVal,
 // cppStringVal and compareStringVal, each of which exists in this tree. It
 // replaces the [^[:alnum:]_] an ERE tool needs in its place, POSIX ERE having

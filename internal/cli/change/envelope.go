@@ -72,8 +72,8 @@ type EnvelopeError struct {
 // This and the four readers below are the change family's copy of a reader
 // set shared by convention, not code. They were forked from go/cmd/eshu's
 // trace* originals, which could not be imported (package main); the component
-// (#6139) and trace
-// (#6059) extractions have since removed the originals' last callers, and
+//  and trace
+//  extractions have since removed the originals' last callers, and
 // the originals with them. The copies coexist deliberately until a shared
 // home exists. The freshness, component, and trace families keep their own
 // sets in go/internal/cli/freshness/values.go,

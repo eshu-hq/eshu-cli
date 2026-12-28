@@ -13,7 +13,7 @@ import (
 )
 
 // deployComposeDocsURL points operators at the Compose guide in
-// eshu-hq/eshu-deploy, where the run-locally stack moved under #8871.
+// eshu-hq/eshu-deploy, where the run-locally stack moved.
 const deployComposeDocsURL = "https://github.com/eshu-hq/eshu-deploy/blob/main/docs/run-locally/docker-compose.md"
 
 // onboardingSignal is the pure, structured input to the classifier. It carries

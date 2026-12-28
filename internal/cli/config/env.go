@@ -66,7 +66,7 @@ func Load() map[string]string {
 	return config
 }
 
-// loadWithError is Load's checked form (#10203 L2). A missing file is still
+// loadWithError is Load's checked form (L2). A missing file is still
 // an empty map with a nil error, but a scanner failure — a line longer than
 // the 64 KiB token cap is the reachable case — returns the wrapped cause
 // with the partial map, so SetValue can refuse rather than overwrite .env
@@ -165,7 +165,7 @@ func Reset() error {
 // entry sorted by line so the file's byte content is stable across runs and
 // diffable. The file is written 0600 because it holds API keys.
 //
-// The replacement is crash-atomic (#10203 L3): the new content is written
+// The replacement is crash-atomic (L3): the new content is written
 // and synced in a same-directory temp file, then renamed over .env, so a
 // crash or a full disk leaves either the whole old file or the whole new
 // one, never a torn prefix. The rename also guarantees 0600 even when a

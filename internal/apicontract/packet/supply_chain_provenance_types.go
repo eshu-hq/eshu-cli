@@ -13,7 +13,7 @@ type Provenance struct {
 	SelectedSeverityScore  float64 `json:"selected_severity_score,omitempty"`
 	// SelectedSeverityScoreSource is "derived_from_vector" when the reducer
 	// computed SelectedSeverityScore from SelectedSeverityVector, and absent
-	// when the source reported the score (#9693).
+	// when the source reported the score.
 	SelectedSeverityScoreSource string               `json:"selected_severity_score_source,omitempty"`
 	SelectedSeverityVector      string               `json:"selected_severity_vector,omitempty"`
 	SelectedSeverityLabel       string               `json:"selected_severity_label,omitempty"`
@@ -24,7 +24,7 @@ type Provenance struct {
 	AlternateSeverities         []AlternateSeverity  `json:"alternate_severities,omitempty"`
 	FixedVersionBranches        []FixedVersionBranch `json:"fixed_version_branches,omitempty"`
 	AdvisorySources             []AdvisorySource     `json:"advisory_sources,omitempty"`
-	// AdvisoryRetraction explains an advisory_retracted finding (#9695).
+	// AdvisoryRetraction explains an advisory_retracted finding.
 	AdvisoryRetraction *AdvisoryRetraction `json:"advisory_retraction,omitempty"`
 }
 
@@ -74,13 +74,13 @@ type AdvisorySource struct {
 	AdvisoryID      string `json:"advisory_id,omitempty"`
 	SourceUpdatedAt string `json:"source_updated_at,omitempty"`
 	WithdrawnAt     string `json:"withdrawn_at,omitempty"`
-	// Status and ReplacedBy are what the source reported (#9695).
+	// Status and ReplacedBy are what the source reported.
 	Status     string   `json:"status,omitempty"`
 	ReplacedBy []string `json:"replaced_by,omitempty"`
 }
 
 // AdvisoryRetraction is the explanation the reducer attaches to a finding whose
-// every source record rejected or withdrew its advisory (#9695). ReplacedBy
+// every source record rejected or withdrew its advisory. ReplacedBy
 // repeats only what a source stated; Eshu never infers a replacement.
 type AdvisoryRetraction struct {
 	ReasonCode string             `json:"reason_code"`
@@ -100,7 +100,7 @@ type RetractionSource struct {
 }
 
 // Remediation is the advisory-only safe-upgrade recommendation
-// the reducer attaches to one vulnerability impact finding (issue #595). It
+// the reducer attaches to one vulnerability impact finding. It
 // records the installed version, the source-reported vulnerable range, the
 // first patched version Eshu can defend, every published fixed-version
 // branch, the manifest range preserved from package consumption evidence,
@@ -221,11 +221,11 @@ const (
 	// generation, the reducer's SubjectDigest key:
 	// go/internal/reducer/supplychain/core/impact.go) with a scope-level
 	// fallback across committed generations for provably single-digest
-	// scopes (issue #8878: sibling tiers supersede the analysis generation
+	// scopes (: sibling tiers supersede the analysis generation
 	// under the active os_package generation). The fallback is withheld on
-	// rescanned multi-digest scopes (issue #9685), where scope-level
+	// rescanned multi-digest scopes, where scope-level
 	// attribution would count another image's packages; the pair-keyed
-	// image_reference arm is withheld there too (issue #9691), since both
+	// image_reference arm is withheld there too, since both
 	// generations of a rescan share one reference. A present-but-zero
 	// count for an image that DID scan (see
 	// EvidenceFamilyScannerWorkerAnalysis) is therefore ambiguous on its
@@ -323,11 +323,11 @@ type SourceState struct {
 	ScopeIDs []string `json:"scope_ids,omitempty"`
 	// MultiCVETarget marks a configured NVD target that lists several CVEs:
 	// absence stays per target, so the target certifies none of its CVEs
-	// absent once NVD returned any record for it (#9322).
+	// absent once NVD returned any record for it.
 	MultiCVETarget bool `json:"multi_cve_target,omitempty"`
 	// SkippedPackageCount is the number of requested packages no derived
 	// scope covered that carry planner skip evidence on a derived aggregate
-	// row (#9612). It is zero on configured rows.
+	// row. It is zero on configured rows.
 	SkippedPackageCount int `json:"skipped_package_count,omitempty"`
 	// SkipReasons lists the distinct planner skip reasons behind the skipped
 	// packages, such as derived_target_non_exact_version. It carries reasons
@@ -338,7 +338,7 @@ type SourceState struct {
 	// no active installed package still carries stops counting even when its
 	// last state is not fresh. A retired release never appears in
 	// incomplete_reasons; this field is the operator-visible record that it
-	// stopped counting (#10135).
+	// stopped counting.
 	RetiredReleases  []string `json:"retired_releases,omitempty"`
 	coverageEligible bool
 	coverageZero     bool
@@ -384,10 +384,10 @@ type VersionResolutionCorroboration struct {
 }
 
 // RuntimeContextResult is the response-side envelope attached to
-// one impact finding as `runtime_context` (#5746). TruthBasis labels the
+// one impact finding as `runtime_context`. TruthBasis labels the
 // resolution path so a caller cannot mistake these IDs for baked payload
 // fields. The workload_id/service_id/environment filters resolve the same
-// current repository mappings independently (#5747).
+// current repository mappings independently.
 type RuntimeContextResult struct {
 	// TruthBasis is always "read_time_resolved": the context was resolved
 	// from the repository's active runtime facts at query time, not baked

@@ -202,7 +202,7 @@ type VersionRef struct {
 // Summary is the compact, default-view projection of a Definition: enough to
 // identify and describe a playbook without its ordered steps, required
 // inputs, or failure modes, which dominate a Definition's serialized size
-// (#6795). Full detail remains reachable via view=full or by resolving the
+// . Full detail remains reachable via view=full or by resolving the
 // playbook with resolve_query_playbook.
 type Summary struct {
 	// ID is the stable catalog identifier.

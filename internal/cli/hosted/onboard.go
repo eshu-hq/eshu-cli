@@ -15,7 +15,7 @@ import (
 
 // ScopedIsolationLimitation documents, in the artifact itself, the
 // hosted authorization model and the action required for tenant isolation.
-// Scoped per-team tokens now exist (#1852): the API/MCP surface resolves tokens
+// Scoped per-team tokens now exist: the API/MCP surface resolves tokens
 // through an operator-managed registry (ESHU_SCOPED_TOKENS_FILE) into bounded
 // repository/scope grants. The artifact references that scoped-token source so
 // it never implies isolation an operator has not actually provisioned, and is

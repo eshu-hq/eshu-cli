@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package main runs the eshu-cli binary, the extracted user-facing CLI for
-// Eshu (Refs eshu-hq/eshu#8874, part of eshu-hq/eshu#6707).
+// Eshu.
 //
 // The binary carries the Tier-1 population only: pure-remote and mechanical
 // commands with small, core-free closures (analyze, find, query, list/ls,

@@ -3,7 +3,7 @@
 ## Purpose
 
 Logic for `eshu first-run` and `eshu first-run report`, moved out of
-`cmd/eshu` (issue #6059) so it can be unit-tested from outside the binary.
+`cmd/eshu` so it can be unit-tested from outside the binary.
 It owns runtime-shape detection, non-destructive runtime verification, the
 index-or-reuse step, the bounded first query, onboarding-failure
 classification, and the redacted first-run evidence report.

@@ -12,8 +12,7 @@ topology — including the one wrinkle, the local setup paths.
 Sibling repos: `eshu` holds the core, `eshu-api` is the HTTP front
 door, `eshu-mcp` serves tools to AI assistants, and
 [eshu-deploy](https://github.com/eshu-hq/eshu-deploy) runs the full
-stack. Supported version pairs live in the
-[CLI contract](../contract/8874-eshu-cli-contract.md).
+stack.
 
 ## Components
 

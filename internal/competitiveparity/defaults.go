@@ -3,7 +3,7 @@
 
 package competitiveparity
 
-// DefaultExpectations returns the #3265 parity surface set.
+// DefaultExpectations returns the parity surface set.
 func DefaultExpectations() []Expectation {
 	return []Expectation{
 		{

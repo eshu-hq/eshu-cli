@@ -6,14 +6,14 @@ package evidence
 import "sort"
 
 // Evidence boundary disclosures shared by the query root and the
-// handler-family subpackages (#6060 lane B2).
+// handler-family subpackages (lane B2).
 //
 // A boundary records a gap between a Postgres-only reducer domain and a
 // graph-sourced story surface. It is a static, closed-vocabulary disclosure —
 // never a per-request probe. These live here rather than in package query
 // because the impact family's trace handler attaches them and cannot import
-// the root package back without an import cycle. Root's #6060 forwarding
-// wrappers were deleted in #6597; callers name this package directly.
+// the root package back without an import cycle. Root's forwarding
+// wrappers were deleted; callers name this package directly.
 
 // PostgresOnlyBoundary records a gap between a Postgres-only reducer domain
 // and a graph-sourced story surface.
@@ -55,7 +55,7 @@ func EvidenceBoundariesFor(readSurface string) []PostgresOnlyBoundary {
 	// disclose. See TestBuildServiceStoryResponseOmitsBoundaryForFieldAlreadyServed
 	// and TestBuildServiceStoryResponseOmitsContainerImageIdentityBoundaryForFieldAlreadyServed.
 	//
-	// get_repo_story has no entries here either (issue #5457): its three prior
+	// get_repo_story has no entries here either: its three prior
 	// boundary domains -- container_image_identity, package_correlation_ownership,
 	// and package_correlation_publication -- all now project canonical graph
 	// edges (BUILT_FROM, PUBLISHES) per
@@ -63,11 +63,11 @@ func EvidenceBoundariesFor(readSurface string) []PostgresOnlyBoundary {
 	// longer a Postgres-only gap to disclose for this surface.
 	//
 	// get_workload_story drops its container_image_identity entry for the same
-	// reason (#5457 BUILT_FROM projection), and narrows the former blanket
+	// reason (BUILT_FROM projection), and narrows the former blanket
 	// "package_correlation" entry to package_correlation_consumption: ownership
 	// and publication now project PUBLISHES edges, but consumption correlation
 	// deliberately STAYS Postgres-only (it overlaps the existing
-	// DECLARES_DEPENDENCY/DEPENDS_ON graph lanes, #5472 policy), so that
+	// DECLARES_DEPENDENCY/DEPENDS_ON graph lanes, policy), so that
 	// narrower gap is still genuinely undisclosed.
 	type pair struct{ domain, surface string }
 	pairs := []pair{

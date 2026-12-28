@@ -8,7 +8,7 @@ import "strings"
 const missingCommittedNVDSnapshotReason = "nvd:committed_snapshot_missing"
 
 // missingCommittedSnapshotSuffix matches every rolling-window coverage gap,
-// per source: nvd:committed_snapshot_missing and, since eshu-hq/eshu#10464,
+// per source: nvd:committed_snapshot_missing and,,
 // ghsa:committed_snapshot_missing. A committed coverage gap stays incomplete
 // even when a CVE advisory fact exists, for every rolling source alike.
 const missingCommittedSnapshotSuffix = ":committed_snapshot_missing"
@@ -50,7 +50,7 @@ func classifyReadinessState(
 		evidenceFactCount(sources, EvidenceFamilyScannerWorkerAnalysis) == 0 {
 		// A scanner_worker.analysis fact is real observed coverage for the
 		// requested image even when every other family is empty (issue
-		// #5467): the OS-package scan tier can be the ONLY evidence Eshu has
+		// ): the OS-package scan tier can be the ONLY evidence Eshu has
 		// for a scanned image, and that must not read as "not configured".
 		return ReadinessStateNotConfigured
 	}
@@ -122,7 +122,7 @@ func classifyMissingEvidence(
 		evidenceFactCount(sources, EvidenceFamilyScannerWorkerAnalysis) == 0 {
 		// A scanner_worker.analysis fact for the requested image proves the
 		// OS-package scan tier ran, independent of SBOM/image-identity
-		// evidence (issue #5467). vulnerability.os_package is deliberately
+		// evidence. vulnerability.os_package is deliberately
 		// NOT checked here: a completed scan can legitimately find zero
 		// installed packages (a distroless image), so os_package==0 must not
 		// reopen this gate once scanner_worker.analysis already proves the

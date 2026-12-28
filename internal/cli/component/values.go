@@ -13,7 +13,7 @@ import "strings"
 //
 // They were forked from go/cmd/eshu's traceMap / traceSlice / traceString /
 // traceInt, which could not be imported (package main) and which are gone
-// now: the component (#6139) and trace (#6059) extractions removed their last
+// now: the component and trace extractions removed their last
 // cmd/eshu callers, and the originals with them. They are not the only
 // copies: sets with these same names live in
 // go/internal/cli/change/envelope.go, go/internal/cli/freshness/values.go,

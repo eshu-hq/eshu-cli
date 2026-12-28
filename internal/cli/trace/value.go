@@ -10,8 +10,8 @@ import "strings"
 // sliceValue / stringValue / intValue and go/internal/cli/component carries
 // with stringsValue as well; entitymap keeps a differently named set. All of
 // them were forked from cmd/eshu originals (traceMap and friends) that nothing
-// could import -- package main -- and that are gone now the component (#6139)
-// and trace (#6059) extractions removed their last cmd/eshu callers. Every
+// could import -- package main -- and that are gone now the component
+// and trace extractions removed their last cmd/eshu callers. Every
 // family that renders an envelope takes its own set. Change one and you must
 // change the rest: TestEnvelopeReaderParity in go/cmd/eshu compares the
 // same-named copies at the source level per reader and names the one that

@@ -32,7 +32,7 @@ type Getter interface {
 type ListResponse struct {
 	Repositories []Entry `json:"repositories"`
 	// Total is the true repository count independent of page size, added in
-	// issue #3392 so callers can display the accurate total without paging
+	//  so callers can display the accurate total without paging
 	// through the entire dataset.
 	Total int `json:"total"`
 }

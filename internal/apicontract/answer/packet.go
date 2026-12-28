@@ -22,7 +22,7 @@ import (
 // The packet never carries a confident Summary while Supported is false.
 // That invariant is the core contract of this type and is enforced by
 // NewAnswerPacket. The implementation moved from root's answer_packet.go for
-// #6060 so a handler-family subpackage can build the same packet without
+//  so a handler-family subpackage can build the same packet without
 // importing root.
 type AnswerPacket struct {
 	// PromptFamily is the canonical prompt-family / capability identifier the
@@ -181,7 +181,7 @@ func NewAnswerPacket(in AnswerPacketInput) AnswerPacket {
 // prompt-facing AnswerTruthClass. A nil envelope means there is no truth to
 // classify and maps to AnswerTruthUnsupported. The ordered rules are
 // documented in docs/public/reference/answer-packets.md. The implementation
-// moved from root's answer_packet.go for #6060; root's own ClassifyAnswerTruth
+// moved from root's answer_packet.go for; root's own ClassifyAnswerTruth
 // (which sibling packages such as the answer-quality scorecard use to
 // re-derive a truth class) now forwards here.
 func ClassifyAnswerTruth(truth *querycontract.TruthEnvelope) querycontract.AnswerTruthClass {
@@ -268,7 +268,7 @@ func markAnswerPacketPartial(packet *AnswerPacket, truth *querycontract.TruthEnv
 // one is present, keeping the base text intact when the cause is unset. It
 // never invents a cause; an empty or invalid cause leaves the base reason
 // unchanged. The implementation moved from root's answer_packet.go for
-// #6060; root's investigation_packet_build.go calls it directly (#6597).
+// ; root's investigation_packet_build.go calls it directly.
 func FreshnessReason(base string, cause querycontract.FreshnessCause) string {
 	if !querycontract.ValidFreshnessCause(cause) {
 		return base
@@ -310,9 +310,9 @@ func answerPacketRecommendedCallsEqual(a, b map[string]any) bool {
 
 // FreshnessNextCheckAsRecommendedCall renders a bounded freshness follow-up
 // call as a recommended-next-call map. The implementation moved from root's
-// freshness_causality.go for #6060 so a handler-family subpackage can build
+// freshness_causality.go for so a handler-family subpackage can build
 // the same call without importing root; root's own copy later moved again to
-// freshness/causality.go (#6642), which forwards here unchanged.
+// freshness/causality.go, which forwards here unchanged.
 func FreshnessNextCheckAsRecommendedCall(next querycontract.FreshnessNextCheck) map[string]any {
 	call := map[string]any{}
 	if tool := strings.TrimSpace(next.Tool); tool != "" {
@@ -349,8 +349,8 @@ func answerPacketEnvelopeTruth(env *querycontract.ResponseEnvelope) *querycontra
 }
 
 // CloneTruthEnvelope returns a shallow copy of truth, or nil when truth is
-// nil. The implementation moved from root's answer_packet.go for #6060;
-// root's investigation_packet_build.go calls it directly (#6597).
+// nil. The implementation moved from root's answer_packet.go for;
+// root's investigation_packet_build.go calls it directly.
 func CloneTruthEnvelope(truth *querycontract.TruthEnvelope) *querycontract.TruthEnvelope {
 	if truth == nil {
 		return nil

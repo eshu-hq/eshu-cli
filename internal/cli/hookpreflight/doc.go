@@ -23,5 +23,5 @@
 // but takes the destination io.Writer from its caller. go/cmd/eshu's
 // assistant.go is the thin cobra wrapper that resolves
 // process state (flags, stdin), supplies that writer, and calls in as plain
-// values, per the extraction shape settled for issue #6053/#6059.
+// values, per the extraction shape settled.
 package hookpreflight
