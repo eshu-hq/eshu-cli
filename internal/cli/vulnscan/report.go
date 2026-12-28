@@ -138,7 +138,7 @@ type ReportReachability struct {
 	LanguageMaturity string   `json:"language_maturity,omitempty"`
 	MissingEvidence  []string `json:"missing_evidence,omitempty"`
 	// ScanLevel, ScanMode, ScannerVersion, and TraceCount are the
-	// govulncheck scan provenance behind a Go verdict (#10029). They are
+	// govulncheck scan provenance behind a Go verdict. They are
 	// present only when the server reported them; other ecosystems and
 	// pre-provenance facts leave them empty, keeping the prior shape.
 	ScanLevel      string `json:"scan_level,omitempty"`

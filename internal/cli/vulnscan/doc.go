@@ -8,7 +8,7 @@
 //
 // Local runtime auto-start (localsupervisor / eshulocal) is not part of
 // eshu-cli; callers without a configured service URL fail closed in
-// cmd/eshu/vuln_scan.go (Refs eshu-hq/eshu#13290).
+// cmd/eshu/vuln_scan.go.
 //
 // [RunRepo] is the repo subcommand end to end once the wrapper has resolved
 // its inputs: the scan and readiness wait, repository resolution, the

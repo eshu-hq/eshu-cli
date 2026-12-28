@@ -20,7 +20,7 @@ import (
 // adopt, restart, or tear down a stack the operator started for real work.
 const DefaultProject = "eshu-demo"
 
-// ComposeFileName is the credential-free overlay (#4742). It wraps the
+// ComposeFileName is the credential-free overlay. It wraps the
 // corpus and runtime fragments so the demo entrypoint stays one file.
 const ComposeFileName = "docker-compose.demo.yaml"
 
@@ -31,7 +31,7 @@ const readyTimeout = 10 * time.Minute
 
 // upTimeout bounds `docker compose up -d --wait`. Compose can wedge with
 // no containers created and no progress -- observed at 0% CPU for 16 minutes
-// while measuring TTFA (#4744) -- and an unbounded phase turns that into a
+// while measuring TTFA -- and an unbounded phase turns that into a
 // hang with no diagnosis instead of a failure that names itself.
 const upTimeout = 20 * time.Minute
 
@@ -183,7 +183,7 @@ func runCommand(ctx context.Context, env []string, name string, args ...string) 
 // newEphemeralKey mints a per-run credential for the demo stack.
 //
 // The demo runtime overlay refuses to start mcp-server with no resolvable
-// credential source (#5168, deliberate). "Zero credentials" is a promise to the
+// credential source (deliberate). "Zero credentials" is a promise to the
 // operator, not to the stack, so the command mints one, uses it, and throws it
 // away with the stack rather than asking the operator for one or leaving the
 // MCP port open.

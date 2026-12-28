@@ -1,10 +1,8 @@
-# First versioned release (Refs eshu-hq/eshu#9738)
+# Release
 
-`v0.1.0` is the first versioned `eshu-cli` release: the first artifact the
-install/upgrade proof in `eshu-hq/eshu#9671` can install. It carries the
-Tier-1/2/3 populations plus `install nornicdb` on the `v0.1.x` line, matching
-the SDK modules' initial-version convention. Part of `eshu-hq/eshu#6707`,
-Refs `eshu-hq/eshu#8874`.
+`v0.1.0` was the first versioned `eshu-cli` release. It carries the
+standalone CLI command families plus `install nornicdb` on the `v0.1.x` line,
+matching the SDK modules' initial-version convention.
 
 ## Cutting the release (maintainer)
 
@@ -30,8 +28,7 @@ matching `eshu-hq/eshu`'s `scripts/install.sh` once it switches to `eshu-cli`),
 `SHA256SUMS.txt` (one-cycle backwards-compatibility alias), and the SPDX SBOM
 file. Note: `v0.1.0` through `v0.2.1` shipped only
 `eshu-linux-x86_64` and `eshu-macos-arm64` with `SHA256SUMS.txt`; the 4-target
-matrix and `SHA256SUMS` apply starting with the next tagged release
-(`eshu-hq/eshu#13282`). Asset names match the core `eshu` release assets on
+matrix and `SHA256SUMS` apply starting with `v0.2.2+`. Asset names match the core `eshu` release assets on
 purpose: the satellite binary is a drop-in upgrade for the core-shipped binary.
 Branch pushes never publish. Accepted tag shape is `vX.Y.Z` with an optional
 `-prerelease` suffix; any other `v*` ref fails the tag-shape gate before
@@ -77,11 +74,10 @@ the same Tier-1 surface — see the parity goldens under
 core binary. That swap changes only which `eshu` binary runs: it does not
 remove the managed `nornicdb` binary or its install manifest, and it does
 not touch `~/.eshu/.env` (0600) — remove or restore those explicitly if the
-rollback must undo them (`eshu-hq/eshu#9671` records this disposition).
+rollback must undo them.
 
 ## Evidence
 
 - Source commit, tag, and workflow run: linked from the release page.
 - Provenance: `gh attestation verify` output (see above).
 - Vulnerability scan: `govulncheck.txt` attached to the release.
-- Install/upgrade runs: recorded on `eshu-hq/eshu#9671`.

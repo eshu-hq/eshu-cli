@@ -9,12 +9,12 @@ package evidence
 // the packet is.
 //
 // These four read-model types moved here from root package query's
-// evidence_citation.go and evidence_citation_unified.go (#6642, the seam for
+// evidence_citation.go and evidence_citation_unified.go (, the seam for
 // the visualization and evidence family moves) alongside
-// EvidenceCitationHandle, which moved for the same reason under #6060: the
+// EvidenceCitationHandle, which moved for the same reason: the
 // visualization, answer, ask, and investigation families all read them, and a
-// handler-family subpackage cannot import root. #6597 moved them into this
-// leaf and deleted root's #6060 aliases; every field and JSON tag is
+// handler-family subpackage cannot import root. moved them into this
+// leaf and deleted root's aliases; every field and JSON tag is
 // unchanged.
 // EvidenceCitationMaxLimit bounds the citation packet handles per request.
 // It moved here from the evidence handler package's citation.go so the
@@ -78,7 +78,7 @@ type EvidenceCitationCoverage struct {
 // EvidenceCitationProvenance is the wire shape of the canonical
 // truth.Provenance carried on every citation. It records where the cited
 // bytes came from so a citation carries provenance alongside confidence and
-// the byte window (issue #3489).
+// the byte window.
 type EvidenceCitationProvenance struct {
 	Basis     string `json:"basis"`
 	Rationale string `json:"rationale,omitempty"`

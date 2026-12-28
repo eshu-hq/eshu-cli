@@ -12,7 +12,7 @@ import (
 )
 
 // CriterionName identifies a single measured success criterion from issue
-// #1772. Each name maps to one row in the dogfood scorecard.
+// . Each name maps to one row in the dogfood scorecard.
 type CriterionName string
 
 const (
@@ -111,7 +111,7 @@ func (v Verdict) FailureReasons() []string {
 	return reasons
 }
 
-// Evaluate scores a first-run envelope against the issue #1772 success
+// Evaluate scores a first-run envelope against the success
 // criteria. It is a pure function so the health-only-rejection invariant is
 // fully unit-testable.
 //

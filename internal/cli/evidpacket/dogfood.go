@@ -87,7 +87,7 @@ func marker(status packetdogfood.CriterionStatus) string {
 // or all spaces. Its body is a verbatim copy of the helper in go/cmd/eshu's
 // first_run.go, which this package cannot import because go/cmd/eshu is
 // `package main`. The placeholder text reads oddly here -- RenderVerdict's only
-// call site passes a run id, not a repo -- but issue #6059 is a
+// call site passes a run id, not a repo -- but is a
 // behavior-preserving move, so the string is carried across unchanged rather
 // than corrected.
 func quoteIfEmpty(value string) string {

@@ -13,7 +13,7 @@ import (
 // AnswerPacketCompanionInput carries the composition inputs
 // WithAnswerPacketCompanion needs to attach an answer_packet field onto an
 // existing response body. The implementation moved from root's
-// answer_packet_routes.go for #6060 so a handler-family subpackage can build
+// answer_packet_routes.go for so a handler-family subpackage can build
 // the same companion input without importing root.
 type AnswerPacketCompanionInput struct {
 	PromptFamily         string
@@ -31,7 +31,7 @@ type AnswerPacketCompanionInput struct {
 
 // WithAnswerPacketCompanion returns a shallow copy of data with an
 // "answer_packet" field built from in and truth. It never mutates data. The
-// implementation moved from root's answer_packet_routes.go for #6060 so a
+// implementation moved from root's answer_packet_routes.go for so a
 // handler-family subpackage can attach the same companion without importing
 // root.
 func WithAnswerPacketCompanion(
@@ -67,7 +67,7 @@ func WithAnswerPacketCompanion(
 
 // CodeTopicAnswerSummary renders the one-line summary for a code-topic
 // investigation's answer packet. The implementation moved from root's
-// answer_packet_routes.go for #6060 so the code family can build the same
+// answer_packet_routes.go for so the code family can build the same
 // summary without importing root.
 func CodeTopicAnswerSummary(data map[string]any) string {
 	count := querycontract.IntVal(data, "count")
@@ -79,9 +79,9 @@ func CodeTopicAnswerSummary(data map[string]any) string {
 
 // CodeTopicAnswerLimitations renders the answer-packet limitations for a
 // code-topic investigation whose result was truncated or deadline-cut. The
-// implementation moved from root's answer_packet_routes.go for #6060 so the
+// implementation moved from root's answer_packet_routes.go for so the
 // code family can build the same limitations without importing root. A
-// deadline partial (#7008) always carries its own limitation even when the
+// deadline partial always carries its own limitation even when the
 // gathered rows fit the page, so the packet never presents a bounded partial
 // as a complete answer.
 func CodeTopicAnswerLimitations(data map[string]any) []string {
@@ -97,7 +97,7 @@ func CodeTopicAnswerLimitations(data map[string]any) []string {
 
 // CodeTopicEvidenceHandles extracts the addressable evidence handles from a
 // code-topic investigation's evidence_groups. The implementation moved from
-// root's answer_packet_routes.go for #6060 so the code family can build the
+// root's answer_packet_routes.go for so the code family can build the
 // same handles without importing root.
 func CodeTopicEvidenceHandles(data map[string]any) []evidence.EvidenceCitationHandle {
 	groups := querycontract.MapSliceValue(data, "evidence_groups")
@@ -120,7 +120,7 @@ func CodeTopicEvidenceHandles(data map[string]any) []evidence.EvidenceCitationHa
 
 // ServiceStoryAnswerData attaches the service.story answer packet companion
 // to a service-story response body. The implementation moved from root's
-// answer_packet_routes.go for #6060 so a handler-family subpackage can
+// answer_packet_routes.go for so a handler-family subpackage can
 // build the same companion without importing root.
 func ServiceStoryAnswerData(serviceName string, data map[string]any, truth *querycontract.TruthEnvelope) map[string]any {
 	return WithAnswerPacketCompanion(data, truth, AnswerPacketCompanionInput{

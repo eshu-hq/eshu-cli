@@ -11,7 +11,7 @@ import (
 )
 
 // requiredFamilies are the investigation families the dogfood benchmark must
-// exercise per issue #3143. The drift task satisfies the deployable-drift slot.
+// exercise. The drift task satisfies the deployable-drift slot.
 var requiredFamilies = []string{"supply_chain_impact", "drift", "service_context"}
 
 // requiredApproaches is the closed set of approaches every task must measure. The

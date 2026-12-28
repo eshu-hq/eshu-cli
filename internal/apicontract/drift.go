@@ -8,7 +8,7 @@ package apicontract
 // version, or the synthetic "image" key for the ECS container-image
 // comparison).
 //
-// Its home moved here (#6642 Part A) from root package query
+// Its home moved here (Part A) from root package query
 // (cloud_runtime_drift.go) so both the staying multi-cloud runtime-drift
 // surface and the iac/ leaf's AWS-specific runtime-drift surface can share
 // one type without an import cycle: iac/ needs the type for

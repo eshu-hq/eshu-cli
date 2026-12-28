@@ -29,9 +29,9 @@ const APIKeyEnvVar = "ESHU_API_KEY" // #nosec G101 -- APIKeyEnvVar holds an env-
 
 // MCPTokenEnvVar is the per-user bearer token env var emitted in token
 // posture (the default): a personal token issued from the console (Profile ->
-// API tokens, issue #5164), scoped to that engineer's own grants rather than
+// API tokens), scoped to that engineer's own grants rather than
 // the shared admin/dev key. See docs/public/mcp/index.md for the documented
-// client-side contract this name already establishes (issue #5169, F-8).
+// client-side contract this name already establishes (F-8).
 const MCPTokenEnvVar = "ESHU_MCP_TOKEN" // #nosec G101 -- MCPTokenEnvVar holds an env-var name, not a secret value
 
 // SetupMode selects between local stdio launch and hosted HTTP transport.
@@ -90,7 +90,7 @@ type Platform struct {
 	// this platform.
 	Writable bool
 	// ResultShape is the MCP tools/call result shape the generated config asks
-	// for (#8800). The zero value is resultshape.Dual, the server default, and
+	// for. The zero value is resultshape.Dual, the server default, and
 	// emits nothing; resultshape.Structured adds ?shape=structured to a hosted
 	// URL and ESHU_MCP_RESULT_SHAPE to a stdio entry's environment.
 	ResultShape resultshape.Mode

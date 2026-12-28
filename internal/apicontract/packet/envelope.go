@@ -14,7 +14,7 @@ import (
 // companions (AnswerPacket and answer_metadata.v1), which are views over a
 // single ResponseEnvelope rather than a self-contained, multi-layer artifact.
 //
-// The packet separates the evidence layers the epic requires — raw source
+// The packet separates the evidence layers — raw source
 // facts, reducer decisions, graph/query truth, missing-evidence reasons,
 // freshness, and optional semantic observations — so a reader can audit each
 // layer independently without re-running a query. The contract is documented in
@@ -36,19 +36,19 @@ type InvestigationFamily string
 const (
 	// InvestigationFamilySupplyChainImpact traces a vulnerable package through
 	// advisory, SBOM/image subject, and workload/service anchors. Implemented by
-	// the supply-chain packet emitter (#3141).
+	// the supply-chain packet emitter.
 	InvestigationFamilySupplyChainImpact InvestigationFamily = "supply_chain_impact"
 	// InvestigationFamilyDeployableUnit describes deployable-unit truth: source
 	// repo, deployment config, image/workload, and reducer admission decisions.
-	// Implemented by the deployable-unit packet emitter (#3142).
+	// Implemented by the deployable-unit packet emitter.
 	InvestigationFamilyDeployableUnit InvestigationFamily = "deployable_unit"
 	// InvestigationFamilyDrift describes IaC-versus-runtime drift evidence for a
 	// deployable unit or cloud resource. Implemented alongside the deployable-unit
-	// emitter (#3142).
+	// emitter.
 	InvestigationFamilyDrift InvestigationFamily = "drift"
 	// InvestigationFamilyServiceContext describes a service dossier: the code,
 	// deployment, and incident evidence anchored to one service. Reserved for the
-	// dogfood benchmark service-context scenario (#3143).
+	// dogfood benchmark service-context scenario.
 	InvestigationFamilyServiceContext InvestigationFamily = "service_context"
 )
 

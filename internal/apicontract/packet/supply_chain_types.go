@@ -26,7 +26,7 @@ type ExplanationFilter struct {
 	WorkloadID    string `json:"workload_id,omitempty"`
 	ServiceID     string `json:"service_id,omitempty"`
 	// AllowedRepositoryIDs and AllowedScopeIDs carry scoped-token repository
-	// and ingestion-scope grants (#5167 W5). When both are empty the read is
+	// and ingestion-scope grants (W5). When both are empty the read is
 	// unrestricted (shared token, all-scope admin, or local dev mode). When
 	// either is populated the query intersects the matched finding's
 	// repository_id/scope_id with the granted set before a finding is ever
@@ -59,7 +59,7 @@ type ExplanationResult struct {
 	Freshness            ExplanationFreshness  `json:"freshness"`
 	// Remediation is the reducer-owned advisory-only safe-upgrade
 	// recommendation enriched with vulnerable-range evidence from the
-	// referenced advisory facts (issue #595). Nil when the finding is too
+	// referenced advisory facts. Nil when the finding is too
 	// old to carry remediation metadata.
 	Remediation *Remediation `json:"remediation,omitempty"`
 	// Truncated is true when the finding references more evidence than one
@@ -253,7 +253,7 @@ type FindingResult struct {
 	PriorityBucket        string                 `json:"priority_bucket,omitempty"`
 	PriorityReasonCodes   []string               `json:"priority_reason_codes,omitempty"`
 	PriorityContributions []PriorityContribution `json:"priority_contributions,omitempty"`
-	// ExploitedTier is the additive #9882 item-4.5 exploited rank (kev,
+	// ExploitedTier is the additive item-4.5 exploited rank (kev,
 	// ssvc_active, epss, none). Omitted for rows written before the tier
 	// existed. Like the score and bucket, it is triage metadata and never
 	// changes impact_status, missing_evidence, or readiness truth.
@@ -271,11 +271,11 @@ type FindingResult struct {
 	Environments        []string            `json:"environments,omitempty"`
 	// EnvironmentEvidence records, per environment name in Environments,
 	// whether the strongest deployment evidence for that environment was
-	// "deploy_event" or "declared" (issue #5426). Omitted when empty.
+	// "deploy_event" or "declared". Omitted when empty.
 	EnvironmentEvidence map[string]string `json:"environment_evidence,omitempty"`
 	// CIDeclaredArtifactDigest and CIDeclaredImageRef carry the matched
-	// cicd_run_correlation deployment's OWN declared artifact identity
-	// (issue #5469), persisted only when that deployment matched through a
+	// cicd_run_correlation deployment's OWN declared artifact identity,
+	// persisted only when that deployment matched through a
 	// strong artifact-identity branch (digest or image-ref equality), never
 	// the weak repository+environment+operational-anchor branch. This is
 	// the evidence version_resolution_corroboration's provenance_ci_declared
@@ -287,7 +287,7 @@ type FindingResult struct {
 	// (running ECS task / image-package Lambda ARNs) whose running image digest
 	// matches this finding's subject digest — runtime-observed deployment
 	// evidence that drives the runtime_confirmed deployment_truth_tier, distinct
-	// from the CI-declared deployment anchors (#5452).
+	// from the CI-declared deployment anchors.
 	CloudRuntimeResourceRefs []string `json:"cloud_runtime_resource_refs,omitempty"`
 	// KubernetesRuntimeWorkloadRefs carries exact digest-bound current workload
 	// evidence. It is not the repository-level runtime_context workload list.
@@ -297,10 +297,10 @@ type FindingResult struct {
 	KubernetesRuntimeProbe *KubernetesRuntimeProbeMetadata `json:"kubernetes_runtime_probe,omitempty"`
 	// RuntimeContext carries the read-time-resolved runtime context
 	// (workloads, services, deployments, environments, catalog refs) resolved
-	// from this finding's repository_id at query time (issue #5746). It is
+	// from this finding's repository_id at query time. It is
 	// labeled with truth_basis "read_time_resolved" so callers cannot mistake
 	// it for baked workload_ids/service_ids/environments. The matching filters
-	// resolve the same current repository mappings independently (#5747)
+	// resolve the same current repository mappings independently
 	// without mutating this reducer-owned payload.
 	RuntimeContext    *RuntimeContextResult `json:"runtime_context,omitempty"`
 	CatalogEntityRefs []string              `json:"catalog_entity_refs,omitempty"`
@@ -323,16 +323,16 @@ type FindingResult struct {
 	// bar or only the broader comprehensive owned-anchor profile.
 	DetectionProfile string `json:"detection_profile,omitempty"`
 	// Remediation is the reducer-owned advisory-only safe-upgrade
-	// recommendation for this finding (issue #595). Older rows that predate
+	// recommendation for this finding. Older rows that predate
 	// remediation computation omit this block.
 	Remediation *Remediation `json:"remediation,omitempty"`
 	// DeploymentTruthTier classifies the strongest deployment evidence
 	// available for this finding's repository or workload context, using the
-	// shared truth.DeploymentTruthTier vocabulary (#5471). Omitted when the
+	// shared truth.DeploymentTruthTier vocabulary. Omitted when the
 	// finding has no deployment anchor at all.
 	DeploymentTruthTier string `json:"deployment_truth_tier,omitempty"`
 	// VersionResolutionTier discloses which deployment-truth tier the
-	// judged version/digest for this finding was resolved from (#5469),
+	// judged version/digest for this finding was resolved from,
 	// reusing the shared truth.DeploymentTruthTier vocabulary verbatim. It
 	// can differ from DeploymentTruthTier: DeploymentTruthTier reports the
 	// strongest tier with ANY deployment evidence, while
@@ -393,7 +393,7 @@ type ReachabilityResult struct {
 	LanguageMaturity string   `json:"language_maturity,omitempty"`
 	MissingEvidence  []string `json:"missing_evidence,omitempty"`
 	// ScanLevel, ScanMode, ScannerVersion, and TraceCount carry the
-	// govulncheck scan provenance behind a Go verdict (#10028). They are
+	// govulncheck scan provenance behind a Go verdict. They are
 	// present only when the scan reported them; other ecosystems and
 	// pre-provenance facts leave them empty.
 	ScanLevel      string `json:"scan_level,omitempty"`
@@ -418,7 +418,7 @@ type SuppressionDecisionRow struct {
 	VEXDocumentID  string `json:"vex_document_id,omitempty"`
 	VEXStatementID string `json:"vex_statement_id,omitempty"`
 	// MatchedID is the finding-side identity the winning suppression named
-	// (#10409): an advisory-group member id, or the finding's own cve or
+	// : an advisory-group member id, or the finding's own cve or
 	// advisory id. MatchedField is the scope field that supplied it and
 	// MatchedVia is "direct" or "group_member". Empty when no identity
 	// field named the finding.

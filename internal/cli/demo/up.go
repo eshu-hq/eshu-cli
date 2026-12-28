@@ -38,7 +38,7 @@ type Result struct {
 	// FirstAnswer is the guided first question and its answer.
 	FirstAnswer Answer `json:"first_answer"`
 	// PhaseMillis records per-phase wall time. This is the raw input the TTFA
-	// measurement lane (#4744) consumes; it is emitted here so the timings come
+	// measurement lane consumes; it is emitted here so the timings come
 	// from the command that actually owns the lifecycle.
 	PhaseMillis map[string]int64 `json:"phase_millis"`
 	// TotalMillis is wall time from preflight to first answer.

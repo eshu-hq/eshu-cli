@@ -47,7 +47,7 @@ type LiveSnapshot struct {
 	SemanticExtraction      LiveSemanticExtractionSnapshot
 	// ActiveWorkSource is the stored-summary marker the status reader
 	// reported for the queue, stage, backlog, blockage, and failure figures
-	// this snapshot carries (#7660). Nil when the reader reports none, in
+	// this snapshot carries. Nil when the reader reports none, in
 	// which case the bundle omits the key.
 	ActiveWorkSource *status.ActiveWorkSourceJSON
 }
@@ -246,7 +246,7 @@ func BuildLiveBundle(snapshot LiveSnapshot, opts LiveBundleOptions) Bundle {
 	}
 	// A capped domain backlog list must not read as a complete enumeration:
 	// status.Report already truncated it to DefaultOptions().DomainLimit
-	// before this snapshot was built (#4045 review).
+	// before this snapshot was built (review).
 	if snapshot.DomainBacklogsTruncated {
 		bundle.Bounds.Truncated = true
 		bundle.Bounds.TruncatedLayers = append(bundle.Bounds.TruncatedLayers, "domain_backlogs")

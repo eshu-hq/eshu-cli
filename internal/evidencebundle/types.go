@@ -22,7 +22,7 @@ type Bundle struct {
 	Validation    Validation        `json:"validation"`
 	// ActiveWorkSource says whether the queue, stage, backlog, blockage, and
 	// failure figures in Contents came from the stored status summary or the
-	// live statement and how old they are (#7660). It is nil, and the key
+	// live statement and how old they are. It is nil, and the key
 	// omitted, for bundles built without a status reader report (demo
 	// bundles and marker-less callers).
 	ActiveWorkSource *status.ActiveWorkSourceJSON `json:"active_work_source,omitempty"`
@@ -56,14 +56,14 @@ type Contents struct {
 	OperatorState        []OperatorStateItem `json:"operator_state"`
 	// PipelineState carries deterministic queue, generation, and domain
 	// backlog truth composed by BuildLiveBundle from the running stack's
-	// status endpoints (#4045). It is a pointer with json:",omitempty" so a
+	// status endpoints. It is a pointer with json:",omitempty" so a
 	// demo bundle built by BuildDemoBundle never renders this field and its
 	// bundle_id stays unchanged.
 	PipelineState *PipelineStateSnapshot `json:"pipeline_state,omitempty"`
 	// SemanticProviderState carries semantic-extraction/LLM-provider status,
 	// kept as a separate field from PipelineState so operator-facing tooling
 	// never conflates deterministic pipeline truth with provider posture
-	// (issue #4045 requirement). Pointer with json:",omitempty" for the same
+	//  (requirement). Pointer with json:",omitempty" for the same
 	// demo-bundle-stability reason as PipelineState.
 	SemanticProviderState *SemanticProviderStateSnapshot `json:"semantic_provider_state,omitempty"`
 }

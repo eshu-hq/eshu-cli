@@ -17,19 +17,19 @@ until its reviewed cutover.
   recorded, census Open questions replaced with Decided questions,
   `go/cmd/eshu/` re-pinned at 146 entries).
 
-## Verbatim files (byte-parity)
+## Maintained contract inventory
 
-These files are copied byte for byte from the source SHA above.
-`scripts/check-parity.sh` (and the `parity` CI lane) re-verifies them
-against `docs/contract/PARITY.sha256`.
+`docs/contract/cli_extraction_inventory.md` originated as a verbatim seed from
+the source SHA above and is now maintained in this repository.
+`scripts/check-parity.sh` (and the `parity` CI lane) verifies the current file
+digest against `docs/contract/PARITY.sha256`.
 
-| Destination path | Source path at the re-seed SHA | sha256 |
+| Destination path | Origin path at the re-seed SHA | Status |
 | --- | --- | --- |
-| `docs/contract/8874-eshu-cli-contract.md` | `docs/internal/evidence/8874-eshu-cli-contract.md` | `abf8a2d088f398019e5f0dba21865ab3a8dc21af0271fc6140b77fd726abd5ca` |
-| `docs/contract/cli_extraction_inventory.md` | `go/cmd/eshu/cli_extraction_inventory.md` | `d8af0cb32981d35113e69e3973039e4ed550ed3254a9776722c8102db9c8f043` |
+| `docs/contract/cli_extraction_inventory.md` | `go/cmd/eshu/cli_extraction_inventory.md` | Maintained (historical seed sha256 `d8af0cb3...`) |
 
-Proof: `git show <source-SHA>:<source-path> | sha256sum` equals the
-table entry, and `diff` of source bytes vs destination file is empty.
+Proof: `scripts/check-parity.sh` confirms the file matches
+`docs/contract/PARITY.sha256`.
 
 ## What this seed does not move
 

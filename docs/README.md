@@ -23,8 +23,6 @@ onward. New here? Start with
 These pages predate the tree above and stay where they are:
 
 - [Release](release.md) — versioned binaries, checksums, and upgrades.
-- [CLI contract](contract/8874-eshu-cli-contract.md) — supported
-  version pairs, credentials, and boundaries.
 - [Command inventory](contract/cli_extraction_inventory.md) — every
   command, flag, and exit behaviour, classified.
 

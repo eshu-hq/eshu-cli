@@ -12,7 +12,7 @@ const (
 	TruthLevelExact   TruthLevel = "exact"
 	TruthLevelDerived TruthLevel = "derived"
 	// TruthLevelPartial means a bounded read stopped at its work budget before
-	// it could prove the answer complete (#7730). The rows returned are a true
+	// it could prove the answer complete. The rows returned are a true
 	// prefix of the exact answer in order, the response carries a resume
 	// cursor, and truncated is true. It is emitted only by routes that declare
 	// a work budget; it ranks between derived and fallback.
@@ -149,12 +149,12 @@ type ErrorEnvelope struct {
 	Details       map[string]any `json:"details,omitempty"`
 
 	// retryable marks an envelope for a verdict marked transient (set per
-	// verdict, not derived from the status code, #7536). WriteErrorEnvelope sets
+	// verdict, not derived from the status code). WriteErrorEnvelope sets
 	// Retry-After only for a marked 503, so a permanent 503 backend_unavailable (an
-	// unconfigured graph backend) never tells a client to retry (#7523). It is
+	// unconfigured graph backend) never tells a client to retry. It is
 	// unexported, so it is never serialized and only this package sets it:
 	// GraphReadErrorEnvelope for the graph-read verdicts, and
-	// IdentityStoreUnavailableEnvelope for an unreachable identity store (#7586).
+	// IdentityStoreUnavailableEnvelope for an unreachable identity store.
 	retryable bool
 }
 
@@ -211,12 +211,12 @@ const (
 // NoBackendReadSourceBackend is the source_backend value a route reports on
 // the empty page a scoped caller with no repository grants gets. It is the
 // wire spelling of TruthBasisNoBackendRead and matches it exactly, so the two
-// fields on such a page say the same thing. Until #6544 this constant was the
+// fields on such a page say the same thing. Until this constant was the
 // "unavailable" sentinel, reused outside its documented meaning because
 // neither vocabulary had a member for a page produced without a read;
 // "unavailable" is once again only the default arm's defensive fallback for a
 // basis a route does not recognize. The implementation moved from root's
-// language_query_reasons.go for #6060 so a handler-family subpackage can
+// language_query_reasons.go for so a handler-family subpackage can
 // report the same grantless source_backend without importing root.
 const NoBackendReadSourceBackend = "no_backend_read"
 
@@ -226,7 +226,7 @@ const NoBackendReadSourceBackend = "no_backend_read"
 // grantless caller can tell its empty page from a granted search that matched
 // nothing. What stays unprobeable is the INDEX: neither answer says whether
 // any repository, entity or row exists, because no backend was read to find
-// out. The implementation moved from root's language_queries.go for #6060 so
+// out. The implementation moved from root's language_queries.go for so
 // a handler-family subpackage can report the same grantless reason without
 // importing root.
 const ReasonEmptyGrantNoBackendRead = "the caller's grant admits no repository, so no backend was read"

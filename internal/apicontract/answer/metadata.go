@@ -15,7 +15,7 @@ const answerMetadataSchemaVersion = AnswerMetadataSchemaVersion
 
 // AnswerMetadataSchemaVersion is the answer_metadata shape version.
 // Exported because handler tests across packages assert it on shaped
-// responses. See #6060.
+// responses. See.
 const AnswerMetadataSchemaVersion = "answer_metadata.v1"
 
 // AnswerMetadata is the normalized, additive answer companion attached to
@@ -36,8 +36,7 @@ type AnswerMetadata struct {
 // AttachAnswerMetadata derives the normalized answer companion from an
 // already-built response payload and stores it under "answer_metadata".
 // Exported because the handler families (impact, codequery, repository,
-// service) and root package query attach it from outside this package
-// (#6060, #6597).
+// service) and root package query attach it from outside this package.
 func AttachAnswerMetadata(data map[string]any) map[string]any {
 	if data == nil {
 		return data
@@ -50,10 +49,10 @@ func AttachAnswerMetadata(data map[string]any) map[string]any {
 // response payload. It does not fetch, infer, or mutate source truth.
 func BuildAnswerMetadata(data map[string]any) AnswerMetadata {
 	coverage := answerMetadataCoverage(data)
-	// A bounded per-term pool stop (#7008) truncates the answer even when
+	// A bounded per-term pool stop truncates the answer even when
 	// the returned page fits, so the coverage pool marker counts alongside
 	// the route and coverage page-trim flags. A bounded deadline partial
-	// (#7008, #8558) truncates the same way through the existing
+	//  truncates the same way through the existing
 	// deadline_truncated producer signal, read at both the route and
 	// coverage levels: code.topic is the sole producer and sets both
 	// levels from one bool, and its packet keys partial off the
@@ -112,7 +111,7 @@ func answerMetadataFromRaw(raw any) (AnswerMetadata, bool) {
 // WithDefaults fills unset AnswerMetadata slots (schema version, nil slices)
 // so a decoded or partially built companion compares equal to a freshly
 // derived one. Exported because package query normalizes packets from outside
-// this package. See #6060.
+// this package. See.
 func (metadata AnswerMetadata) WithDefaults() AnswerMetadata {
 	if metadata.SchemaVersion == "" {
 		metadata.SchemaVersion = answerMetadataSchemaVersion

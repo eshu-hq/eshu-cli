@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package firstrunbench scores a captured `eshu first-run --json` envelope
-// against the first-five-minutes onboarding success criteria from issue #1772.
+// against the first-five-minutes onboarding success criteria.
 // It holds the logic behind the `eshu first-run-benchmark` command: fetching
 // the artifact bytes (ReadEnvelope), grading the decoded envelope (Evaluate
 // over Measurements into a Verdict of Criterion rows), and rendering the

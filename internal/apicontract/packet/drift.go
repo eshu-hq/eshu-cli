@@ -257,7 +257,7 @@ type CloudRuntimeDriftFindingView struct {
 	MissingEvidence              []string `json:"missing_evidence,omitempty"`
 	RecommendedAction            string   `json:"recommended_action,omitempty"`
 	// DriftedAttributes carries the bounded declared/observed value pairs for
-	// an image_version_drift finding (#5453). Empty for orphaned/unmanaged/
+	// an image_version_drift finding. Empty for orphaned/unmanaged/
 	// unknown/ambiguous findings, which carry no comparable value evidence.
 	DriftedAttributes []querycontract.DriftedAttributeView `json:"drifted_attributes,omitempty"`
 	SafetyGate        ManagementSafetyGate                 `json:"safety_gate"`

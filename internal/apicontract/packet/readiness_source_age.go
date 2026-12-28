@@ -46,7 +46,7 @@ func AgeSourceSnapshots(snapshots []SourceSnapshot, cutoff time.Time) []SourceSn
 
 // fetchConfirmedSources maps the evidence families whose facts a hint-skipped
 // vulnerability collector leaves old to the source-state sources that confirm
-// them. An unchanged upstream answer stores no new generation (#9694), so the
+// them. An unchanged upstream answer stores no new generation, so the
 // active facts keep the observed_at of the last real change and fact age alone
 // would call a fetched, current source stale after the freshness window.
 var fetchConfirmedSources = map[string][]string{

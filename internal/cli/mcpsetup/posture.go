@@ -21,7 +21,7 @@ type AuthPosture int
 const (
 	// PostureToken wires the per-user bearer token via ${ESHU_MCP_TOKEN}.
 	// It is the default posture (zero value) and always authenticates,
-	// since per-user tokens exist under every posture (issue #5169, F-8).
+	// since per-user tokens exist under every posture (F-8).
 	PostureToken AuthPosture = iota
 	// PostureSSO wires an OAuth flow via RFC 9728 discovery: the client
 	// hits the endpoint unauthenticated, follows the 401 challenge, and
