@@ -5,10 +5,9 @@ Add to: ~/.gemini/antigravity/mcp_config.json
   "mcpServers": {
     "eshu": {
       "args": [
-        "mcp",
-        "start"
+        "mcp"
       ],
-      "command": "eshu"
+      "command": "eshu-local"
     }
   }
 }

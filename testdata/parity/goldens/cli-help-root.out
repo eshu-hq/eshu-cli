@@ -15,7 +15,7 @@ Usage:
 
 Available Commands:
   add-package              Removed: package indexing is owned by the Go bootstrap runtime
-  admin                    STUB: core-only repair stays in core
+  admin                    STUB: core Postgres ops live in eshu-admin
   analyze                  Graph relationships and code quality analysis
   answer-quality-scorecard Score captured answer evidence across API, MCP, CLI, and hosted surfaces
   assistant                Manage project-scoped Eshu guidance for AI assistants
@@ -37,7 +37,7 @@ Available Commands:
   first-run                Guided path from a checkout to one indexed repo and one answer
   first-run-benchmark      Score a first-run --json envelope against the onboarding benchmark
   freshness                Inspect ingestion freshness and generation lifecycle
-  graph                    STUB: sidecar lifecycle stays in core
+  graph                    STUB: embedded-Postgres local mode retired; use eshu local or eshu demo up
   help                     Show the main help message
   help                     Help about any command
   hosted-onboard           Onboard a project team and repository set onto a hosted Eshu service
@@ -48,6 +48,7 @@ Available Commands:
   install                  Removed: Neo4j is the canonical graph backend
   investigation            Emit portable, source-backed investigation evidence packets
   list                     List all indexed repositories
+  local                    Delegate to the eshu-local companion (local SQLite code graph)
   ls                       Shortcut for 'eshu list'
   m                        Shortcut for 'eshu mcp setup'
   map                      Map a bounded code-to-cloud entity neighborhood
@@ -65,8 +66,8 @@ Available Commands:
   unwatch                  Removed: watcher lifecycle is owned by the Go ingester runtime
   version                  Show the installed application version
   vuln-scan                Run local vulnerability evidence workflows
-  w                        STUB: shortcut for watcher lifecycle stays in core
-  watch                    STUB: watcher lifecycle stays in core
+  w                        STUB: embedded-Postgres local mode retired; use eshu local or eshu demo up
+  watch                    STUB: embedded-Postgres local mode retired; use eshu local or eshu demo up
   watching                 Removed: watcher lifecycle is owned by the Go ingester runtime
   workspace                Multi-repository workspace operations
 
