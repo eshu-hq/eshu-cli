@@ -30,10 +30,18 @@ func captureStdout(t *testing.T, fn func()) string {
 	return buf.String()
 }
 
-// TestCoreRetainedStubsPointAtCoreBinary pins the RETAIN stub class: only
-// admin/graph/watch/w redirect operators to the core eshu binary.
-func TestCoreRetainedStubsPointAtCoreBinary(t *testing.T) {
-	for _, name := range []string{"graph", "watch", "w", "admin"} {
+// TestCoreRetainedStubsPointAtCompanions pins the RETAIN stub class:
+// admin redirects to the eshu-admin Postgres ops CLI, and graph/watch/w
+// note the retired embedded-Postgres local mode, pointing at eshu local
+// (SQLite code graph) or eshu demo up (Docker Compose).
+func TestCoreRetainedStubsPointAtCompanions(t *testing.T) {
+	cases := map[string][]string{
+		"admin": {"eshu-admin"},
+		"graph": {"eshu local", "eshu demo up", "retired"},
+		"watch": {"eshu local", "eshu demo up", "retired"},
+		"w":     {"eshu local", "eshu demo up", "retired"},
+	}
+	for name, wants := range cases {
 		t.Run(name, func(t *testing.T) {
 			cmd, _, err := rootCmd.Find([]string{name})
 			if err != nil {
@@ -52,8 +60,13 @@ func TestCoreRetainedStubsPointAtCoreBinary(t *testing.T) {
 			if !strings.Contains(strings.ToLower(runErr.Error()), "removed") {
 				t.Fatalf("stub %q error %q does not name the removal contract", name, runErr.Error())
 			}
-			if !strings.Contains(out, "core eshu binary") {
-				t.Fatalf("core stub %q guidance %q does not point at core binary", name, out)
+			for _, want := range wants {
+				if !strings.Contains(out, want) {
+					t.Fatalf("core stub %q guidance %q missing %q", name, out, want)
+				}
+			}
+			if strings.Contains(out, "core eshu binary") {
+				t.Fatalf("core stub %q guidance %q must not point at core binary", name, out)
 			}
 		})
 	}

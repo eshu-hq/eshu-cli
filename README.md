@@ -24,14 +24,18 @@ only four core-retained stubs remain:
   `hosted-onboard`, `assistant`, `investigation`, `evidence`,
   `competitive-parity`, `evidence-packet-dogfood`, `doctor`, `workspace`,
   `playbooks`, `ecosystem`, `neo4j`), plus `component`, `help`, `index`,
-  and `version` alongside core.
+  `version`, and `local` (pure-Go delegation to the `eshu-local` companion:
+  `eshu local {index,dead-code,mcp,hooks}`) alongside core.
 - **Core `eshu` binary ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):**
-  owns server launchers and core-only runtime commands (`admin`, `api`,
-  `graph`, `mcp start`, `serve`, `w`, and `watch`, and also ships `component`,
-  `help`, `index`, `install`, and `version`).
-- **Core-retained stubs (`cmd/eshu/stubs.go`):** 4 stub entries total
-  (`admin`, `graph`, `watch`, `w`), each redirecting to the core `eshu` binary.
-  No deferred extraction stubs remain (enforced by
+  owns server launchers and core-only runtime commands (`api`,
+  `mcp start`, and `serve`, and also ships `component`, `help`, `index`,
+  `install`, and `version`). Core Postgres operations live in the separate
+  `eshu-admin` CLI.
+- **Core-retained stubs (`cmd/eshu/stubs.go`):** 4 stub entries total.
+  `admin` redirects to the `eshu-admin` Postgres ops CLI; `graph`, `watch`,
+  and `w` note that the embedded-Postgres local mode is retired and point to
+  `eshu local` (SQLite code graph via `eshu-local`) or `eshu demo up`
+  (Docker Compose). No deferred extraction stubs remain (enforced by
   `TestNoDeferredExtractStubsRemain`).
 
 ```mermaid
@@ -44,9 +48,11 @@ flowchart LR
 Put simply: your keystrokes become an HTTP call, and the reply becomes
 output on your screen. Query commands only ever talk over HTTP. A few
 local/setup-flavored commands (`config set`, `mcp setup --write`, `index`,
-`demo`, `component`) also work on local files and binaries, while
-core-only runtime and server commands (`admin`, `api`, `graph`, `mcp start`,
-`serve`, `w`, `watch`) stay exclusively in the core `eshu` binary;
+`demo`, `component`, `local`) also work on local files and binaries, while
+core-only runtime and server commands (`api`, `mcp start`, `serve`) stay
+exclusively in the core `eshu` binary, `admin` lives in `eshu-admin`, and
+the retired embedded-Postgres local mode (`graph`, `w`, `watch`) points to
+`eshu local` or `eshu demo up`;
 [Concepts: boundaries](docs/concepts/boundaries.md) draws that line.
 
 ## Is this the repo you want?
@@ -57,9 +63,11 @@ or Antigravity), or to run user-facing operational and verification workflows
 (`scan`, `vuln-scan`, `docs`, `demo`, `first-run`, `hosted-setup`,
 `assistant`, `evidence`, `investigation`).
 
-Don't use it to run the server or core-only local-runtime workflows (`admin`,
-`api`, `graph`, `mcp start`, `serve`, `w`, `watch`) — those live in the core
-`eshu` binary from [eshu-hq/eshu](https://github.com/eshu-hq/eshu) — or as a
+Don't use it to run the server or core-only local-runtime workflows (`api`,
+`mcp start`, `serve` live in the core `eshu` binary from
+[eshu-hq/eshu](https://github.com/eshu-hq/eshu); `admin` lives in
+`eshu-admin`; `graph`, `w`, and `watch` are retired in favor of
+`eshu local` or `eshu demo up`) — or as a
 one-command full stack (see
 [eshu-deploy](https://github.com/eshu-hq/eshu-deploy)).
 

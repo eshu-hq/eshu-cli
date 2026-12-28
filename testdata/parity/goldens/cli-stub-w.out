@@ -1,1 +1,1 @@
-This family stays in the core eshu binary until its Tier-2 contract or core endpoint lands. Run the core binary instead. Refs eshu-hq/eshu#8874.
+The embedded-Postgres local mode is retired. Use 'eshu local' for the local SQLite code graph (via the eshu-local companion), or 'eshu demo up' for the Docker Compose stack.
