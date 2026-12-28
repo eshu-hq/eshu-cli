@@ -74,7 +74,7 @@ type EnvelopeError struct {
 }
 
 // RunList fetches the full-detail query-playbook list (view=full, limit=200
-// -- the API's default is a compact, paginated view for MCP callers)
+// -- the API's default is a compact, paginated view for MCP callers, #6795)
 // and writes the envelope to w as indented JSON. Nothing is written when the
 // transport fails, so a failing command never emits a partial document.
 func RunList(w io.Writer, client EnvelopeClient) error {

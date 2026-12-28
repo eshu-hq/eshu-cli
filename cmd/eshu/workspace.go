@@ -12,7 +12,8 @@ import (
 // (runWatch re-execs the local-host supervisor), so the destination points
 // at it instead of running a supervisor it does not own.
 const workspaceWatchGuidance = "Watcher lifecycle stays in the core eshu binary. " +
-	"Run `eshu workspace watch` in the core binary instead."
+	"Run `eshu workspace watch` in the core binary instead. " +
+	"Refs eshu-hq/eshu#8874."
 
 // newWorkspaceCommand builds the `eshu workspace` family: status moves as a
 // thin client of the pipeline-status route, plan/sync/index keep their

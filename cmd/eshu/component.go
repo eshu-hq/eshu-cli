@@ -25,7 +25,7 @@ import (
 // componentLocalGuidance is the redirect every extension-host-bound verb
 // prints: unlike the E3 family stubs, these verbs are not waiting on a wire
 // contract but on the extension-host move.
-const componentLocalGuidance = "This verb runs against the local extension host and stays in the core eshu binary."
+const componentLocalGuidance = "This verb runs against the local extension host and stays in the core eshu binary. Refs eshu-hq/eshu#8874."
 
 // The component family's flag names live here, with five exceptions.
 // --instance, --version, --id, --publisher, and --fact-kind are declared by

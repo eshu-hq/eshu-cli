@@ -20,7 +20,7 @@ type ServiceChangedSinceOptions struct {
 	JSON bool
 	// ServiceID names the service whose evidence lineage to diff.
 	ServiceID string
-	// ScopeID selects one ingestion scope's lineage of ServiceID. It
+	// ScopeID selects one ingestion scope's lineage of ServiceID (#6475). It
 	// is needed only when the service id has a lineage in more than one scope
 	// the caller may read; the route then answers 409 listing them.
 	ScopeID string

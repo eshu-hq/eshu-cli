@@ -22,7 +22,7 @@ import (
 )
 
 // mcpSetupLongHelp is the `eshu mcp setup` (and `eshu m`) long help text. It
-// describes the three auth postures (F-8) rather than
+// describes the three auth postures (issue #5169, F-8) rather than
 // advertising the shared ${ESHU_API_KEY} as the hosted default: that
 // credential is now the shared-key posture, opt-in only.
 const mcpSetupLongHelp = "Print platform-specific MCP client config and optionally install it.\n\n" +
@@ -38,7 +38,7 @@ const mcpSetupLongHelp = "Print platform-specific MCP client config and optional
 
 // mcpStartGuidance redirects the RUNTIME server launchers: starting a local
 // server is local execution, not a query, and stays in the core binary.
-const mcpStartGuidance = "Local server launchers stay in the core eshu binary. Run the core binary instead."
+const mcpStartGuidance = "Local server launchers stay in the core eshu binary. Run the core binary instead. Refs eshu-hq/eshu#8874."
 
 // addMCPSetupFlags registers the flags shared by `eshu mcp setup` and its `eshu
 // m` alias on cmd. Both commands must expose the identical flag set: a command
