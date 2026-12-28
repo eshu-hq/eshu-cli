@@ -252,10 +252,13 @@ func TestSnippets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderSetupSnippet = %v", err)
 	}
-	for _, want := range []string{"MCP setup for Claude Code", `"command": "eshu"`, "ESHU_MCP_RESULT_SHAPE", ".mcp.json", "Notes:"} {
+	for _, want := range []string{"MCP setup for Claude Code", `"command": "eshu-local"`, `"mcp"`, "ESHU_MCP_RESULT_SHAPE", ".mcp.json", "Notes:"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("stdio snippet missing %q in:\n%s", want, out)
 		}
+	}
+	if strings.Contains(out, `"command": "eshu"`) || strings.Contains(out, `"start"`) {
+		t.Fatalf("stdio snippet must spawn eshu-local mcp, not legacy eshu mcp start:\n%s", out)
 	}
 	out, err = RenderSetupSnippet(claude, hostedReq(PostureToken))
 	if err != nil {
@@ -281,10 +284,18 @@ func TestSnippets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderSetupSnippet(antigravity stdio) = %v", err)
 	}
-	for _, want := range []string{"MCP setup for Antigravity", "~/.gemini/antigravity/mcp_config.json", `"mcpServers"`, `"command": "eshu"`} {
+	for _, want := range []string{"MCP setup for Antigravity", "~/.gemini/antigravity/mcp_config.json", `"mcpServers"`, `"command": "eshu-local"`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("antigravity stdio snippet missing %q in:\n%s", want, out)
 		}
+	}
+	codex, _ := ResolvePlatform("codex")
+	out, err = RenderSetupSnippet(codex, SetupRequest{Mode: ModeLocalStdio})
+	if err != nil {
+		t.Fatalf("RenderSetupSnippet(codex stdio) = %v", err)
+	}
+	if !strings.Contains(out, `command = "eshu-local"`) || !strings.Contains(out, `args = ["mcp"]`) {
+		t.Fatalf("codex stdio snippet must spawn eshu-local mcp:\n%s", out)
 	}
 	out, err = RenderSetupSnippet(agy, SetupRequest{Mode: ModeHostedHTTP, Posture: PostureToken})
 	if err != nil {

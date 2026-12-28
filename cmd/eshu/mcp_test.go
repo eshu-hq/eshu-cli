@@ -81,8 +81,8 @@ func TestMCPSetupPrintsLocalSnippet(t *testing.T) {
 		t.Fatalf("setup RunE error = %v", err)
 	}
 	out := stdout.String()
-	if !strings.Contains(out, `"command": "eshu"`) || !strings.Contains(out, `"mcpServers"`) {
-		t.Fatalf("setup snippet = %q, want local stdio entry", out)
+	if !strings.Contains(out, `"command": "eshu-local"`) || !strings.Contains(out, `"mcpServers"`) || strings.Contains(out, `"command": "eshu"`) {
+		t.Fatalf("setup snippet = %q, want local stdio entry spawning eshu-local", out)
 	}
 	if strings.Contains(strings.ToLower(out), "bearer") && strings.Contains(out, "eshu_") {
 		t.Fatalf("setup snippet leaks a secret: %q", out)

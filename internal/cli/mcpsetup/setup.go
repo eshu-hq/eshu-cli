@@ -38,7 +38,7 @@ const MCPTokenEnvVar = "ESHU_MCP_TOKEN" // #nosec G101 -- MCPTokenEnvVar holds a
 type SetupMode int
 
 const (
-	// ModeLocalStdio configures the client to spawn `eshu mcp start` over stdio.
+	// ModeLocalStdio configures the client to spawn `eshu-local mcp` over stdio.
 	ModeLocalStdio SetupMode = iota
 	// ModeHostedHTTP configures the client to reach a hosted HTTP MCP endpoint
 	// using an env-var reference for the bearer token when supported.

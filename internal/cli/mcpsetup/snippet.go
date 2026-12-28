@@ -27,12 +27,13 @@ func marshalIndentNoHTML(v any) (string, error) {
 }
 
 // localStdioServerEntry builds the stdio server entry used by every
-// mcpServers-style client. It spawns `eshu mcp start` over stdio and embeds no
-// secrets.
+// mcpServers-style client. It spawns the eshu-local companion (`eshu-local
+// mcp`) over stdio and embeds no secrets. The legacy `eshu mcp start` entry
+// pointed at the retired embedded local runtime.
 func localStdioServerEntry() map[string]any {
 	return map[string]any{
-		"command": "eshu",
-		"args":    []string{"mcp", "start"},
+		"command": "eshu-local",
+		"args":    []string{"mcp"},
 	}
 }
 
@@ -144,7 +145,7 @@ func serverEntry(p *Platform, req SetupRequest) map[string]any {
 	}
 	entry := localStdioServerEntry()
 	if wantsStructuredShape(p) {
-		// eshu mcp start passes its environment to the MCP server, which reads
+		// eshu-local mcp passes its environment to the MCP server, which reads
 		// ESHU_MCP_RESULT_SHAPE as the process default for stdio.
 		entry["env"] = map[string]string{resultShapeEnvVar: string(resultshape.Structured)}
 	}
@@ -208,8 +209,8 @@ func codexTOMLSnippet(p *Platform, req SetupRequest) (string, error) {
 	if req.Mode != ModeHostedHTTP {
 		var b strings.Builder
 		fmt.Fprintf(&b, "[mcp_servers.%s]\n", mcpServerKey)
-		b.WriteString("command = \"eshu\"\n")
-		b.WriteString("args = [\"mcp\", \"start\"]\n")
+		b.WriteString("command = \"eshu-local\"\n")
+		b.WriteString("args = [\"mcp\"]\n")
 		if wantsStructuredShape(p) {
 			fmt.Fprintf(&b, "env = { %s = %q }\n", resultShapeEnvVar, string(resultshape.Structured))
 		}

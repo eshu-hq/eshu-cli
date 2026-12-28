@@ -86,8 +86,11 @@ By design, and only these:
 - Admin repair work and removed commands. Removed commands (such as
   `delete`, `clean`, and `install nornicdb`) exit `1` without touching
   local state and print what to use instead; core-retained stubs (`admin`,
-  `graph`, `watch`, `w`, marked `STUB:` in `--help`) redirect to the core
-  binary. Every active EXTRACT command family is owned and implemented
+  `graph`, `watch`, `w`, marked `STUB:` in `--help`) redirect `admin` to
+  the `eshu-admin` Postgres ops CLI and note that the embedded-Postgres
+  local mode is retired, pointing `graph`/`watch`/`w` at `eshu local`
+  (the `eshu-local` SQLite companion) or `eshu demo up`. Every active
+  EXTRACT command family is owned and implemented
   directly in `eshu-cli`. Follow the message rather than guessing around
   it.
 
