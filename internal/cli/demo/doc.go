@@ -41,12 +41,13 @@
 // MCPBase, and ResolveComposeFile take the caller's lookup function as a
 // parameter, so ESHU_DEMO_BIND_ADDR, ESHU_DEMO_API_PORT, ESHU_DEMO_MCP_PORT,
 // and ESHU_DEMO_COMPOSE_FILE are resolved by go/cmd/eshu's demo.go passing
-// os.Getenv in. Two stdlib boundaries still consult the environment, which is
-// why "reads no environment" is a statement about decisions and not about the
+// os.Getenv in. Two boundaries still consult the environment, which is why
+// "reads no environment" is a statement about decisions and not about the
 // process: runCommand builds the child environment from os.Environ(), and
-// exec.CommandContext resolves "docker" through PATH; the HTTP client leaves
-// Transport nil, so http.DefaultTransport honours HTTP_PROXY, HTTPS_PROXY,
-// and NO_PROXY.
+// exec.CommandContext resolves "docker" through PATH; the HTTP client uses
+// traceprop.NewTransport(nil), which wraps http.DefaultTransport (honouring
+// HTTP_PROXY, HTTPS_PROXY, and NO_PROXY) and reads TRACEPARENT/TRACESTATE
+// for outbound W3C trace propagation.
 //
 // go/cmd/eshu's demo.go holds the thin cobra wrappers.
 // They read the flags, resolve os.Getwd and os.Getenv, resolve stdin and
@@ -65,6 +66,8 @@
 // pins it.
 //
 // Outside the standard library the package depends only on gopkg.in/yaml.v3,
-// for the manifest. Its only Eshu import is internal/cli/firstrunbench, and it
-// emits no telemetry.
+// for the manifest. Its Eshu imports are internal/cli/firstrunbench, for the
+// shared scorecard vocabulary and envelope error object, and
+// internal/cli/traceprop, for outbound W3C traceparent/tracestate propagation
+// on demo HTTP requests; it emits no spans or metrics of its own.
 package demo

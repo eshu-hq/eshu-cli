@@ -38,7 +38,8 @@ this order:
    `Tracestate`, when present) is used.
 3. **Environment variables:** if `TRACEPARENT` is set to a valid W3C
    `traceparent`, that value is propagated verbatim. When `TRACESTATE` is also
-   set and free of CR/LF characters, it is propagated as `Tracestate`.
+   set and free of invalid HTTP header control bytes (ASCII `0x00`–`0x1f`
+   except `\t`, plus `0x7f`), it is propagated as `Tracestate`.
 4. **Freshly generated W3C traceparent:** otherwise, `eshu-cli` mints a valid
    version-00 sampled header per request using `crypto/rand`:
 
@@ -53,12 +54,15 @@ this order:
 `ParseTraceparent` validates `<version>-<trace-id>-<parent-id>-<trace-flags>`
 against the W3C Trace Context Level 1 grammar:
 
-- Lowercase hexadecimal digits only (`0-9a-f`).
-- Version is 2 hex digits and not `ff`; version `00` requires exactly 4 fields.
+- Lowercase hexadecimal digits only (`0-9a-f`) for the core four fields.
+- Version is 2 hex digits and not `ff`; version `00` requires exactly 4 fields,
+  and future versions require every additional `-`-delimited segment to be
+  non-empty.
 - Trace ID is 32 hex digits and not all zeros.
 - Parent ID is 16 hex digits and not all zeros.
 - Trace flags is 2 hex digits.
-- Values containing `\r` or `\n` are rejected.
+- Values containing invalid HTTP header control bytes (ASCII `0x00`–`0x1f`
+  except `\t`, plus `0x7f`) are rejected.
 
 If `TRACEPARENT` is unset or invalid, `eshu-cli` falls back to generating a
 fresh `traceparent` and drops any ambient `TRACESTATE` value so a newly minted
@@ -69,7 +73,7 @@ trace never inherits unrelated vendor state.
 | Variable | Required | Default | Effect |
 | --- | --- | --- | --- |
 | `TRACEPARENT` | No | freshly generated per request | Upstream W3C `traceparent` header propagated to Eshu API and MCP endpoints when valid |
-| `TRACESTATE` | No | empty | Upstream W3C `tracestate` header propagated only when `TRACEPARENT` is valid (trimmed; values containing CR/LF are ignored) |
+| `TRACESTATE` | No | empty | Upstream W3C `tracestate` header propagated only when `TRACEPARENT` is valid (trimmed; values containing invalid HTTP header control bytes — ASCII `0x00`–`0x1f` except `\t`, plus `0x7f` — are ignored) |
 
 ### Example: correlating a CI step with server traces
 

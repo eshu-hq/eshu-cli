@@ -63,10 +63,12 @@ func FromContext(ctx context.Context) (Context, bool) {
 // ParseTraceparent validates and trims raw according to W3C Trace Context
 // rules: "<version>-<trace-id>-<parent-id>-<trace-flags>" with lowercase hex,
 // version != "ff", non-zero 32-hex trace-id, non-zero 16-hex parent-id, and
-// 2-hex trace-flags. Version "00" requires exactly four dash-separated fields.
+// 2-hex trace-flags. Version "00" requires exactly four dash-separated fields;
+// future versions require every additional dash-separated segment to be
+// non-empty and reject invalid HTTP header control bytes.
 func ParseTraceparent(raw string) (string, bool) {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" || strings.ContainsAny(trimmed, "\r\n") {
+	if trimmed == "" || hasInvalidHeaderCTL(trimmed) {
 		return "", false
 	}
 	parts := strings.Split(trimmed, "-")
@@ -80,6 +82,11 @@ func ParseTraceparent(raw string) (string, bool) {
 	if version == "00" && len(parts) != 4 {
 		return "", false
 	}
+	for _, extra := range parts[4:] {
+		if extra == "" {
+			return "", false
+		}
+	}
 	if !isLowerHex(traceID, 32) || isAllZero(traceID) {
 		return "", false
 	}
@@ -92,11 +99,12 @@ func ParseTraceparent(raw string) (string, bool) {
 	return trimmed, true
 }
 
-// SanitizeTracestate trims whitespace and rejects values containing CR or LF
-// so header injection cannot occur.
+// SanitizeTracestate trims whitespace and rejects values containing ASCII
+// control bytes other than horizontal tab (0x00-0x1f except '\t', plus 0x7f)
+// so header injection and invalid net/http header values cannot occur.
 func SanitizeTracestate(raw string) string {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" || strings.ContainsAny(trimmed, "\r\n") {
+	if trimmed == "" || hasInvalidHeaderCTL(trimmed) {
 		return ""
 	}
 	return trimmed
@@ -196,6 +204,16 @@ func isLowerHex(s string, wantLen int) bool {
 		}
 	}
 	return true
+}
+
+func hasInvalidHeaderCTL(s string) bool {
+	for i := 0; i < len(s); i++ {
+		b := s[i]
+		if (b < 0x20 && b != '\t') || b == 0x7f {
+			return true
+		}
+	}
+	return false
 }
 
 func isAllZero(s string) bool {

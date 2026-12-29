@@ -40,8 +40,20 @@ func TestParseTraceparent(t *testing.T) {
 			want:   "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra",
 			wantOK: true,
 		},
+		{
+			name:   "valid future version with multiple trailing fields",
+			raw:    "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra-more",
+			want:   "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra-more",
+			wantOK: true,
+		},
 		{name: "empty", raw: "", wantOK: false},
 		{name: "newline injection", raw: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\r\nX: y", wantOK: false},
+		{name: "future version empty trailing segment", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-", wantOK: false},
+		{name: "future version empty middle segment", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01--extra", wantOK: false},
+		{name: "future version trailing dash after extra", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra-", wantOK: false},
+		{name: "future version NUL CTL rejected", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-ext\x00", wantOK: false},
+		{name: "future version unit separator CTL rejected", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-ext\x1f", wantOK: false},
+		{name: "future version DEL CTL rejected", raw: "01-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-ext\x7f", wantOK: false},
 		{name: "too few fields", raw: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7", wantOK: false},
 		{name: "v00 extra fields", raw: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra", wantOK: false},
 		{name: "version ff invalid", raw: "ff-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01", wantOK: false},
@@ -66,14 +78,35 @@ func TestParseTraceparent(t *testing.T) {
 func TestSanitizeTracestate(t *testing.T) {
 	t.Parallel()
 
-	if got := SanitizeTracestate("  congo=t61rcWkgMzE,rojo=00f067aa0ba902b7  "); got != "congo=t61rcWkgMzE,rojo=00f067aa0ba902b7" {
-		t.Fatalf("SanitizeTracestate trimmed = %q", got)
+	cases := []struct {
+		name string
+		raw  string
+		want string
+	}{
+		{
+			name: "trimmed valid value",
+			raw:  "  congo=t61rcWkgMzE,rojo=00f067aa0ba902b7  ",
+			want: "congo=t61rcWkgMzE,rojo=00f067aa0ba902b7",
+		},
+		{
+			name: "horizontal tab allowed",
+			raw:  "congo=1,\trojo=2",
+			want: "congo=1,\trojo=2",
+		},
+		{name: "empty", raw: "", want: ""},
+		{name: "CRLF injection", raw: "vendor=1\r\nEvil: true", want: ""},
+		{name: "NUL byte rejected", raw: "vendor=1\x00extra", want: ""},
+		{name: "0x1f CTL rejected", raw: "vendor=1\x1fextra", want: ""},
+		{name: "DEL 0x7f CTL rejected", raw: "vendor=1\x7f", want: ""},
 	}
-	if got := SanitizeTracestate(""); got != "" {
-		t.Fatalf("SanitizeTracestate empty = %q, want empty", got)
-	}
-	if got := SanitizeTracestate("vendor=1\r\nEvil: true"); got != "" {
-		t.Fatalf("SanitizeTracestate CRLF = %q, want empty", got)
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if got := SanitizeTracestate(tc.raw); got != tc.want {
+				t.Fatalf("SanitizeTracestate(%q) = %q, want %q", tc.raw, got, tc.want)
+			}
+		})
 	}
 }
 
