@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"path/filepath"
 	"time"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 // RuntimeProbe is the set of injectable seams the runtime-detection
@@ -102,7 +104,7 @@ func firstRunComposeFile(probe RuntimeProbe, workspaceRoot string) string {
 // transport error is reported as not healthy; readiness is never inferred from
 // the absence of a check.
 func APIHealthy(baseURL string) bool {
-	client := &http.Client{Timeout: 3 * time.Second}
+	client := &http.Client{Timeout: 3 * time.Second, Transport: traceprop.NewTransport(nil)}
 	resp, err := client.Get(baseURL + "/health")
 	if err != nil {
 		return false

@@ -4,12 +4,15 @@
 package main
 
 import (
+	"net/http"
 	"os"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	cliconfig "github.com/eshu-hq/eshu-cli/internal/cli/config"
 	clidoctor "github.com/eshu-hq/eshu-cli/internal/cli/doctor"
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 // newDoctorCommand builds the `eshu doctor` diagnostics reporter. It stays
@@ -42,5 +45,9 @@ func runDoctor(cmd *cobra.Command, _ []string) error {
 		APIBaseURL:  NewAPIClient("", "", "").BaseURL,
 		Neo4jURI:    neo4jURI,
 		PostgresDSN: os.Getenv("ESHU_POSTGRES_DSN"),
+		HTTPClient: &http.Client{
+			Timeout:   3 * time.Second,
+			Transport: traceprop.NewTransport(nil),
+		},
 	})
 }

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 	"github.com/eshu-hq/eshu-sdk/wirecontract"
 )
 
@@ -62,7 +63,7 @@ type mcpRPCResponse struct {
 // follows cursor pagination, and closes any created session on exit.
 func ListRemoteTools(ctx context.Context, client *http.Client, endpointURL, token string) ([]wirecontract.ToolDefinition, error) {
 	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
+		client = &http.Client{Timeout: 15 * time.Second, Transport: traceprop.NewTransport(nil)}
 	}
 	endpoint := HostedEndpointURL(endpointURL, false)
 
@@ -183,6 +184,7 @@ func deleteMCPSession(ctx context.Context, client *http.Client, endpoint, token,
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	req.Header.Set(mcpSessionHeader, sessionID)
+	traceprop.InjectRequest(req)
 	resp, err := client.Do(req) // #nosec G107 -- endpoint is operator-configured MCP service URL
 	if err != nil {
 		return
@@ -200,6 +202,7 @@ func setMCPHeaders(req *http.Request, token, sessionID string) {
 	if sessionID != "" {
 		req.Header.Set(mcpSessionHeader, sessionID)
 	}
+	traceprop.InjectRequest(req)
 }
 
 func postMCPJSONRPC(ctx context.Context, client *http.Client, endpoint, token, sessionID string, payload any) (*mcpRPCResponse, string, error) {

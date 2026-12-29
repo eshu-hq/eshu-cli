@@ -15,6 +15,7 @@ import (
 
 	"github.com/eshu-hq/eshu-cli/internal/cli/apierr"
 	cliconfig "github.com/eshu-hq/eshu-cli/internal/cli/config"
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 const eshuEnvelopeMIMEType = "application/eshu.envelope+json"
@@ -84,7 +85,8 @@ func NewAPIClient(serviceURL, apiKey, profile string) *APIClient {
 		BaseURL: base,
 		APIKey:  key,
 		HTTPClient: &http.Client{
-			Timeout: timeout,
+			Timeout:   timeout,
+			Transport: traceprop.NewTransport(nil),
 		},
 	}
 }
@@ -132,6 +134,7 @@ func (c *APIClient) do(method, path string, body, result any, accept string) err
 	if c.APIKey != "" {
 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
+	traceprop.InjectRequest(req)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {

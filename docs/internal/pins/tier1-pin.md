@@ -33,6 +33,9 @@ Wave-4 (eshu-hq/eshu-cli#92) adds three Tier-1 deltas: the jsonwrite
 consolidation in `cmd/eshu/trace.go`, `internal/cli/change/render.go`, and
 `internal/cli/playbooks/playbooks.go` (Tier-2/3 deltas live in their pin
 files).
+Observability Wave 3A (eshu-hq/eshu-webhook#69) adds one Tier-1 delta:
+outbound W3C `traceparent`/`tracestate` propagation in `cmd/eshu/client.go`
+via `internal/cli/traceprop` (`testdata/parity/deltas/cmd/eshu/client.go.patch`).
 The CI parity lane runs `--fetch --require-fetch`, so a fetch failure is a
 hard FAIL there instead of a SKIP.
 
@@ -61,7 +64,7 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `cmd/eshu/analyze.go` | `go/cmd/eshu/analyze.go` | 080289033de6ddb7ca522a206b7238256248b6ef5c529f3a49779efb42e815c7 |
 | `cmd/eshu/basic.go` | `go/cmd/eshu/basic.go` | 81307c2af20c18cfa21ce234ac1889b5814e6013b82ea6e6e2299f6746f0688a |
 | `cmd/eshu/change_impact.go` | `go/cmd/eshu/change_impact.go` | 595c4f2aed7ea8ec1003fb00f22cdf7efb349c8b133306df4ba59e50d4f662e3 |
-| `cmd/eshu/client.go` | `go/cmd/eshu/client.go` | fe8a75e504753c3ab2fcfadd4dba0c3673357c03542ab96b7355e6aaf58e1f51 |
+| `cmd/eshu/client.go` | `go/cmd/eshu/client.go` | 88f4aad8e707c1495eb19958088d2fcfef5205d2d86b6775962b299e4cd6a422 |
 | `cmd/eshu/contract.go` | `go/cmd/eshu/contract.go` | 8220b72fb675f17f1e31e022fa9327542c184b324eafb386796ed63480f89132 |
 | `cmd/eshu/ecosystem.go` | `go/cmd/eshu/ecosystem.go` | 0aaf2874cef526f3b55a3de569ab6ce4cfe502c5cade860c34cac27d55913119 |
 | `cmd/eshu/find.go` | `go/cmd/eshu/find.go` | bd22fa01b9a084a0c7fd1fbe865ae29a6dcab7a55e6fb32094ac442efe2a7f8c |

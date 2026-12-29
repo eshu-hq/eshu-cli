@@ -37,16 +37,20 @@ process exit codes.
 
 Exact `go list -f '{{.Imports}}'` list:
 
-`[context crypto/rand crypto/sha256 encoding/hex encoding/json errors fmt github.com/eshu-hq/eshu-cli/specs io io/fs net/http net/url os path path/filepath regexp sort strings sync time]`
+`[context crypto/rand crypto/sha256 encoding/hex encoding/json errors fmt github.com/eshu-hq/eshu-cli/internal/cli/traceprop github.com/eshu-hq/eshu-cli/specs io io/fs net/http net/url os path path/filepath regexp sort strings sync time]`
 
-Zero internal dependencies beyond this package itself (`check_count cli/docsverify 1`
-in `scripts/check-census.sh`), zero Postgres or `pgx` imports, and zero
+One internal dependency beyond this package itself — `internal/cli/traceprop`
+for outbound W3C trace propagation (`check_count cli/docsverify 2` in
+`scripts/check-census.sh`) — zero Postgres or `pgx` imports, and zero
 third-party libraries.
 
 ## Telemetry
 
-None. Operator-visible output is written only to the `io.Writer` passed to
-`RenderText` or `WriteJSON`.
+Outbound HTTP requests from `APIContainerImageResolver` to the Eshu
+supply-chain API propagate W3C `traceparent` (and `tracestate` when supplied
+alongside a valid `TRACEPARENT`) via `internal/cli/traceprop`. This package
+emits no spans or metrics of its own; operator-visible output is written only
+to the `io.Writer` passed to `RenderText` or `WriteJSON`.
 
 ## Gotchas / invariants
 

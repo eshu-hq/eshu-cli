@@ -95,14 +95,15 @@ sentence.
 
 <!-- dependencies:begin -->
 
-Outside the standard library: `gopkg.in/yaml.v3`, for the manifest. Its only
-Eshu import is `internal/cli/firstrunbench`, for the shared scorecard
-vocabulary and envelope error object.
+Outside the standard library: `gopkg.in/yaml.v3`, for the manifest. Its Eshu
+imports are `internal/cli/firstrunbench`, for the shared scorecard vocabulary
+and envelope error object, and `internal/cli/traceprop`, for outbound W3C
+`traceparent`/`tracestate` propagation on demo HTTP requests.
 
 <!-- dependencies:end -->
 
 `go list -f '{{.Imports}}' ./internal/cli/demo` lists only stdlib plus those
-two packages. Test-only imports are deliberately out of scope, matching
+three packages. Test-only imports are deliberately out of scope, matching
 `.Imports`; `.TestImports` is a separate set this claim does not cover. This
 package sits purely in the CLI layer with no graph, storage, or query imports.
 
@@ -111,10 +112,12 @@ Consumed by `cmd/eshu`: `demo.go`, which carries both the
 
 ## Telemetry
 
-None. The demo runs inline with the CLI invocation and reports its own
-per-phase timings in `Result.PhaseMillis`; there is no background pipeline
-stage to instrument. The timings in `PhaseMillis` are the raw input the TTFA
-measurement lane consumes.
+Outbound HTTP requests to the demo API and MCP endpoints carry W3C
+`traceparent` (and `tracestate` when supplied alongside `TRACEPARENT`) via
+`internal/cli/traceprop`. The demo runs inline with the CLI invocation and
+reports its own per-phase timings in `Result.PhaseMillis`; there is no
+background pipeline stage or metrics endpoint to instrument. The timings in
+`PhaseMillis` are the raw input the TTFA measurement lane consumes.
 
 ## Gotchas / invariants
 

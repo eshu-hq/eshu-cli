@@ -46,14 +46,18 @@ See `doc.go` for the godoc contract.
 
 `internal/cli/scan` (readiness evaluation, scan execution seams, the
 `scan.Client` read interface, and truth labels), `internal/cli/evidredact`
-(redaction rules), and `internal/cli/apierr` (HTTP status classification for
-the auth-mismatch diagnostic).
+(redaction rules), `internal/cli/apierr` (HTTP status classification for
+the auth-mismatch diagnostic), and `internal/cli/traceprop` (outbound W3C
+`traceparent`/`tracestate` propagation on `/health` probes).
 
 ## Telemetry
 
-None. The command's observable surface is its stdout/stderr rendering, the
-JSON envelope, and the evidence artifact; the API and pipeline it probes carry
-their own telemetry.
+Outbound `/health` probes in `APIHealthy` propagate W3C `traceparent` (and
+`tracestate` when supplied alongside a valid `TRACEPARENT`) via
+`internal/cli/traceprop`. This package emits no spans or metrics of its own;
+the command's observable surface is its stdout/stderr rendering, the JSON
+envelope, and the evidence artifact, while the API and pipeline it probes
+carry their own telemetry.
 
 ## Gotchas / invariants
 

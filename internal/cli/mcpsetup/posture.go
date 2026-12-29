@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 // AuthPosture selects which credential story the emitted MCP client
@@ -74,7 +76,7 @@ type PostureProbeResult struct {
 // for the APIClient's 30s default, so this is a separate 3s-timeout client,
 // never a reused APIClient.HTTPClient.
 func newPostureProbeClient() *http.Client {
-	return &http.Client{Timeout: 3 * time.Second}
+	return &http.Client{Timeout: 3 * time.Second, Transport: traceprop.NewTransport(nil)}
 }
 
 // HostedPostureProbe adapts probeAuthPosture to the func(string)
@@ -100,7 +102,15 @@ func probeAuthPosture(client *http.Client, baseURL string) PostureProbeResult {
 	base := NormalizeServiceBaseURL(baseURL)
 	url := base + "/.well-known/oauth-protected-resource"
 
-	resp, err := client.Get(url) // #nosec G107 -- url is operator-supplied --service-url, not request-controlled
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return PostureProbeResult{
+			Posture: PostureToken,
+			Warning: fmt.Sprintf("could not verify auth posture (probe %s failed: %v); emitting per-user token config. If this deployment uses SSO for MCP, re-run with --auth sso.", url, err),
+		}
+	}
+	traceprop.InjectRequest(req)
+	resp, err := client.Do(req) // #nosec G107,G704 -- url is operator-supplied --service-url, not request-controlled
 	if err != nil {
 		return PostureProbeResult{
 			Posture: PostureToken,

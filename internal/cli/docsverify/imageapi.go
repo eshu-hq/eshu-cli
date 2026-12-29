@@ -10,6 +10,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 const (
@@ -53,7 +55,7 @@ func APIContainerImageResolver(cfg APIImageClientConfig) ContainerImageResolver 
 	baseURL := strings.TrimRight(strings.TrimSpace(cfg.BaseURL), "/")
 	httpClient := cfg.HTTPClient
 	if httpClient == nil {
-		httpClient = &http.Client{Timeout: defaultAPITimeout}
+		httpClient = &http.Client{Timeout: defaultAPITimeout, Transport: traceprop.NewTransport(nil)}
 	}
 	maxBytes := cfg.MaxResponseBytes
 	if maxBytes <= 0 {
@@ -94,6 +96,7 @@ func fetchContainerImageIdentity(
 	if strings.TrimSpace(apiKey) != "" {
 		req.Header.Set("Authorization", "Bearer "+apiKey)
 	}
+	traceprop.InjectRequest(req)
 	resp, err := client.Do(req) // #nosec G704 -- operator-configured Eshu API endpoint
 	if err != nil {
 		return ContainerImageResolution{}

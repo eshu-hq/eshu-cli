@@ -1,0 +1,28 @@
+--- core/go/cmd/eshu/client.go
++++ dest/cmd/eshu/client.go
+@@ -15,6 +15,7 @@
+ 
+ 	"github.com/eshu-hq/eshu-cli/internal/cli/apierr"
+ 	cliconfig "github.com/eshu-hq/eshu-cli/internal/cli/config"
++	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
+ )
+ 
+ const eshuEnvelopeMIMEType = "application/eshu.envelope+json"
+@@ -84,7 +85,8 @@
+ 		BaseURL: base,
+ 		APIKey:  key,
+ 		HTTPClient: &http.Client{
+-			Timeout: timeout,
++			Timeout:   timeout,
++			Transport: traceprop.NewTransport(nil),
+ 		},
+ 	}
+ }
+@@ -132,6 +134,7 @@
+ 	if c.APIKey != "" {
+ 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
+ 	}
++	traceprop.InjectRequest(req)
+ 
+ 	resp, err := c.HTTPClient.Do(req)
+ 	if err != nil {
