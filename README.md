@@ -167,6 +167,7 @@ you want the full command list.
 | [Guides](docs/guides/README.md) | Operate, credentials and profiles, and troubleshooting, step by step |
 | [Concepts](docs/concepts/README.md) | How a command becomes an HTTP call, and which commands touch local files instead |
 | [Configuration reference](docs/reference/configuration.md) | Flags, env vars, profiles, saved settings, and exit codes |
+| [Telemetry reference](docs/reference/telemetry.md) | Outbound W3C `traceparent`/`tracestate` propagation, stdout/stderr, and zero credential logging |
 | [Architecture](docs/architecture/README.md) | Place in Eshu, components, and stack |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, with captions and text versions |
 | [Release](docs/release.md) | Versioned binaries, checksums, and upgrades |

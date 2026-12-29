@@ -13,6 +13,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/eshu-hq/eshu-cli/internal/cli/traceprop"
 )
 
 // DefaultProject is the Compose project name `eshu demo` owns. It is
@@ -47,7 +49,7 @@ const readyPollInterval = 2 * time.Second
 const httpTimeout = 30 * time.Second
 
 // httpClient is the bounded client for all demo reads.
-var httpClient = &http.Client{Timeout: httpTimeout}
+var httpClient = &http.Client{Timeout: httpTimeout, Transport: traceprop.NewTransport(nil)}
 
 // ExecFunc shells out with an explicit extra environment. Compose needs
 // the ephemeral demo key in its env, so the seam carries it rather than the

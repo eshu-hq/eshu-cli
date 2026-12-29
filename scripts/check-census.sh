@@ -34,12 +34,13 @@ check_count cli/entitymap 2
 check_count cli/freshness 2
 check_count cli/config 1
 check_count cli/reposelector 1
-check_count cli/mcpsetup 3
+check_count cli/mcpsetup 4
 check_count cli/opdigest 1
 check_count cli/component 2
 check_count cli/evidredact 2
 check_count urlredact 1
 check_count cli/jsonwrite 1
+check_count cli/traceprop 1
 check_count cli/doctor 3
 check_count buildinfo 1
 # Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2):
@@ -56,13 +57,13 @@ check_count apicontract/packet 5
 check_count apicontract/toolcatalog 1
 check_count apicontract/playbook 3
 check_count capabilitycatalog 1
-check_count cli/firstrun 6
-check_count cli/firstrunbench 7
-check_count cli/demo 8
-check_count cli/docsverify 1
-check_count cli/hosted 11
+check_count cli/firstrun 7
+check_count cli/firstrunbench 8
+check_count cli/demo 9
+check_count cli/docsverify 2
+check_count cli/hosted 12
 check_count cli/localhost 1
-check_count cli/assistantguidance 5
+check_count cli/assistantguidance 6
 check_count cli/hookpreflight 1
 check_count cli/procexec 1
 check_count cli/scan 2
@@ -70,7 +71,7 @@ check_count cli/vulnscan 10
 check_count cli/evbundle 3
 check_count cli/evidpacket 2
 check_count cli/investigation 7
-check_count cli/compparity 17
+check_count cli/compparity 18
 check_count competitiveparity 1
 check_count evidencebundle 2
 check_count packetdogfood 1
@@ -87,6 +88,9 @@ check_count vulnerabilityparityproof 3
 # deleted; importers read the SDK type), playbooks/change/component/vulnscan
 # +1 (they delegate to the new jsonwrite helper), hosted 12->11 and
 # assistantguidance 6->5 (the resultshape edge is gone).
+# Observability Wave 3A (eshu-hq/eshu-webhook#69): cli/traceprop (stdlib-only
+# W3C traceparent/tracestate helper, closure 1) adds +1 to mcpsetup, firstrun,
+# firstrunbench, demo, docsverify, hosted, assistantguidance, and compparity.
 
 # 2. forbidden packages and core imports nowhere in any populated closure.
 FORBIDDEN="query|mcp|serviceintel|doctruth|component|storage|eshulocal|localsupervisor"

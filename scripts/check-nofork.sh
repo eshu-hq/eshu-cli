@@ -52,7 +52,7 @@ moved_files() {
   find cmd/eshu internal -name '*.go' | sort | while read -r dest; do
     case "$dest" in
       cmd/eshu/doc.go | cmd/eshu/neo4j.go | cmd/eshu/stubs.go | cmd/eshu/stubs_test.go | \
-        cmd/eshu/client_bearer_test.go | \
+        cmd/eshu/client_bearer_test.go | cmd/eshu/client_traceparent_test.go | \
         cmd/eshu/report.go | cmd/eshu/report_test.go | \
         cmd/eshu/service_report.go | cmd/eshu/service_report_test.go | \
         cmd/eshu/scorecard.go | cmd/eshu/scorecard_test.go | \
@@ -119,6 +119,7 @@ moved_files() {
         internal/cli/localhost/* | \
         internal/cli/procexec/* | \
         internal/cli/scan/* | \
+        internal/cli/traceprop/* | \
         internal/cli/vulnscan/* | \
         internal/exports/* | \
         internal/packageidentity/* | \
