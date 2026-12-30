@@ -10,10 +10,10 @@ owners:
 purpose: >
   Pin the five demo-mode questions to concrete, already-shipped read surfaces
   and to the golden-corpus-gate artifacts that make each answer correct and
-  correlated. This spec is the acceptance oracle for issue #4741: every
-  sibling issue under epic #4592 (the demo command, the guided path, the
-  console overlay) tests against the questions declared here rather than
-  inventing new query capability.
+  correlated. This spec is the acceptance oracle for demo first answers: every
+  demo surface (the demo command, the guided path, the console overlay) tests
+  against the questions declared here rather than inventing new query
+  capability.
 
 design: >
   The demo corpus is the same corpus the B-7 golden-corpus gate already proves
@@ -42,7 +42,7 @@ design: >
   surfaces return ready_zero_findings). Rather than pin an empty or fabricated
   vulnerability answer, Q4 demonstrates the cross-repo dependency the corpus
   does prove (orders-api -> github.com/acme/lib-common, rc-3), and its note
-  records the evaluated-and-rejected vulnerability framing plus the #4747 hook
+  records the evaluated-and-rejected vulnerability framing plus the hook
   where a real impact finding could later be seeded.
 
 questions:
@@ -130,8 +130,7 @@ questions:
       # the gate fails if the correlations array regresses to empty.
       minimum_results: 2
       # results_field names which required_response_fields entry minimum_results
-      # counts, explicitly (eshu-hq/eshu#5566) rather than inferring it from list
-      # order.
+      # counts, explicitly rather than inferring it from list order.
       results_field: correlations
       demonstrates_correlations:
         - rc-4
@@ -218,7 +217,7 @@ questions:
       corpus proves is the cross-repo dependency: orders-api's go.mod declares a
       dependency on github.com/acme/lib-common, resolved to the in-corpus owner
       repo via the package-registry source hint (rc-3, the B-13 cross-repo
-      DEPENDS_ON fix). Issue #4747 owns the demo-org coherence profile in the
+      DEPENDS_ON fix). The demo-org coherence profile lives in the
       generators; a real CVE-to-component impact finding could be seeded there
       later, at which point this question could become dependency ->
       vulnerability. Pinned to list_package_registry_correlations
@@ -228,7 +227,7 @@ questions:
     expected_answer:
       # correlations is the top-level result array, so it lives in
       # required_response_fields; results_field names it explicitly
-      # (eshu-hq/eshu#5566) rather than inferring it from list order. The
+      # rather than inferring it from list order. The
       # per-item paths stay in required_json_paths.
       required_response_fields:
         - collector_readiness
@@ -283,8 +282,7 @@ questions:
       # observability->workload coverage cannot silently regress to empty.
       minimum_results: 1
       # results_field names which required_response_fields entry minimum_results
-      # counts, explicitly (eshu-hq/eshu#5566) rather than inferring it from list
-      # order.
+      # counts, explicitly rather than inferring it from list order.
       results_field: correlations
       demonstrates_correlations:
         - rc-2

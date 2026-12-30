@@ -1,4 +1,4 @@
-# Tier-3 population pin (Refs eshu-hq/eshu#8874)
+# Tier-3 population pin
 
 Third-population slice: the census-passing deferred families. `doctor`
 moves as a frozen verbatim copy (closure 3, sole CLI consumer); `workspace`
@@ -14,8 +14,8 @@ eshu origin/main, so there is no thin-client target yet.
   below is byte-identical between this pin and eshu origin/main `960206d657`
   (verified per file with sha256 before the copy), so the Tier-2 pin SHA
   covers Tier-3 with no new core pin.
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.2.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92).
-- `github.com/eshu-hq/eshu-sdk/collector v0.3.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92): `internal/cli/doctor` needs
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92, eshu-hq/eshu-cli#100).
+- `github.com/eshu-hq/eshu-sdk/collector v0.6.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92, eshu-hq/eshu-cli#100): `internal/cli/doctor` needs
   `evidredact.Endpoint`, which needs `urlredact.Query`, which predicates on
   `collector.IsSensitiveKeyName`. Tier-2 left `urlredact/query.go` out
   because no Tier-2 family needed it; doctor needs it, forking the walk is

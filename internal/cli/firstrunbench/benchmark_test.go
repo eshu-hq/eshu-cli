@@ -65,8 +65,8 @@ func TestEvaluatePassesOnCompleteProof(t *testing.T) {
 	}
 }
 
-// TestEvaluateFailsOnHealthOnly is the mandatory correctness invariant from
-// issue #1772: a "first answer" that comes from health/readiness state without
+// TestEvaluateFailsOnHealthOnly pins a mandatory correctness invariant:
+// a "first answer" that comes from health/readiness state without
 // a returned bounded query MUST be rejected.
 func TestEvaluateFailsOnHealthOnly(t *testing.T) {
 	env := completeEnvelope()

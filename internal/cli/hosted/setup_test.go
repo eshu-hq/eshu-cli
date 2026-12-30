@@ -354,7 +354,7 @@ func TestSetupEnvelopeCarriesRunError(t *testing.T) {
 }
 
 // TestSetupHostedSnippetGenerated proves the report carries a hosted MCP
-// snippet produced via the #1767 snippet helpers and that the snippet uses the
+// snippet produced via the shared snippet helpers and that the snippet uses the
 // env-var reference rather than the raw secret.
 func TestSetupHostedSnippetGenerated(t *testing.T) {
 	t.Parallel()

@@ -7,9 +7,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo"
 	"github.com/spf13/cobra"
-
-	"github.com/eshu-hq/eshu-cli/internal/buildinfo"
 )
 
 var (

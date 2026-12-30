@@ -241,7 +241,7 @@ func TestRelOrPathFallsBackToAbsolute(t *testing.T) {
 
 // TestGuidanceBodyStatesIndexedFileRule keeps the "file not found may mean not
 // indexed" note in the shared guidance, so assistants do not tell users Eshu
-// cannot see dotfiles (#8808).
+// cannot see dotfiles.
 func TestGuidanceBodyStatesIndexedFileRule(t *testing.T) {
 	for _, p := range SupportedPlatforms() {
 		body := strings.Join(strings.Fields(GuidanceBody(p)), " ")
@@ -266,7 +266,7 @@ func TestGuidanceBodyStatesIndexedFileRule(t *testing.T) {
 	}
 }
 
-// TestRitualVerificationCountsToolcatalogTools pins the #13258 wiring:
+// TestRitualVerificationCountsToolcatalogTools pins the toolcatalog wiring:
 // RitualVerification feeds mcpsetup the query/toolcatalog read-only surface
 // (successor to the retired internal/mcp surface), so the tools-visible
 // stage passes and names that surface's exact tool count.

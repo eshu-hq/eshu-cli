@@ -42,7 +42,6 @@ check_count urlredact 1
 check_count cli/jsonwrite 1
 check_count cli/traceprop 1
 check_count cli/doctor 3
-check_count buildinfo 1
 # Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2):
 # restored EXTRACT families (demo, demo-benchmark, vuln-scan, scan, first-run,
 # first-run-benchmark, hosted-setup, hosted-onboard, assistant, evidence,
@@ -67,7 +66,7 @@ check_count cli/assistantguidance 6
 check_count cli/hookpreflight 1
 check_count cli/procexec 1
 check_count cli/scan 2
-check_count cli/vulnscan 10
+check_count cli/vulnscan 8
 check_count cli/evbundle 3
 check_count cli/evidpacket 2
 check_count cli/investigation 7
@@ -77,9 +76,8 @@ check_count evidencebundle 2
 check_count packetdogfood 1
 check_count redact 1
 check_count exports 1
-check_count packageidentity 1
-check_count vulnerabilityparity 2
-check_count vulnerabilityparityproof 3
+check_count vulnerabilityparity 1
+check_count vulnerabilityparityproof 2
 # Tier-3 note: evidredact 1->2 and mcpsetup 3->4 come from the endpoint.go
 # move (Endpoint walks urlredact.Query). Core shows the same edge:
 # go/internal/cli/evidredact closes over urlredact plus itself at the pin.
@@ -91,6 +89,10 @@ check_count vulnerabilityparityproof 3
 # Observability Wave 3A (eshu-hq/eshu-webhook#69): cli/traceprop (stdlib-only
 # W3C traceparent/tracestate helper, closure 1) adds +1 to mcpsetup, firstrun,
 # firstrunbench, demo, docsverify, hosted, assistantguidance, and compparity.
+# SDK modernization (eshu-hq/eshu-cli#100): internal/buildinfo and
+# internal/packageidentity are deleted in favor of eshu-sdk
+# runtimecontract/buildinfo and factschema/packageidentity; cli/vulnscan 10->8,
+# vulnerabilityparity 2->1, vulnerabilityparityproof 3->2.
 
 # 2. forbidden packages and core imports nowhere in any populated closure.
 FORBIDDEN="query|mcp|serviceintel|doctruth|component|storage|eshulocal|localsupervisor"

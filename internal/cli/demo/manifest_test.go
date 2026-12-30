@@ -184,7 +184,7 @@ func TestDemoUp_MintsAnEphemeralKeyAndPassesItToCompose(t *testing.T) {
 		t.Fatalf("up: %v", err)
 	}
 	// The demo runtime overlay refuses to start mcp-server with no resolvable
-	// credential source (#5168), so "zero credentials" has to mean the command
+	// credential source, so "zero credentials" has to mean the command
 	// mints one rather than that the stack runs without one.
 	if rt.apiKey == "" {
 		t.Fatal("no ephemeral demo key was minted; mcp-server will refuse to start")

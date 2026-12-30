@@ -106,7 +106,7 @@ jobs:
             VERSION="${GITHUB_SHA::12}"
           fi
           go build -trimpath \
-            -ldflags="-s -w -X github.com/eshu-hq/eshu-cli/internal/buildinfo.Version=${VERSION}" \
+            -ldflags="-s -w -X github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo.Version=${VERSION}" \
             -o dist/${{ matrix.artifact_name }} ./cmd/eshu
           test -s dist/${{ matrix.artifact_name }}
           if [[ "${{ matrix.native }}" == "true" ]]; then

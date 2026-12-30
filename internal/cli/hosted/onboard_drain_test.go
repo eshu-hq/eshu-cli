@@ -9,8 +9,8 @@ import (
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/playbook"
 )
 
-// TestStarterPlaybooksDrainsQueryImport pins the onboarding artifact seam
-// after the #9669 row-3 drain: starter workflows project the playbook
+// TestStarterPlaybooksDrainsQueryImport pins the onboarding artifact seam:
+// starter workflows project the playbook
 // catalog leaf directly, never the
 // handler package. The catalog is the single source of truth for
 // first-class starter workflows, so an empty projection fails here instead

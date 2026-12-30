@@ -44,7 +44,7 @@ func warmMeasurements() BenchmarkMeasurements {
 // copied from cmd/eshu's first_run.go, where it fills a REPO argument slot,
 // and the copy kept that placeholder; in this package the mode line is the
 // only caller, so `mode : <repo>` was a repository placeholder in a field
-// that holds cold/warm (#6152 review).
+// that holds cold/warm.
 func TestRenderBenchmarkVerdict_EmptyModeRendersUnsetPlaceholder(t *testing.T) {
 	t.Parallel()
 

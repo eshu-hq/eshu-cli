@@ -47,7 +47,7 @@ func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 		"ARG VERSION=dev",
 		"ARG TARGETOS=linux",
 		"ARG TARGETARCH",
-		"-X github.com/eshu-hq/eshu-cli/internal/buildinfo.Version=${VERSION}",
+		"-X github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo.Version=${VERSION}",
 	} {
 		if !strings.Contains(stage, want) {
 			t.Errorf("Dockerfile build stage lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)

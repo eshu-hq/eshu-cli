@@ -111,7 +111,7 @@ func TestBuildVulnScanReportPreservesJSTSReachabilityConfidence(t *testing.T) {
 	}
 }
 
-// TestBuildVulnScanReportPreservesScanProvenance pins the #10029 console
+// TestBuildVulnScanReportPreservesScanProvenance pins the console
 // surface: a Go finding whose reachability carries govulncheck scan
 // provenance shows scan level, scan mode, scanner version, and trace count,
 // while a provenance-absent finding keeps the prior shape with none of the

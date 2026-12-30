@@ -20,7 +20,7 @@ stack.
 | --- | --- |
 | `cmd/eshu/` | The binary and its command tree (`main.go`, `root.go`, one file per family: `basic.go`, `find.go`, `trace.go`, `install.go`, `config.go`, `mcp.go`, `doctor.go`, …), plus the API client (`client.go`) and output shaping (`output.go`). |
 | `internal/cli/` | Family support packages: saved config (`config/`), MCP client setup (`mcpsetup/`), diagnostics (`doctor/`), freshness, entity maps, redaction, and friends. |
-| `internal/buildinfo/`, `internal/urlredact/` | Version stamping for releases, and keeping secrets out of printed URLs. |
+| `internal/urlredact/` | Keeping secrets out of printed URLs (release version stamping comes from `eshu-sdk/runtimecontract/buildinfo`). |
 | `testdata/` | Fixtures, including the parity goldens the release proof leans on. |
 
 How a command travels through these parts is told in

@@ -1,0 +1,18 @@
+# CODEOWNERS for eshu-cli.
+# Default ownership for the whole tree.
+* @linuxdynasty
+
+# Binary entrypoint and container image.
+/cmd/ @linuxdynasty
+Dockerfile @linuxdynasty
+
+# Internal CLI packages and contract surface.
+/internal/ @linuxdynasty
+
+# Parity, census, and verification scripts and fixtures.
+/scripts/ @linuxdynasty
+/testdata/ @linuxdynasty
+
+# Documentation and CI/release workflows.
+/docs/ @linuxdynasty
+/.github/ @linuxdynasty

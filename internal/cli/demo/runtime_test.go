@@ -184,7 +184,7 @@ func TestDemoUp_RecordsPerPhaseTimings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("up: %v", err)
 	}
-	// These are the raw input the TTFA issue (#4744) consumes.
+	// These are the raw input the TTFA benchmark consumes.
 	for _, phase := range []string{"preflight", "up", "ready", "first_answer"} {
 		if _, ok := res.PhaseMillis[phase]; !ok {
 			t.Errorf("phase %q missing from timings %v", phase, res.PhaseMillis)

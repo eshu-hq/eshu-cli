@@ -145,8 +145,8 @@ func TestSetValueMkdirFailure(t *testing.T) {
 	}
 }
 
-// TestSetValueRefusesOversizedLineWithoutTruncating pins issue #10203
-// finding L2: a .env line longer than the scanner token cap (64 KiB) must
+// TestSetValueRefusesOversizedLineWithoutTruncating pins the line-cap
+// safety check: a .env line longer than the scanner token cap (64 KiB) must
 // make SetValue fail instead of silently rewriting the file from the
 // truncated prefix Load managed to scan, which would drop every key after
 // the oversized line.
@@ -185,7 +185,7 @@ func TestSetValueRefusesDirectoryEnvPath(t *testing.T) {
 	}
 }
 
-// TestWriteIsAtomicWithOwnerOnlyPerms pins issue #10203 finding L3: SetValue
+// TestWriteIsAtomicWithOwnerOnlyPerms pins crash-atomic writes: SetValue
 // and Reset replace .env through a same-directory temp file plus rename, so
 // a crash mid-write cannot leave a torn file, the result is always 0600
 // (even when a looser-permission file pre-existed, which os.WriteFile alone

@@ -5,7 +5,7 @@ package vulnscan
 
 import "testing"
 
-// TestExitClassificationTargetSkipped is the #9612 P2 regression: a skipped
+// TestExitClassificationTargetSkipped pins the target-skipped regression: a skipped
 // scan exits 4 with the target_skipped reason so automation can distinguish a
 // planner skip from a failed lookup, which the default arm mislabels.
 func TestExitClassificationTargetSkipped(t *testing.T) {

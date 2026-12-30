@@ -55,8 +55,8 @@ func TestRenderVulnScanRepoSummaryIncludesReadinessEvidenceAndRemediation(t *tes
 }
 
 // TestRenderSummaryFindingsLineMatchesTruncation pins the exact bytes of the
-// findings line in both states. #6059 moved this renderer out of package main
-// and rerouted its writes through writef, which turned one fmt.Fprint and one
+// findings line in both states. Moving this renderer out of package main
+// rerouted its writes through writef, which turned one fmt.Fprint and one
 // fmt.Fprintln into fmt.Fprintf calls. Those three produce the same bytes here,
 // and this test is what says so — the CLI parity harness never reaches the text
 // summary, because every case it can run without a live API exits before the
