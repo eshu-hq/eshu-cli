@@ -25,8 +25,8 @@ feature or from another host.
 | Cursor | Guidance-only until Cursor exposes an equivalent documented hook or rules integration that can run the same bounded preflight without changing source. |
 | Other MCP clients | Guidance-only unless the client documents a compatible pre-tool or pre-search extension point. |
 
-Unsupported hosts continue to use [Assistant Guidance](assistant-guidance.md)
-and [Connect MCP](../mcp/index.md). They must not install best-guess hooks.
+Unsupported hosts continue to use [Assistant Guidance](https://github.com/eshu-hq/eshu/blob/main/docs/public/reference/assistant-guidance.md)
+and [Connect MCP](https://github.com/eshu-hq/eshu/blob/main/docs/public/mcp/index.md). They must not install best-guess hooks.
 
 ## CLI Preflight
 
@@ -159,7 +159,7 @@ support for a target host unless a PR adds implementation proof for that host:
 
 ## Related Docs
 
-- [Assistant Guidance](assistant-guidance.md)
-- [Connect MCP](../mcp/index.md)
-- [MCP Guide](../guides/mcp-guide.md)
-- [Truth Label Protocol](truth-label-protocol.md)
+- [Assistant Guidance](https://github.com/eshu-hq/eshu/blob/main/docs/public/reference/assistant-guidance.md)
+- [Connect MCP](https://github.com/eshu-hq/eshu/blob/main/docs/public/mcp/index.md)
+- [MCP Reference](https://github.com/eshu-hq/eshu/blob/main/docs/public/reference/mcp-reference.md)
+- [Truth Label Protocol](https://github.com/eshu-hq/eshu/blob/main/docs/public/reference/truth-label-protocol.md)

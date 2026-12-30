@@ -7,7 +7,7 @@ parameter resolver. A playbook is a machine-readable, bounded description of a
 common starter-prompt or cookbook workflow -- it names the ordered first-class
 tool calls, their bounded parameters, the expected truth and evidence per step,
 optional drilldowns, and declared failure modes -- so a caller or CLI surface
-can reach (as an [answer packet](../../reference/README.md))
+can reach (as an [answer packet](https://github.com/eshu-hq/eshu/blob/main/docs/public/reference/answer-packets.md))
 without guessing a tool, skipping a bound, or inventing a parameter.
 
 ## Ownership boundary
