@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestVEXPolicyMarksSkippedReadiness is the #9612 P2 regression: a skipped
+// TestVEXPolicyMarksSkippedReadiness pins the target-skipped regression: a skipped
 // scan establishes no statement, so the machine-readable policy must name
 // target_skipped next to the other non-statement readiness states.
 func TestVEXPolicyMarksSkippedReadiness(t *testing.T) {

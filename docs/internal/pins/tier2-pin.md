@@ -1,18 +1,18 @@
-# Tier-2 population pin (Refs eshu-hq/eshu#8874)
+# Tier-2 population pin
 
 Owner approval for Tier-2 CLI population recorded 2026-10-29 on the eshu
 release-prep commit (`drive/8874-tier2-population`: "Tier-2 owner-approved
 2026-10-29"). The Tier-2 wire import first pinned the closest shippable
-state, the Tier-2 pin below; eshu-hq/eshu#9631 repointed it at the published
+state, the Tier-2 pin below; a subsequent cutover repointed it at the published
 tag, leaving the core pin (frozen-file oracle) unchanged.
 
 ## Module pin
 
 - Core commit: `78c5b3d1a4b7f5309a4df6eed4487162634c4010` (eshu origin/main,
   carries S2 apicontract + S4 CLI-support endpoints).
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.2.0` (published GA tag;
-  `go.sum` pins hashes; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu#9631,
-  eshu-hq/eshu-cli#92, part of eshu-hq/eshu#6707).
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0` (published GA tag;
+  `go.sum` pins hashes; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92,
+  eshu-hq/eshu-cli#100).
   Supersedes `github.com/eshu-hq/eshu/sdk/go/apicontract
   v0.0.0-20261029223206-78c5b3d1a4b7` (toolchain-derived pseudo-version at
   the pin, retired by this repoint).
@@ -97,14 +97,14 @@ for it are historical.
 ## Recorded deltas
 
 - `internal/cli/mcpsetup/verify.go`: `mcp.ToolDefinition` ->
-  `wirecontract.ToolDefinition` (the published wire type since eshu-hq/eshu#9631;
-  before that `apicontract.ToolDefinition`; the 497-closure `mcp` root stays
+  `wirecontract.ToolDefinition` (the published wire type;
+  previously `apicontract.ToolDefinition`; the 497-closure `mcp` root stays
   out); `toolLister`/comment and `toolCountDetail` reworded to the
   remote-tools source. Patch:
   `testdata/parity/deltas/internal/cli/mcpsetup/verify.go.patch`.
 - `internal/cli/config/validate.go`: `envregistry` -> `wirecontract`
   (registry + Finding types; logic identical, messages byte-identical for
-  client-table variables; `apicontract` before eshu-hq/eshu#9631). Patch:
+  client-table variables; previously `apicontract`). Patch:
   `testdata/parity/deltas/internal/cli/config/validate.go.patch`.
 - `internal/cli/config/doc.go`: prose follows the import. Patch:
   `testdata/parity/deltas/internal/cli/config/doc.go.patch`.
@@ -144,7 +144,7 @@ for it are historical.
   (extension-host-bound, not wire-blocked), so parent and per-verb help match
   core byte-for-byte.
 - `internal/cli/component/api.go` keeps its local envelope mirror and does
-  NOT adopt `wirecontract.ResponseEnvelope` (eshu-hq/eshu#9631 decision).
+  NOT adopt `wirecontract.ResponseEnvelope` (deliberate wire-passthrough decision).
   The mirror's `Data`/`Truth map[string]any` plus `--json` passthrough lets a
   server-side field addition reach operators without a CLI release; the typed
   `ResponseEnvelope` would drop unknown fields on the decode/re-marshal

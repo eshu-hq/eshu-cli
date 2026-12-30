@@ -47,6 +47,9 @@ FAIL=0
 #   boundary corpus stay; eshu-hq/eshu-cli#92)
 # (retired in Wave 4: internal/cli/resultshape/* — importers now read the SDK
 # wirecontract/resultshape type; eshu-hq/eshu-cli#92)
+# (retired in eshu-hq/eshu-cli#100: internal/buildinfo/* and
+# internal/packageidentity/* — importers now read eshu-sdk
+# runtimecontract/buildinfo and factschema/packageidentity)
 # Their contract is pinned by parity goldens and unit tests, not the freeze.
 moved_files() {
   find cmd/eshu internal -name '*.go' | sort | while read -r dest; do
@@ -68,7 +71,6 @@ moved_files() {
         cmd/eshu/trace_service_test.go | \
         internal/cli/change/redaction_helper_test.go | internal/cli/config/credential_roundtrip_test.go | \
         internal/cli/apierr/apierr_cli_test.go | \
-        internal/buildinfo/buildinfo_cli_test.go | \
         internal/cli/evidredact/evidredact_cli_test.go | \
         internal/cli/playbooks/playbooks_cli_test.go | \
         internal/cli/reposelector/reposelector_cli_test.go | \
@@ -122,7 +124,6 @@ moved_files() {
         internal/cli/traceprop/* | \
         internal/cli/vulnscan/* | \
         internal/exports/* | \
-        internal/packageidentity/* | \
         internal/vulnerabilityparity/* | \
         internal/vulnerabilityparityproof/*)
         continue

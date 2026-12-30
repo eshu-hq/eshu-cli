@@ -1,6 +1,17 @@
 --- core/go/cmd/eshu/root.go
 +++ dest/cmd/eshu/root.go
-@@ -24,8 +24,8 @@
+@@ -7,9 +7,8 @@
+ 	"fmt"
+ 	"os"
+ 
++	"github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo"
+ 	"github.com/spf13/cobra"
+-
+-	"github.com/eshu-hq/eshu-cli/internal/buildinfo"
+ )
+ 
+ var (
+@@ -24,8 +23,8 @@
  	Long: `Eshu is both an MCP server and a CLI toolkit for code analysis.
  
  For MCP Server Mode (AI assistants):
@@ -11,7 +22,7 @@
  
  For CLI Toolkit Mode (direct usage):
    eshu index .     -- Index your current directory
-@@ -52,7 +52,6 @@
+@@ -52,7 +51,6 @@
  
  	rootCmd.AddCommand(versionCmd)
  	rootCmd.AddCommand(helpCmd)
@@ -19,7 +30,7 @@
  }
  
  var versionCmd = &cobra.Command{
-@@ -73,9 +72,3 @@
+@@ -73,9 +71,3 @@
  	Short: "Show the main help message",
  	RunE:  func(cmd *cobra.Command, args []string) error { return rootCmd.Help() },
  }

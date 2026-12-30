@@ -1,4 +1,4 @@
-# Install population pin — RETIRED (Refs eshu-hq/eshu-cli#90, eshu-hq/eshu#8874)
+# Install population pin — RETIRED (Refs eshu-hq/eshu-cli#90)
 
 ## Retirement record (`eshu-hq/eshu-cli#90`)
 
@@ -34,8 +34,8 @@ code pinned to the install contract, not as a moved copy. The core package
 (`eshu/go/internal/cli/graphinstall`) closes over the `query` root for one
 backend-name constant and over `eshulocal` for home resolution; both
 packages fail the destination census by construction, so a byte-identical
-move is impossible. The #9484 contract record ("Install filesystem and
-source contract") plus the parity gates below are the freeze instead:
+move is impossible. The install filesystem and source contract record
+plus the parity gates below are the freeze instead:
 user-visible bytes match the core binary exactly, and the census plus the
 no-fork oracle keep the destination free of core implementation handles.
 

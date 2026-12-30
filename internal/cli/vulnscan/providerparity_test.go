@@ -56,7 +56,7 @@ func TestRenderProviderParitySummaryReportsMismatchRowCount(t *testing.T) {
 }
 
 // TestParityStatusTreatsARetractedAdvisoryAsDismissed proves a finding whose
-// source retracted the advisory (#9695) counts as closed when compared with a
+// source retracted the advisory counts as closed when compared with a
 // provider alert, the way an operator-closed finding does, and that a live
 // finding still reads as open.
 func TestParityStatusTreatsARetractedAdvisoryAsDismissed(t *testing.T) {

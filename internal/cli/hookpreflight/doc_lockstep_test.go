@@ -18,7 +18,7 @@ import (
 // This file pins the claims README.md, doc.go, and the in-source
 // comments make about this package, so a future edit to the code fails a test
 // instead of silently making a sentence false. It follows the lockstep shape
-// mcpsetup/doc_lockstep_test.go introduced for issue #5169 (F-8): the doc's
+// mcpsetup/doc_lockstep_test.go introduced: the doc's
 // copy of a fact and the code's actual behavior must independently agree with
 // a pinned set here.
 //

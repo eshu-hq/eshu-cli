@@ -9,7 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/eshu-hq/eshu-cli/internal/buildinfo"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo"
+
 	exportspkg "github.com/eshu-hq/eshu-cli/internal/exports"
 )
 

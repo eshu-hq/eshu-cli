@@ -79,13 +79,15 @@ See [`doc.go`](doc.go) for the godoc contract. In outline:
 
 Internal packages (verified by `go list -f '{{.Imports}}' ./internal/cli/vulnscan`
 and pinned by `doc_lockstep_test.go`):
-- `internal/buildinfo` — tool version stamped into SARIF runs.
 - `internal/cli/jsonwrite` — the shared canonical-envelope JSON writer.
 - `internal/cli/reposelector` — resolving the scanned root to a repository id.
 - `internal/cli/scan` — running the scan and building fallback truth envelopes.
 - `internal/exports` — shared SARIF snapshot types and writers.
 - `internal/vulnerabilityparity` and `internal/vulnerabilityparityproof` —
   aggregate-only provider-parity comparison.
+
+External SDK packages:
+- `github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo` — tool version stamped into SARIF runs.
 
 Neither `localsupervisor`, `eshulocal`, `storage`, nor Cobra is imported
 directly or transitively (`scripts/check-census.sh` enforces this). Transport

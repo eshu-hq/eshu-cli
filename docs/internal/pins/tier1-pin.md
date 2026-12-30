@@ -1,7 +1,7 @@
-# Tier-1 moved-package freeze pin (Refs eshu-hq/eshu#8874)
+# Tier-1 moved-package freeze pin
 
 Pinned core commit: `73418463ed48d086047d40b82a89f4eef28f2b2f`
-(`origin/main` with S1 merged as #9512).
+(`origin/main` with S1 merged).
 
 Tier-2 amendment: the freeze re-pins at `78c5b3d1a4b7f5309a4df6eed4487162634c4010`
 (see `docs/internal/pins/tier2-pin.md`); every Tier-1 source below is byte-identical across
@@ -9,8 +9,7 @@ both SHAs, so the Tier-1 rows stay valid at the new pin. Four rows changed
 content in Tier-2 (`cmd/eshu/output.go`: nolint guards removed, callers
 landed; `cmd/eshu/root.go`: Long routes MCP setup at this CLI;
 `internal/cli/config/validate.go` + `doc.go`: wirecontract repoint, via
-`apicontract` at Tier-2 and the published `wirecontract` tag since
-eshu-hq/eshu#9631) and carry their new hashes; `internal/envregistry` rows
+`apicontract` at Tier-2 and the published `wirecontract` tag) and carry their new hashes; `internal/envregistry` rows
 are historical (package retired in Tier-2). Every file below is a pinned copy:
 byte-identical to the core path at the pin except the module import-path
 repointing `github.com/eshu-hq/eshu/go/internal` ->
@@ -23,7 +22,7 @@ stubbed `mcp` family (eshu-hq/eshu-cli#23);
 helpers whose Tier-2/3 callers land with later tiers). Post-`v0.1.1`
 EXTRACT-class security/correctness fixes synced from `eshu` `origin/main`
 are recorded in the same delta patches (`internal/cli/config/env.go`:
-`#10203` L2 `loadWithError()` + L3 crash-atomic `write()` from `136ef12236`;
+`loadWithError()` + crash-atomic `write()` from `136ef12236`;
 `cmd/eshu/basic.go`: `runIndexStatus` `apiClientFromCmd(cmd)` + `runIndex`
 hint + gosec comment from `ae06199fea`/`1a12b1b93c`). The exact recorded
 diffs live in `testdata/parity/deltas/<path>.patch` (stable `core/` /
@@ -36,6 +35,9 @@ files).
 Observability Wave 3A (eshu-hq/eshu-webhook#69) adds one Tier-1 delta:
 outbound W3C `traceparent`/`tracestate` propagation in `cmd/eshu/client.go`
 via `internal/cli/traceprop` (`testdata/parity/deltas/cmd/eshu/client.go.patch`).
+SDK modernization (`eshu-hq/eshu-cli#100`) retires `internal/buildinfo/*`
+(importers now use `github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo`) and
+updates the `cmd/eshu/root.go` delta patch and hash accordingly.
 The CI parity lane runs `--fetch --require-fetch`, so a fetch failure is a
 hard FAIL there instead of a SKIP.
 
@@ -53,8 +55,7 @@ core's `render_test.go` helper),
 `internal/cli/config/credential_roundtrip_test.go` (decision-7 proof), and
 coverage-ratchet `*_cli_test.go` files (destination-authored tests for frozen
 sources, named exclusions in `scripts/check-nofork.sh`, never pin rows:
-`internal/cli/apierr/apierr_cli_test.go`,
-`internal/buildinfo/buildinfo_cli_test.go`; eshu-hq/eshu-cli#6).
+`internal/cli/apierr/apierr_cli_test.go`; eshu-hq/eshu-cli#6).
 
 Refresh procedure: re-copy from the new pin, repoint imports, regenerate
 this table, re-capture Tier-1 parity goldens, and re-run the full review.
@@ -74,11 +75,8 @@ this table, re-capture Tier-1 parity goldens, and re-run the full review.
 | `cmd/eshu/output.go` | `go/cmd/eshu/output.go` | a44f56e73ee81552fef7fe7edd0f78ea104f52e0300c9154a2265edbfb601322 |
 | `cmd/eshu/playbooks.go` | `go/cmd/eshu/playbooks.go` | df92e661ae0e71e6b62d5c356abef309aab0b01faa6d8b3b3e5a597059ec09f0 |
 | `cmd/eshu/repository_selector.go` | `go/cmd/eshu/repository_selector.go` | e4cebe6dcb14e8a9c53d481d34a90c39c71330b0db767a81b6fe67a310e31b25 |
-| `cmd/eshu/root.go` | `go/cmd/eshu/root.go` | e53b331eb57b22498eae4446fbb40e6c016be2bbc8b673793a7c31c9ec06420f |
+| `cmd/eshu/root.go` | `go/cmd/eshu/root.go` | c9f8a8c001d2fc9cd29d84de8f6e36e405cf2a86f96a8e258e688d7523576dcc |
 | `cmd/eshu/trace.go` | `go/cmd/eshu/trace.go` | c76e50f2cc0ea70fb5b9b6d9040efdc73b2b3141d3d883cce6fbe501fedfe6f4 |
-| `internal/buildinfo/buildinfo.go` | `go/internal/buildinfo/buildinfo.go` | cdb1de4e5c9f219c721cedd2c90bb6e7068922bf3649221dcfe125b846c72f83 |
-| `internal/buildinfo/cli.go` | `go/internal/buildinfo/cli.go` | db77f0f7927a37e0aa0aa5bb3b4c79d8aaae2a9727e2e19138be5ddb2b4d1a13 |
-| `internal/buildinfo/doc.go` | `go/internal/buildinfo/doc.go` | 2eb3601930c85c3a31aed3ce3aea23199d64547894816c96797b11b17d00b88b |
 | `internal/cli/apierr/doc.go` | `go/internal/cli/apierr/doc.go` | 18265f07f94e19fe64ebd56c18bd8297ade470380741c5c2e336438d2919d3be |
 | `internal/cli/apierr/httpstatus.go` | `go/internal/cli/apierr/httpstatus.go` | dca3d7559b9d20cfd0dfb50394c0e0b2553581e992f1a924af728981a4917b96 |
 | `internal/cli/change/diff.go` | `go/internal/cli/change/diff.go` | 6520dab9257ff2a2534aea559e7d978c8848716b353e975e202341cb5961f125 |
