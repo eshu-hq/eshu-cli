@@ -5,13 +5,19 @@
 // the Dockerfile must cross-compile for the target platform and stamp
 // buildinfo.Version from the VERSION build-arg, and image-publish.yml must
 // build both linux/amd64 and linux/arm64 while passing VERSION through.
-// Plain string reads so the module stays dependency-free.
+// Stdlib-only so the root contract tests stay dependency-free.
 package ciworkflow
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
+
+const versionStampSymbol = "github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo.Version"
 
 // buildStage returns the Dockerfile build stage: the stripped content after
 // `AS build` up to the next stage's FROM. Stage-scoped assertions run
@@ -47,7 +53,7 @@ func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 		"ARG VERSION=dev",
 		"ARG TARGETOS=linux",
 		"ARG TARGETARCH",
-		"-X github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo.Version=${VERSION}",
+		"-X " + versionStampSymbol + "=${VERSION}",
 	} {
 		if !strings.Contains(stage, want) {
 			t.Errorf("Dockerfile build stage lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)
@@ -93,5 +99,43 @@ func TestImagePublishBuildsMultiArchWithVersion(t *testing.T) {
 		if !strings.Contains(workflow, want) {
 			t.Errorf("image-publish.yml VERSION step drifted from release.yml: lost %q", want)
 		}
+	}
+}
+
+// TestVersionStampLdflagsTakesEffect verifies that building ./cmd/eshu with
+// the Dockerfile's -ldflags -X stamp updates buildinfo.Version in the compiled
+// binary and surfaces through `eshu version` (Refs eshu-hq/eshu-cli#100).
+func TestVersionStampLdflagsTakesEffect(t *testing.T) {
+	t.Parallel()
+
+	const wantVersion = "v0.0.0-test"
+	binPath := filepath.Join(t.TempDir(), "eshu")
+	if runtime.GOOS == "windows" {
+		binPath += ".exe"
+	}
+
+	buildCmd := exec.CommandContext(
+		t.Context(),
+		"go",
+		"build",
+		"-ldflags",
+		"-X "+versionStampSymbol+"="+wantVersion,
+		"-o",
+		binPath,
+		"./cmd/eshu",
+	)
+	buildCmd.Env = append(os.Environ(), "GOWORK=off")
+	if out, err := buildCmd.CombinedOutput(); err != nil {
+		t.Fatalf("go build ./cmd/eshu with version ldflags failed: %v\n%s", err, out)
+	}
+
+	versionCmd := exec.CommandContext(t.Context(), binPath, "version")
+	out, err := versionCmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%s version failed: %v\n%s", binPath, err, out)
+	}
+	want := "Eshu " + wantVersion
+	if !strings.Contains(string(out), want) {
+		t.Fatalf("eshu version output = %q, want substring %q", string(out), want)
 	}
 }
