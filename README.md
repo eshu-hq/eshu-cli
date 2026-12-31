@@ -56,12 +56,16 @@ flowchart LR
     A --> G[(Graph and durable stores)]
 ```
 
-Query commands talk only over HTTP; `report`, `service-report`, and
-`answer-quality-scorecard` read or write local JSON only when given their
-explicit file flags (`--artifact-out`, `--out`, `--from`,
-`--supply-chain-from`). Commands that touch local files or sibling binaries
-(`config set`, `mcp setup --write`, `assistant install`, `index`, `scan`,
-`vuln-scan`, `demo`, `docs verify`, `local`) are enumerated in
+Most query commands talk only over HTTP, except `stats` (checks local path
+selectors with `os.Stat`/`filepath.Abs`) and `change` (`change impact` and
+`change plan` run local `git diff` via `--repo-path` when `--base` or `--head`
+is passed without `--file`). The root `report` verb renders offline even
+without `--artifact-out`; `report capture` writes optional `--out`; and
+`report validate`, `service-report`, and `answer-quality-scorecard` read JSON
+from `--from`/`--supply-chain-from` or from stdin when `--from` is omitted.
+Commands that touch local files or sibling binaries (`config set`,
+`mcp setup --write`, `assistant install`, `index`, `scan`, `vuln-scan`, `demo`,
+`docs verify`, `local`) are enumerated in
 [Concepts: boundaries](docs/concepts/boundaries.md).
 
 ## When to use this repository
