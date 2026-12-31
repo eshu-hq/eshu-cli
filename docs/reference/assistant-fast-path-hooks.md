@@ -154,8 +154,8 @@ support for a target host unless a PR adds implementation proof for that host:
   freshness, and truncation metadata
 - latency measurement against the 200 ms budget
 - publish-safety scan proving private values are not emitted or committed
-- `No-Regression Evidence:` in the PR description for any runtime path touched
-- `Observability Evidence:` or `No-Observability-Change:` in the PR description
+- regression test proof in the PR description for any runtime path touched
+- observability impact summary (metrics, spans, or structured logs) in the PR description
 
 ## Related Docs
 

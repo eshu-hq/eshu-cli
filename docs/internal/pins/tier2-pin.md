@@ -1,8 +1,7 @@
 # Tier-2 population pin
 
-Owner approval for Tier-2 CLI population recorded 2026-10-29 on the eshu
-release-prep commit (`drive/8874-tier2-population`: "Tier-2 owner-approved
-2026-10-29"). The Tier-2 wire import first pinned the closest shippable
+Owner approval for Tier-2 CLI population was recorded 2026-10-29 on the eshu
+release-prep branch ("Tier-2 owner-approved 2026-10-29"). The Tier-2 wire import first pinned the closest shippable
 state, the Tier-2 pin below; a subsequent cutover repointed it at the published
 tag, leaving the core pin (frozen-file oracle) unchanged.
 
@@ -11,8 +10,7 @@ tag, leaving the core pin (frozen-file oracle) unchanged.
 - Core commit: `78c5b3d1a4b7f5309a4df6eed4487162634c4010` (eshu origin/main,
   carries S2 apicontract + S4 CLI-support endpoints).
 - `github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0` (published GA tag;
-  `go.sum` pins hashes; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92,
-  eshu-hq/eshu-cli#100).
+  `go.sum` pins hashes).
   Supersedes `github.com/eshu-hq/eshu/sdk/go/apicontract
   v0.0.0-20261029223206-78c5b3d1a4b7` (toolchain-derived pseudo-version at
   the pin, retired by this repoint).
@@ -26,7 +24,7 @@ tag, leaving the core pin (frozen-file oracle) unchanged.
 ## Verbatim copies (decision 7 moved-package freeze)
 
 Import repoint `eshu/go/internal` -> `eshu-cli/internal` only, except the
-recorded deltas below. Wave-4 (eshu-hq/eshu-cli#92) retired two frozen copies:
+recorded deltas below. SDK consolidation retired two frozen copies:
 `internal/cli/resultshape` (importers now read the SDK
 `wirecontract/resultshape` type) and the `internal/urlredact` Authority seam
 (`authority.go`, `doc.go`, `escape.go`; the query walk now comes from
@@ -35,7 +33,7 @@ destination-authored since: the CLI-specific FreeText walk and its boundary
 corpus on top of the SDK helpers, excluded from the freeze by the
 `internal/urlredact/*` line in `scripts/check-nofork.sh`.
 
-Destination-authored tests (coverage ratchet, eshu-hq/eshu-cli#6): new
+Destination-authored tests (coverage ratchet): new
 `*_cli_test.go` files testing frozen sources are named exclusions in
 `scripts/check-nofork.sh`, never pin rows — Tier-2 currently names
 `internal/cli/evidredact/evidredact_cli_test.go`,
@@ -60,8 +58,7 @@ cap), and
 `internal/cli/change/change_cli_test.go` with
 `internal/cli/change/change_render_cli_test.go`
 (the change increment ships two files to stay under the 500-line file
-cap), per the ratchet standing
-ruling (eshu-hq/eshu-cli#6); Tier-1 names its own in `docs/internal/pins/tier1-pin.md`.
+cap), per the coverage-ratchet policy; Tier-1 names its own in `docs/internal/pins/tier1-pin.md`.
 Exclusions retire at re-pin if core gains the test.
 
 | `dest` | sha256 |
@@ -118,7 +115,7 @@ for it are historical.
   delegates to the shared `internal/cli/jsonwrite` writer (byte-identical
   output). Patch:
   `testdata/parity/deltas/internal/cli/component/write.go.patch`.
-- `internal/cli/resultshape` (retired in Wave 4, eshu-hq/eshu-cli#92): the
+- `internal/cli/resultshape` (retired during SDK consolidation): the
   `go/internal/mcp/result/shape` copy is deleted; `mcpsetup` importers now
   read the SDK `wirecontract/resultshape` type. The old rename patches
   (`mcpsetup/setup.go.patch`, `snippet.go.patch`) are deleted with it.

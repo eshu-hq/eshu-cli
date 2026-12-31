@@ -27,7 +27,7 @@ const DefaultProject = "eshu-demo"
 const ComposeFileName = "docker-compose.demo.yaml"
 
 // readyTimeout bounds the wait for indexing completeness. The demo corpus
-// is the 20-repository golden-corpus replay, so a wait this long means
+// is the 20-repository end-to-end integration replay, so a wait this long means
 // something is wrong rather than merely slow.
 const readyTimeout = 10 * time.Minute
 

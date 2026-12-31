@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier-1/Tier-2 parity over the populated CLI (Refs eshu-hq/eshu#8874).
+# Tier-1/Tier-2 parity over the populated CLI.
 #
 #   scripts/check-tier1-parity.sh check              # build dest, diff vs goldens
 #   scripts/check-tier1-parity.sh capture-core BIN   # capture core-side goldens
@@ -12,7 +12,7 @@
 # Cases starting with "cli-" pin sanctioned diffs: the E3 stub set (shrunk by
 # Tier-2), the E4 index discovery contract, root help without the RUNTIME
 # launchers, the Tier-2 verify/config-reference outputs (the E5 per-family
-# help deltas), the local-verify tools fail-closed behavior, and the #13284
+# help deltas), the local-verify tools fail-closed behavior, and the evolved
 # MCP cases (help-mcp-setup, help-mcp-tools, local-mcp-setup-*, server-mcp-tools*).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -133,16 +133,14 @@ LOCAL_CASES=(
 # service-report, mcp, m, config, component, and answer-quality-scorecard are
 # thin now. Tier-3 removes doctor (moved, closure 3) and workspace (thin
 # status plus removed/retained children). install nornicdb was later retired
-# (eshu-hq/eshu-cli#90) behind a fail-closed removed-command stub pinned as
-# cli- goldens below. investigation stays: its packet build is truth assembly
+# behind a fail-closed removed-command stub pinned as cli- goldens below. investigation stays: its packet build is truth assembly
 # in the query closure with no build endpoint, so copying it would fork truth.
 STUB_CASES=(
   graph watch w admin
 )
 
-# Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2) + Wave 2C (#13311) restored
-# EXTRACT commands: help surfaces pinned as cli- goldens now that these families
-# are canonically owned by eshu-cli.
+# Restored standalone CLI commands: help surfaces pinned as cli- goldens now
+# that these families are canonically owned by eshu-cli.
 CLI_HELP_CASES=(
   "install install"
   "install-nornicdb install nornicdb"
@@ -331,7 +329,7 @@ canon_doctor() {
 # The index verb prints the absolute target directory, so stdout is
 # normalized with the checkout root rewritten to __WORKDIR__ before it is
 # captured or compared: otherwise the golden pins the machine that ran the
-# capture and the lane can only pass there (eshu-hq/eshu-cli#23 P1).
+# capture and the lane can only pass there.
 WORKDIR_PLACEHOLDER="__WORKDIR__"
 canon_workdir() {
   local root="$1"
@@ -398,9 +396,9 @@ capture_doctor() {
   EXTRA_ENV=()
 }
 
-# Removed `install nornicdb` stub cases (eshu-hq/eshu-cli#90): dest-pinned
-# cli- goldens verifying fail-closed exit 1 with Neo4j and core-binary
-# guidance, both with no flags and with legacy --from.
+# Removed `install nornicdb` stub cases: dest-pinned cli- goldens verifying
+# fail-closed exit 1 with Neo4j and core-binary guidance, both with no flags
+# and with legacy --from.
 capture_cli_install() {
   local bin="$1" prefix="$2"
   run_one "$bin" "$prefix" "local-install-nornicdb" 1 install nornicdb
@@ -432,7 +430,7 @@ capture_reference() {
   EXTRA_ENV=()
 }
 
-# Tier-2 hosted verify + #13284 evolved MCP CLI surface are dest-pinned
+# Tier-2 hosted verify and evolved MCP CLI surface are dest-pinned
 # (cli goldens): hosted verify reports the deployment's advertised tool count,
 # mcp setup adds --platform antigravity and Streamable HTTP /mcp on port 8081,
 # and mcp tools queries the running Streamable HTTP /mcp endpoint.

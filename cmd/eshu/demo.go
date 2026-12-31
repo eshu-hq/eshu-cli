@@ -28,9 +28,9 @@ func newDemoCommand() *cobra.Command {
 organization, waits until it can actually answer, asks the first question from
 the demo manifest, and prints a guided five-question path.
 
-The corpus is the same one the golden-corpus gate proves, replayed as the acme
-org, so every demo answer is backed by a fixture CI already runs. No provider
-credentials are involved at any point.
+The corpus is the same one the end-to-end integration suite proves, replayed as
+the acme org, so every demo answer is backed by a fixture CI already runs. No
+provider credentials are involved at any point.
 
   eshu demo up            bring the stack up and reach a first answer
   eshu demo status        report whether the demo stack is up and indexed

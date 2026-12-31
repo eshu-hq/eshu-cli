@@ -14,8 +14,8 @@ eshu origin/main, so there is no thin-client target yet.
   below is byte-identical between this pin and eshu origin/main `960206d657`
   (verified per file with sha256 before the copy), so the Tier-2 pin SHA
   covers Tier-3 with no new core pin.
-- `github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92, eshu-hq/eshu-cli#100).
-- `github.com/eshu-hq/eshu-sdk/collector v0.6.0` (published GA tag; Refs eshu-hq/eshu-sdk#144, eshu-hq/eshu-cli#92, eshu-hq/eshu-cli#100): `internal/cli/doctor` needs
+- `github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0` (published GA tag).
+- `github.com/eshu-hq/eshu-sdk/collector v0.6.0` (published GA tag): `internal/cli/doctor` needs
   `evidredact.Endpoint`, which needs `urlredact.Query`, which predicates on
   `collector.IsSensitiveKeyName`. Tier-2 left `urlredact/query.go` out
   because no Tier-2 family needed it; doctor needs it, forking the walk is
@@ -48,8 +48,8 @@ localsupervisor in any populated closure; no fork/vendor/replace.
 ## Recorded deltas
 
 - `internal/cli/evidredact/endpoint.go`: the query walk now comes from
-  `eshu-sdk/collector/urlredact` (Wave 4, eshu-hq/eshu-cli#92; the local
-  Authority/query/escape seam is deleted). Patch:
+  `eshu-sdk/collector/urlredact` (the local Authority/query/escape seam was
+  deleted during SDK consolidation). Patch:
   `testdata/parity/deltas/internal/cli/evidredact/endpoint.go.patch`.
 - `internal/urlredact/query.go` (retired in the same move): the frozen query
   copy is deleted with the seam; the package stays destination-authored
@@ -70,7 +70,7 @@ localsupervisor in any populated closure; no fork/vendor/replace.
   owns no local-host supervisor).
 - `cmd/eshu/doctor_test.go`, `cmd/eshu/workspace_test.go`: unit proof for
   the new surface (registration, request path, removed/retained contracts).
-  (Wave-4 retired the urlredact seam tests with the seam:
+  (SDK consolidation retired the urlredact seam tests with the seam:
   `internal/urlredact/query_tier3_test.go` and `urlredact_cli_test.go` are
   deleted; the query walk now comes from the SDK.)
 - `cmd/eshu/change_impact_command_test.go`,
@@ -79,21 +79,20 @@ localsupervisor in any populated closure; no fork/vendor/replace.
   `cmd/eshu/remote_commands_test.go`, `cmd/eshu/trace_service_test.go`:
   destination-authored command-handler tests (option parsing, exit-code
   tables, route and method per remote command, config commands in an
-  isolated home) that lift `cmd/eshu` under the coverage ratchet
-  (eshu-hq/eshu-cli#6). Named exclusions in `scripts/check-nofork.sh`,
-  never pin rows.
+  isolated home) that lift `cmd/eshu` under the coverage ratchet. Named
+  exclusions in `scripts/check-nofork.sh`, never pin rows.
 - `internal/cli/doctor/doctor_cli_test.go`: unit proof for the doctor
   report branches the copied tests leave uncovered (healthy-machine happy
   path, degraded-API status, write-error swallow contract), under the
-  coverage ratchet (eshu-hq/eshu-cli#6).
+  coverage ratchet.
 - `internal/cli/graphinstall/graphinstall_cli_test.go`,
   `internal/cli/graphinstall/graphinstall_source_cli_test.go`,
   `internal/cli/graphinstall/graphinstall_archive_cli_test.go`: unit proof
-  for the destination-authored install surface the PR #52 tests leave
+  for the destination-authored install surface the initial install tests leave
   uncovered (pinned-manifest resolution, home fallbacks, install/manifest/
   copy/atomic error arms, download staging, archive extraction, darwin
   package path via stubbed expansion, expansion-time bound setup arms),
-  under the coverage ratchet (eshu-hq/eshu-cli#6). Excluded from the freeze
+  under the coverage ratchet. Excluded from the freeze
   by the `internal/cli/graphinstall/*` line in `scripts/check-nofork.sh`
   (the whole directory is destination-authored, like `internal/urlredact/*`;
   per-file lines would shadow the glob and trip

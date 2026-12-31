@@ -1,5 +1,5 @@
 #!/bin/bash
-# Closure + hygiene census for the Tier-1 population (Refs eshu-hq/eshu#8874).
+# Closure + hygiene census for the Tier-1 population.
 #
 # Fails closed on:
 #   1. any populated closure containing a forbidden package (query, mcp,
@@ -42,11 +42,10 @@ check_count urlredact 1
 check_count cli/jsonwrite 1
 check_count cli/traceprop 1
 check_count cli/doctor 3
-# Wave 1A (#13290, #13283) + Wave 1D (#13312 Part 1) + Wave 2A (#13312 Part 2):
-# restored EXTRACT families (demo, demo-benchmark, vuln-scan, scan, first-run,
-# first-run-benchmark, hosted-setup, hosted-onboard, assistant, evidence,
-# evidence-packet-dogfood, investigation, competitive-parity) and their
-# stdlib/bounded support packages; zero forbidden packages and zero core
+# Restored standalone CLI families (demo, demo-benchmark, vuln-scan, scan,
+# first-run, first-run-benchmark, hosted-setup, hosted-onboard, assistant,
+# evidence, evidence-packet-dogfood, investigation, competitive-parity) and
+# their stdlib/bounded support packages; zero forbidden packages and zero core
 # go/internal imports.
 check_count runtime/profile 1
 check_count apicontract 2
@@ -82,17 +81,17 @@ check_count vulnerabilityparityproof 2
 # move (Endpoint walks urlredact.Query). Core shows the same edge:
 # go/internal/cli/evidredact closes over urlredact plus itself at the pin.
 # No new forbidden package; the closure stays urlredact-only beyond itself.
-# Wave-4 note (eshu-hq/eshu-cli#92): mcpsetup 4->3 (the resultshape copy is
-# deleted; importers read the SDK type), playbooks/change/component/vulnscan
-# +1 (they delegate to the new jsonwrite helper), hosted 12->11 and
-# assistantguidance 6->5 (the resultshape edge is gone).
-# Observability Wave 3A (eshu-hq/eshu-webhook#69): cli/traceprop (stdlib-only
-# W3C traceparent/tracestate helper, closure 1) adds +1 to mcpsetup, firstrun,
+# SDK consolidation note: mcpsetup 4->3 (the resultshape copy is deleted;
+# importers read the SDK type), playbooks/change/component/vulnscan +1 (they
+# delegate to the new jsonwrite helper), hosted 12->11 and assistantguidance
+# 6->5 (the resultshape edge is gone).
+# Outbound observability note: cli/traceprop (stdlib-only W3C
+# traceparent/tracestate helper, closure 1) adds +1 to mcpsetup, firstrun,
 # firstrunbench, demo, docsverify, hosted, assistantguidance, and compparity.
-# SDK modernization (eshu-hq/eshu-cli#100): internal/buildinfo and
-# internal/packageidentity are deleted in favor of eshu-sdk
-# runtimecontract/buildinfo and factschema/packageidentity; cli/vulnscan 10->8,
-# vulnerabilityparity 2->1, vulnerabilityparityproof 3->2.
+# SDK modernization: internal/buildinfo and internal/packageidentity are
+# deleted in favor of eshu-sdk runtimecontract/buildinfo and
+# factschema/packageidentity; cli/vulnscan 10->8, vulnerabilityparity 2->1,
+# vulnerabilityparityproof 3->2.
 
 # 2. forbidden packages and core imports nowhere in any populated closure.
 FORBIDDEN="query|mcp|serviceintel|doctruth|component|storage|eshulocal|localsupervisor"
