@@ -13,9 +13,12 @@ running the server stay in Eshu core.
 
 Every active user-facing command family runs directly in `eshu-cli`:
 
-- **Query and analysis (HTTP only):** `list` (`ls`), `stats`, `index-status`,
-  `query`, `find`, `analyze`, `change`, `trace`, `map`, `freshness`,
-  `playbooks`, and `ecosystem`.
+- **Query and analysis (HTTP only):** `list` (`ls`), `index-status`, `query`,
+  `find`, `analyze`, `trace`, `map`, `freshness`, `playbooks`, and `ecosystem`.
+- **Query and analysis (HTTP with optional local inspection):** `stats` (checks
+  local path selectors with `os.Stat`/`filepath.Abs` before querying over HTTP)
+  and `change` (`change impact` and `change plan` run local `git diff` via
+  `--repo-path` when `--base` or `--head` is passed without `--file`).
 - **Reports and scorecards (offline rendering, local JSON I/O, and HTTP):**
   `report` (root verb renders an operator digest offline with optional
   `--artifact-out`; `report capture` queries over HTTP and writes optional
