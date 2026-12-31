@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	query "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/packetdogfood"
+	query "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // TestFixturePacketBudgetsAreAchievable grounds the dogfood benchmark's lower

@@ -6,8 +6,9 @@ package answer
 import (
 	"fmt"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // AnswerPacketCompanionInput carries the composition inputs
@@ -100,10 +101,10 @@ func CodeTopicAnswerLimitations(data map[string]any) []string {
 // root's answer_packet_routes.go for so the code family can build the
 // same handles without importing root.
 func CodeTopicEvidenceHandles(data map[string]any) []evidence.EvidenceCitationHandle {
-	groups := querycontract.MapSliceValue(data, "evidence_groups")
+	groups := apicontract.MapSliceValue(data, "evidence_groups")
 	handles := make([]evidence.EvidenceCitationHandle, 0, len(groups))
 	for _, group := range groups {
-		handle := querycontract.MapValue(group, "source_handle")
+		handle := apicontract.MapValue(group, "source_handle")
 		if len(handle) == 0 {
 			continue
 		}
@@ -130,7 +131,7 @@ func ServiceStoryAnswerData(serviceName string, data map[string]any, truth *quer
 		PrimaryRoute: "/api/v0/services/{service_name}/story",
 		Summary:      querycontract.StringVal(data, "story"),
 		ResultRef:    "eshu://api-result/services/" + serviceName + "/story",
-		Limitations:  querycontract.StringSliceValue(data, "limitations"),
-		Truncated:    querycontract.BoolVal(querycontract.MapValue(data, "result_limits"), "truncated"),
+		Limitations:  apicontract.StringSliceValue(data, "limitations"),
+		Truncated:    querycontract.BoolVal(apicontract.MapValue(data, "result_limits"), "truncated"),
 	})
 }

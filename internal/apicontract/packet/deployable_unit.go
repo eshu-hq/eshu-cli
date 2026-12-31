@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // deployableUnitReproduceRoute is the bounded read that backs the deployable-unit

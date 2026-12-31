@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // Client is the transport the packet builders read the Eshu API through. It is

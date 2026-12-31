@@ -13,8 +13,8 @@
 // NewAnswerPacket drops the proposed summary when the response envelope is nil
 // or carries an error.
 //
-// It imports its parent go/internal/apicontract for TruthEnvelope,
-// AnswerTruthClass, freshness types, and row helpers, and
-// go/internal/apicontract/evidence for citation handles. The parent does not
-// import it back.
+// It imports github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract for
+// TruthEnvelope, AnswerTruthClass, freshness types, and row-value decoders,
+// internal/apicontract for map/slice helpers, and internal/apicontract/evidence
+// for citation handles. None of those packages import it back.
 package answer

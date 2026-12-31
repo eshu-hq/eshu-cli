@@ -3,10 +3,10 @@ module github.com/eshu-hq/eshu-cli
 go 1.26.12
 
 require (
-	github.com/eshu-hq/eshu-sdk/collector v0.6.0
+	github.com/eshu-hq/eshu-sdk/collector v0.6.1
 	github.com/eshu-hq/eshu-sdk/factschema v0.4.0
-	github.com/eshu-hq/eshu-sdk/runtimecontract v0.5.0
-	github.com/eshu-hq/eshu-sdk/wirecontract v0.3.0
+	github.com/eshu-hq/eshu-sdk/runtimecontract v0.6.1
+	github.com/eshu-hq/eshu-sdk/wirecontract v0.3.1
 	github.com/spf13/cobra v1.10.2
 	gopkg.in/yaml.v3 v3.0.1
 )

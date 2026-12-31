@@ -6,7 +6,7 @@ package answer
 import (
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // TestClassifyAnswerTruthPinsNoBackendReadToFallback pins the

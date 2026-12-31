@@ -21,5 +21,6 @@ and reporting consumers.
 Exact imports (`go list -f '{{.Imports}}' ./internal/apicontract/answer`):
 
 - Standard library: `fmt`, `sort`, `strings`
+- External: `github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract`
 - Intra-repo: `github.com/eshu-hq/eshu-cli/internal/apicontract`,
   `github.com/eshu-hq/eshu-cli/internal/apicontract/evidence`

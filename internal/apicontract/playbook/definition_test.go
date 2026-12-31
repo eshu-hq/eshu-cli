@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // TestCatalogStabilityGolden pins the catalog identity: the set of playbook IDs

@@ -3,7 +3,7 @@
 
 package playbook
 
-import querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+import "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 
 // Demo first-five-questions catalog entries.
 //

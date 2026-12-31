@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // AnswerPacket is an evidence-backed, user-ready response plan composed from

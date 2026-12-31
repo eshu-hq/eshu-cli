@@ -164,6 +164,20 @@ func MaxInt(left, right int) int {
 	return right
 }
 
+// NonEmptyStrings returns a new slice containing trimmed non-empty strings.
+func NonEmptyStrings(values []string) []string {
+	if len(values) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(values))
+	for _, v := range values {
+		if s := strings.TrimSpace(v); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 // MetadataString returns metadata's string value for key, or "" when the
 // key is missing or not a string. Unlike StringVal it never formats
 // non-strings.

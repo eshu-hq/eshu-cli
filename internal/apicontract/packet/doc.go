@@ -17,8 +17,9 @@
 // and coverage for supply-chain packets.
 //
 // This leaf never touches net/http; HTTP query serving lives in eshu-api.
-// The package imports the parent go/internal/apicontract for the truth and
-// freshness vocabulary and the sibling answer and evidence leaves for packet
+// The package imports github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract
+// for the truth and freshness vocabulary, internal/apicontract for
+// DriftedAttributeView, and the sibling answer and evidence leaves for packet
 // answers and citation handles; neither sibling imports it back. In-tree
 // consumers are cmd/eshu and the CLI/core investigation, hosted, compparity,
 // packetdogfood, serviceintel, and answer-validation packages.

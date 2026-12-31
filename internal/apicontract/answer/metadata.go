@@ -8,7 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 const answerMetadataSchemaVersion = AnswerMetadataSchemaVersion
@@ -98,7 +99,7 @@ func answerMetadataFromRaw(raw any) (AnswerMetadata, bool) {
 			MissingEvidence:      metadataMapRows(typed["missing_evidence"]),
 			Limitations:          metadataMapRows(typed["limitations"]),
 			Truncated:            querycontract.BoolVal(typed, "truncated"),
-			Coverage:             querycontract.CopyMap(querycontract.MapValue(typed, "coverage")),
+			Coverage:             apicontract.CopyMap(apicontract.MapValue(typed, "coverage")),
 			PartialReasons:       querycontract.StringSliceVal(typed, "partial_reasons"),
 			RecommendedNextCalls: metadataMapRows(typed["recommended_next_calls"]),
 		}
@@ -139,8 +140,8 @@ func (metadata AnswerMetadata) WithDefaults() AnswerMetadata {
 
 func answerMetadataCoverage(data map[string]any) map[string]any {
 	for _, key := range []string{"coverage", "coverage_summary", "result_limits"} {
-		if coverage := querycontract.MapValue(data, key); len(coverage) > 0 {
-			return querycontract.CopyMap(coverage)
+		if coverage := apicontract.MapValue(data, key); len(coverage) > 0 {
+			return apicontract.CopyMap(coverage)
 		}
 	}
 	return map[string]any{}
@@ -153,7 +154,7 @@ func answerMetadataEvidenceHandles(data map[string]any) []map[string]any {
 	handles = appendSourceHandles(handles, data["evidence_groups"])
 	handles = appendSourceHandles(handles, data["matched_files"])
 	handles = appendSourceHandles(handles, data["matched_symbols"])
-	handles = appendNestedSourceHandles(handles, querycontract.MapValue(data, "code_surface"), "changed_files", "touched_symbols", "evidence_groups")
+	handles = appendNestedSourceHandles(handles, apicontract.MapValue(data, "code_surface"), "changed_files", "touched_symbols", "evidence_groups")
 	handles = appendEvidenceHandleFields(handles, data["direct_impact"])
 	handles = appendEvidenceHandleFields(handles, data["transitive_impact"])
 	return dedupeMetadataRows(handles, "kind", "repo_id", "relative_path", "entity_id", "start_line", "end_line", "reason")
@@ -230,7 +231,7 @@ func answerMetadataMissingEvidence(data map[string]any) []map[string]any {
 func nestedReasonRows(data map[string]any, keys ...string) []map[string]any {
 	current := data
 	for _, key := range keys[:len(keys)-1] {
-		current = querycontract.MapValue(current, key)
+		current = apicontract.MapValue(current, key)
 		if current == nil {
 			return nil
 		}
@@ -240,7 +241,7 @@ func nestedReasonRows(data map[string]any, keys ...string) []map[string]any {
 
 func answerMetadataLimitations(data map[string]any) []map[string]any {
 	limitations := metadataReasonRows(data["limitations"])
-	limitations = append(limitations, metadataReasonRows(querycontract.MapValue(data, "service_identity")["limitations"])...)
+	limitations = append(limitations, metadataReasonRows(apicontract.MapValue(data, "service_identity")["limitations"])...)
 	if querycontract.BoolVal(data, "truncated") {
 		limitations = append(limitations, map[string]any{
 			"kind":   "result_truncated",
@@ -285,7 +286,7 @@ func metadataReasonRows(raw any) []map[string]any {
 		if len(row) == 0 {
 			continue
 		}
-		out := querycontract.CopyMap(row)
+		out := apicontract.CopyMap(row)
 		if out["reason"] == nil {
 			for _, key := range []string{"explanation", "message", "slot", "kind"} {
 				if reason := strings.TrimSpace(querycontract.StringVal(out, key)); reason != "" {
@@ -304,11 +305,11 @@ func metadataMapRows(raw any) []map[string]any {
 	case nil:
 		return []map[string]any{}
 	case map[string]any:
-		return []map[string]any{querycontract.CopyMap(typed)}
+		return []map[string]any{apicontract.CopyMap(typed)}
 	case []map[string]any:
 		rows := make([]map[string]any, 0, len(typed))
 		for _, row := range typed {
-			rows = append(rows, querycontract.CopyMap(row))
+			rows = append(rows, apicontract.CopyMap(row))
 		}
 		return rows
 	case []any:
@@ -316,7 +317,7 @@ func metadataMapRows(raw any) []map[string]any {
 		for _, item := range typed {
 			switch value := item.(type) {
 			case map[string]any:
-				rows = append(rows, querycontract.CopyMap(value))
+				rows = append(rows, apicontract.CopyMap(value))
 			case string:
 				if text := strings.TrimSpace(value); text != "" {
 					rows = append(rows, map[string]any{"reason": text})

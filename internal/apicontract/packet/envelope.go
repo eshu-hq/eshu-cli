@@ -4,8 +4,8 @@
 package packet
 
 import (
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // InvestigationEvidencePacketSchema is the stable schema identifier for the

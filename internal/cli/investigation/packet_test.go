@@ -7,9 +7,9 @@ import (
 	"errors"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/cli/investigation"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // failClient fails every call. BuildPacket tests inject their own fetches
