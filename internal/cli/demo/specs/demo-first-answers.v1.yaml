@@ -14,11 +14,11 @@ purpose: >
   query capability.
 
 design: >
-  The demo corpus is the same corpus the Layer 5 End-to-End Integration Suite
-  proves against the expected snapshot, replayed as the acme org under
-  supply-chain-demo. Reusing it means every demo answer is backed by a fixture
-  and a cassette that CI already runs on every PR — no separate demo-only
-  seed data to keep in sync. The five-question set traces one correlation hop
+  The demo corpus is the same corpus Eshu core's End-to-End Integration Suite
+  (`eshu-hq/eshu`) proves against the expected snapshot, replayed as the acme
+  org under supply-chain-demo. Reusing it means every demo answer is backed by a
+  fixture and a cassette that CI already runs on every PR — no separate
+  demo-only seed data to keep in sync. The five-question set traces one correlation hop
   from five evidence domains the expected snapshot proves: code -> deployment,
   deployment -> cloud resource, incident -> service, cross-repo dependency, and
   observability -> workload. A demo user sees the platform's core claim — code,
@@ -65,7 +65,7 @@ questions:
     notes: >
       CLI parity is "eshu trace service --json" (command
       ["trace","service","checkout","--json"], parity_with mcp:get_service_story
-      in the golden snapshot); MCP parity is get_service_story
+      in the expected snapshot); MCP parity is get_service_story
       {workload_id: "workload:api-svc"}.
     expected_answer:
       # Top-level keys captured live from get_service_story against the

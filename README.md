@@ -187,7 +187,7 @@ or browse the [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSIT
 
 - `make filecap` — enforces the 500-line cap on every `.go` file
 - `make lint` — runs `filecap`, `go vet ./...`, `golangci-lint run ./...`, `golangci-lint fmt --diff ./...`, and `go mod tidy` cleanliness
-- `make test` — runs `go build ./...` and `go test ./... -count=1` (Layer 1: Unit & Package Tests)
+- `make test` — runs `go build ./...` and `go test ./... -count=1` (unit and package tests)
 - `make race` — runs `go test ./... -race -count=1` and enforces `COVERAGE_FLOOR` via `scripts/coverage-gate.sh`
 
 Contract and parity checks run alongside CI:
