@@ -15,8 +15,15 @@ Every active user-facing command family runs directly in `eshu-cli`:
 
 - **Query and analysis (HTTP only):** `list` (`ls`), `stats`, `index-status`,
   `query`, `find`, `analyze`, `change`, `trace`, `map`, `freshness`,
-  `playbooks`, `ecosystem`, `report`, `service-report`, and
-  `answer-quality-scorecard`.
+  `playbooks`, and `ecosystem`.
+- **Reports and scorecards (offline rendering, local JSON I/O, and HTTP):**
+  `report` (root verb renders an operator digest offline with optional
+  `--artifact-out`; `report capture` queries over HTTP and writes optional
+  `--out`; `report validate` reads JSON from `--from` or stdin before posting
+  over HTTP), `service-report` (reads JSON from `--from` and optional
+  `--supply-chain-from` or stdin before posting over HTTP), and
+  `answer-quality-scorecard` (reads JSON from `--from` or stdin before posting
+  over HTTP).
 - **Configuration, setup, and diagnostics:** `config`, `mcp setup` (`m`),
   `mcp tools`, `neo4j` (`n`), `doctor`, `workspace`, `component`, `completion`,
   `help`, and `version`.
@@ -46,9 +53,12 @@ flowchart LR
     A --> G[(Graph and durable stores)]
 ```
 
-Query commands talk only over HTTP. Commands that touch local files or sibling
-binaries (`config set`, `mcp setup --write`, `assistant install`, `index`,
-`scan`, `vuln-scan`, `demo`, `docs verify`, `local`) are enumerated in
+Query commands talk only over HTTP; `report`, `service-report`, and
+`answer-quality-scorecard` read or write local JSON only when given their
+explicit file flags (`--artifact-out`, `--out`, `--from`,
+`--supply-chain-from`). Commands that touch local files or sibling binaries
+(`config set`, `mcp setup --write`, `assistant install`, `index`, `scan`,
+`vuln-scan`, `demo`, `docs verify`, `local`) are enumerated in
 [Concepts: boundaries](docs/concepts/boundaries.md).
 
 ## When to use this repository
