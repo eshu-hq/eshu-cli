@@ -5,7 +5,7 @@
 // the lane bodies live in the pinned eshu-hq/.github reusable, and this
 // caller keeps its path classifier, the lanes call, and the required
 // aggregator. The checks are plain string reads so the module stays
-// dependency-free (Refs eshu-hq/eshu-cli#1).
+// dependency-free.
 package ciworkflow
 
 import (
@@ -16,9 +16,9 @@ import (
 )
 
 // reusablePin is the exact eshu-hq/.github commit the caller must pin (v3
-// with docs-check). A pin move fails the tests until the new reusable body is
-// re-verified.
-const reusablePin = "eshu-hq/.github/.github/workflows/go-collector-ci.yml@84ec542767d3c917279e78f09f7a8b15092ce055"
+// with docs-check and public-hygiene). A pin move fails the tests until the
+// new reusable body is re-verified.
+const reusablePin = "eshu-hq/.github/.github/workflows/go-collector-ci.yml@343f038577d14aee2ea588ee4b85827cc0467a9c"
 
 // actionlintSHA256 is the sha256 of actionlint 1.7.12's linux_amd64 tarball.
 const actionlintSHA256 = "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
@@ -275,8 +275,7 @@ func filterPaths(t *testing.T, class string) []string {
 
 // TestDockerfileChangeRunsContractTests keeps Dockerfile-only PRs covered:
 // the Dockerfile must sit in a filter class the test lane reads, so the
-// contract tests guarding its shape actually run (Refs
-// eshu-hq/eshu-cli#82 review P1).
+// contract tests guarding its shape actually run.
 func TestDockerfileChangeRunsContractTests(t *testing.T) {
 	t.Parallel()
 

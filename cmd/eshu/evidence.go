@@ -138,8 +138,8 @@ func newEvidencePacketDogfoodCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "evidence-packet-dogfood",
 		Short: "Score the investigation evidence packet dogfood benchmark",
-		Long: `evidence-packet-dogfood scores a captured benchmark artifact from issue
-#3143: whether Eshu's portable v2 evidence packets produce a faster and more
+		Long: `evidence-packet-dogfood scores a captured benchmark artifact evaluating
+whether Eshu's portable v2 evidence packets produce a faster and more
 trustworthy first useful answer than raw repository search or an existing Eshu
 tool drilldown.
 

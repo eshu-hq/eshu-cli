@@ -260,7 +260,7 @@ func newFirstRunBenchmarkCommand() *cobra.Command {
 		Short: "Score a first-run --json envelope against the onboarding benchmark",
 		Long: `first-run-benchmark scores the canonical envelope emitted by
 "eshu first-run --json" against the first-five-minutes onboarding success
-criteria from issue #1772.
+criteria.
 
 It reads the envelope from a file (--envelope) or stdin, evaluates whether a
 new user reached one useful answer with bounded evidence, and prints a

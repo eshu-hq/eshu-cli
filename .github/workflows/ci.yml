@@ -1,4 +1,4 @@
-# eshu-cli CI gates (epic eshu-hq/eshu-cli#1; bootstrap leaf #3).
+# eshu-cli CI gates.
 #
 # Thin caller: a `changes` job classifies paths, a `lanes` job runs the
 # shared lane bodies inside the pinned eshu-hq/.github reusable, and
@@ -10,7 +10,8 @@
 #
 # Lane bodies come from
 # eshu-hq/.github/.github/workflows/go-collector-ci.yml pinned to commit
-# 84ec542767d3c917279e78f09f7a8b15092ce055 (v3 with docs-check; never a mutable tag). Each run-* input
+# 343f038577d14aee2ea588ee4b85827cc0467a9c (v3 with docs-check and
+# public-hygiene; never a mutable tag). Each run-* input
 # below is the exact expression the retired inline lane used as its `if:`.
 # `changes` has no `if:` guard on purpose: every lane needs it, so skipping
 # it on a schedule run would skip every lane.
@@ -47,8 +48,8 @@
 #   never go dormant.
 # - The 500-line cap scans every .go file under the tree via find instead
 #   of `git ls-files '*.go'`; the tidy check is `go mod tidy -diff` plus
-#   git diff on go.mod and go.sum. setup-go reads go.mod (go 1.26.10)
-#   instead of a GO_VERSION env, with its module cache on.
+#   git diff on go.mod and go.sum. setup-go reads go.mod instead of a
+#   GO_VERSION env, with its module cache on.
 # - shellcheck runs from the reusable's ludeeus/action-shellcheck pin
 #   (2.0.0) at the action's default severity, instead of
 #   `shellcheck --severity=warning` over `git ls-files '*.sh'`. All five
@@ -73,7 +74,7 @@
 # git ls-remote when auditing):
 #   actions/checkout v7.0.1              3d3c42e5aac5ba805825da76410c181273ba90b1
 #   dorny/paths-filter v4.0.3            ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
-#   eshu-hq/.github go-collector-ci v3   84ec542767d3c917279e78f09f7a8b15092ce055
+#   eshu-hq/.github go-collector-ci v3   343f038577d14aee2ea588ee4b85827cc0467a9c
 # Every other action runs inside the reusable at that same pin.
 
 name: ci
@@ -136,12 +137,11 @@ jobs:
               # The Dockerfile is a contract-test fixture: its shape is
               # pinned by TestDockerfileCrossCompilesAndStampsVersion and
               # TestImageToolchainMatchesGoMod, so a Dockerfile-only edit
-              # must select the test lane (eshu-hq/eshu-cli#82 review P1).
+              # must select the test lane.
               - 'Dockerfile'
             # Gate inputs: the race lane enforces the coverage floor, so
             # any edit to the gate script or the Makefile floor/profile
-            # wiring must select the race lane (eshu-hq/eshu-cli#35
-            # review P1).
+            # wiring must select the race lane.
             gate:
               - 'scripts/coverage-gate.sh'
               - 'Makefile'
@@ -158,14 +158,14 @@ jobs:
     needs: [changes]
     # No timeout-minutes: the schema forbids it on reusable-call jobs. Each
     # inner lane carries its own timeout, which bounds this job.
-    uses: eshu-hq/.github/.github/workflows/go-collector-ci.yml@84ec542767d3c917279e78f09f7a8b15092ce055 # v3
+    uses: eshu-hq/.github/.github/workflows/go-collector-ci.yml@343f038577d14aee2ea588ee4b85827cc0467a9c # v3
     with:
       module: eshu-cli
       go-version-file: go.mod
-      # Coverage floor history (eshu-hq/eshu-cli#6): first baseline 43.8%,
-      # raised per increment; increment 13 (cmd/eshu command handlers) took
-      # the total to 90.4%, floor 90.2. Raise only; never lower. Pinned
-      # equal to the Makefile by TestCoverageFloorParity.
+      # Coverage floor history: first baseline 43.8%, raised per increment;
+      # cmd/eshu command handlers took the total to 90.4%, floor 90.2. Raise
+      # only; never lower. Pinned equal to the Makefile by
+      # TestCoverageFloorParity.
       coverage-floor: 90.2
       # Pin every tool the retired lanes pinned; the reusable defaults float
       # across tags and this move must neither downgrade nor silently

@@ -7,12 +7,11 @@
 # `make race` additionally writes a coverprofile, posts per-package
 # totals, and enforces COVERAGE_FLOOR via scripts/coverage-gate.sh; the
 # CI race lane enforces the same floor from the same total.
-# Part of eshu-hq/eshu-cli#1 (#6 gates race).
 
 GO_FILES := $(shell git ls-files '*.go' 2>/dev/null)
 HAS_GO_MOD := $(shell test -f go.mod && echo yes)
 
-# Mirrors the coverage-floor input in ci.yml (#6); ci_workflow_test.go
+# Mirrors the coverage-floor input in ci.yml; ci_workflow_test.go
 # fails when the two differ.
 COVERAGE_FLOOR ?= 90.2
 COVERAGE_PROFILE ?= coverage-race.out

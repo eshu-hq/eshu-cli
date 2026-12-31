@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2025-2026 eshu-hq
 
-// Contract test for the container image build (Refs eshu-hq/eshu-cli#82):
+// Contract test for the container image build:
 // the Dockerfile must cross-compile for the target platform and stamp
 // buildinfo.Version from the VERSION build-arg, and image-publish.yml must
 // build both linux/amd64 and linux/arm64 while passing VERSION through.
@@ -43,7 +43,7 @@ func buildStage(t *testing.T, docker string) string {
 // BUILDPLATFORM builder that cross-compiles with TARGETOS/TARGETARCH, and
 // a linker stamp of buildinfo.Version from ${VERSION}. The ARGs and the
 // stamp are scoped to the build stage, so moving one above the build FROM
-// fails (Refs eshu-hq/eshu-cli#82 review P3).
+// fails.
 func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 	t.Parallel()
 
@@ -56,7 +56,7 @@ func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 		"-X " + versionStampSymbol + "=${VERSION}",
 	} {
 		if !strings.Contains(stage, want) {
-			t.Errorf("Dockerfile build stage lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)
+			t.Errorf("Dockerfile build stage lost %q: cross-compile or version-stamp contract broke", want)
 		}
 	}
 	for _, want := range []string{
@@ -65,7 +65,7 @@ func TestDockerfileCrossCompilesAndStampsVersion(t *testing.T) {
 		"GOARCH=${TARGETARCH}",
 	} {
 		if !strings.Contains(docker, want) {
-			t.Errorf("Dockerfile lost %q: cross-compile or version-stamp contract broke (Refs eshu-hq/eshu-cli#82)", want)
+			t.Errorf("Dockerfile lost %q: cross-compile or version-stamp contract broke", want)
 		}
 	}
 }
@@ -84,7 +84,7 @@ func TestImagePublishBuildsMultiArchWithVersion(t *testing.T) {
 		"VERSION=${{ steps.version.outputs.version }}",
 	} {
 		if !strings.Contains(workflow, want) {
-			t.Errorf("image-publish.yml lost %q: multi-arch or version contract broke (Refs eshu-hq/eshu-cli#82)", want)
+			t.Errorf("image-publish.yml lost %q: multi-arch or version contract broke", want)
 		}
 	}
 	if !strings.Contains(workflow, "id: version") {
@@ -104,7 +104,7 @@ func TestImagePublishBuildsMultiArchWithVersion(t *testing.T) {
 
 // TestVersionStampLdflagsTakesEffect verifies that building ./cmd/eshu with
 // the Dockerfile's -ldflags -X stamp updates buildinfo.Version in the compiled
-// binary and surfaces through `eshu version` (Refs eshu-hq/eshu-cli#100).
+// binary and surfaces through `eshu version`.
 func TestVersionStampLdflagsTakesEffect(t *testing.T) {
 	t.Parallel()
 

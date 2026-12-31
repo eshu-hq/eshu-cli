@@ -1,5 +1,5 @@
 #!/bin/bash
-# No-fork diff for the Tier-1/Tier-2 population (Refs eshu-hq/eshu#8874).
+# No-fork diff for the Tier-1/Tier-2 population.
 #
 # Verifies every copied file is byte-identical to the pinned core commit
 # except the module import-path repointing (decision 7 moved-package freeze:
@@ -9,7 +9,7 @@
 #   scripts/check-nofork.sh --fetch              # CI: sparse-fetch core at the pin SHA and
 #                                                # diff file by file (loud skip offline)
 #   scripts/check-nofork.sh --fetch --require-fetch  # CI lane: fetch failure is a
-#                                                # hard FAIL, never a SKIP (eshu-hq/eshu-cli#23)
+#                                                # hard FAIL, never a SKIP
 #
 # Tier-2 re-pins the whole freeze at the Tier-2 pin (78c5b3d1a4): every
 # Tier-1 source is byte-identical between the S1 pin and the Tier-2 pin
@@ -20,7 +20,7 @@
 # Tier-3 reuses the same pin SHA: every Tier-3 source (doctor, evidredact
 # endpoint) is byte-identical between the Tier-2 pin and
 # eshu origin/main, verified per file before the copy (the urlredact query
-# seam moved to eshu-sdk/collector in Wave 4, eshu-hq/eshu-cli#92).
+# seam moved to eshu-sdk/collector during SDK consolidation).
 # Tier-3 rows live in docs/internal/pins/tier3-pin.md. The pin notes are
 # maintainer records, so they live under docs/internal/pins/, outside the
 # public docs navigation.
@@ -34,20 +34,19 @@ NEW_PREFIX="github.com/eshu-hq/eshu-cli/internal"
 FAIL=0
 
 # Moved files: "<dest-path> <core-path>". Destination-authored files (new
-# commands and their tests, plus the Tier-1 seeds, plus post-#13288 families
-# retired from core and now canonically owned by eshu-cli:
+# commands and their tests, plus the Tier-1 seeds, plus families retired from
+# core and now canonically owned by eshu-cli):
 # - internal/cli/mcpsetup/* (--platform antigravity, Streamable HTTP /mcp on
-#   port 8081, remote tools/list; eshu-hq/eshu#13284)
+#   port 8081, remote tools/list)
 # - demo, demo-benchmark, vuln-scan and their support packages
-#   (eshu-hq/eshu#13290, eshu-hq/eshu#13283)
-# - internal/cli/jsonwrite/* (Wave 4: the single canonical-envelope JSON
-#   writer the six renderers delegate to; eshu-hq/eshu-cli#92)
-# - internal/urlredact/* (Wave 4: the Authority/query/escape seam now comes
-#   from eshu-sdk/collector; only the CLI-specific FreeText walk and its
-#   boundary corpus stay; eshu-hq/eshu-cli#92)
-# (retired in Wave 4: internal/cli/resultshape/* — importers now read the SDK
-# wirecontract/resultshape type; eshu-hq/eshu-cli#92)
-# (retired in eshu-hq/eshu-cli#100: internal/buildinfo/* and
+# - internal/cli/jsonwrite/* (the single canonical-envelope JSON writer the
+#   six renderers delegate to)
+# - internal/urlredact/* (the Authority/query/escape seam now comes from
+#   eshu-sdk/collector; only the CLI-specific FreeText walk and its boundary
+#   corpus stay)
+# (retired during SDK consolidation: internal/cli/resultshape/* — importers now
+# read the SDK wirecontract/resultshape type)
+# (retired during SDK modernization: internal/buildinfo/* and
 # internal/packageidentity/* — importers now read eshu-sdk
 # runtimecontract/buildinfo and factschema/packageidentity)
 # Their contract is pinned by parity goldens and unit tests, not the freeze.

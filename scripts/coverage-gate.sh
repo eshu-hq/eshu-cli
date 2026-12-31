@@ -3,7 +3,6 @@
 # Used by `make race`. The CI race lane (the pinned eshu-hq/.github
 # reusable called from .github/workflows/ci.yml) enforces the same floor
 # from the same `go tool cover -func` total.
-# Part of eshu-hq/eshu-cli#6.
 # Usage: scripts/coverage-gate.sh <coverprofile> <floor-percent> [summary-file]
 # Exits 1 when the total statements coverage is below the floor.
 set -euo pipefail
@@ -13,7 +12,7 @@ floor="${2:?usage: coverage-gate.sh <coverprofile> <floor-percent> [summary-file
 summary="${3:-}"
 
 # Fail closed on a non-numeric floor: awk would coerce it to 0 and the
-# gate would pass vacuously (eshu-hq/eshu-cli#35 review P1).
+# gate would pass vacuously.
 case "$floor" in
 '' | '.' | *[!0-9.]* | *.*.* | -*)
   echo "coverage-gate: bad floor '$floor' (want a number like 42.4)" >&2

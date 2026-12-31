@@ -17,7 +17,7 @@ repointing `github.com/eshu-hq/eshu/go/internal` ->
 (`cmd/eshu/basic.go`: watch registration removed, now an E3 STUB;
 `cmd/eshu/root.go`: doctor registration removed, now an E3 STUB, plus the
 MCP-onboarding `Long` reword so root help no longer routes through the
-stubbed `mcp` family (eshu-hq/eshu-cli#23);
+stubbed `mcp` family;
 `cmd/eshu/output.go`: `//nolint:unused` freeze annotations on the three
 helpers whose Tier-2/3 callers land with later tiers). Post-`v0.1.1`
 EXTRACT-class security/correctness fixes synced from `eshu` `origin/main`
@@ -28,14 +28,14 @@ hint + gosec comment from `ae06199fea`/`1a12b1b93c`). The exact recorded
 diffs live in `testdata/parity/deltas/<path>.patch` (stable `core/` /
 `dest/` labels); `check-nofork.sh --fetch` requires the live diff to equal
 the committed patch byte-for-byte, so any unrecorded hunk fails closed.
-Wave-4 (eshu-hq/eshu-cli#92) adds three Tier-1 deltas: the jsonwrite
+The SDK consolidation added three Tier-1 deltas: the jsonwrite
 consolidation in `cmd/eshu/trace.go`, `internal/cli/change/render.go`, and
 `internal/cli/playbooks/playbooks.go` (Tier-2/3 deltas live in their pin
 files).
-Observability Wave 3A (eshu-hq/eshu-webhook#69) adds one Tier-1 delta:
+Outbound observability propagation added one Tier-1 delta:
 outbound W3C `traceparent`/`tracestate` propagation in `cmd/eshu/client.go`
 via `internal/cli/traceprop` (`testdata/parity/deltas/cmd/eshu/client.go.patch`).
-SDK modernization (`eshu-hq/eshu-cli#100`) retires `internal/buildinfo/*`
+SDK modernization retired `internal/buildinfo/*`
 (importers now use `github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo`) and
 updates the `cmd/eshu/root.go` delta patch and hash accordingly.
 The CI parity lane runs `--fetch --require-fetch`, so a fetch failure is a
@@ -49,13 +49,13 @@ a sparse checkout of the pin SHA in CI.
 Destination-authored files outside the freeze: `cmd/eshu/doc.go`,
 `cmd/eshu/neo4j.go`, `cmd/eshu/stubs.go`, `cmd/eshu/stubs_test.go`,
 `cmd/eshu/client_bearer_test.go` (httptest provenance for the
-Proof-table bearer-carriage figure, eshu-hq/eshu-cli#23),
+Proof-table bearer-carriage figure),
 `internal/cli/change/redaction_helper_test.go` (canary scaffolding mirroring
 core's `render_test.go` helper),
 `internal/cli/config/credential_roundtrip_test.go` (decision-7 proof), and
 coverage-ratchet `*_cli_test.go` files (destination-authored tests for frozen
 sources, named exclusions in `scripts/check-nofork.sh`, never pin rows:
-`internal/cli/apierr/apierr_cli_test.go`; eshu-hq/eshu-cli#6).
+`internal/cli/apierr/apierr_cli_test.go`).
 
 Refresh procedure: re-copy from the new pin, repoint imports, regenerate
 this table, re-capture Tier-1 parity goldens, and re-run the full review.

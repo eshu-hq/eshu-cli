@@ -1,4 +1,4 @@
-# eshu-cli image (Refs eshu-hq/eshu-cli#9, eshu-hq/eshu-cli#82).
+# eshu-cli container image.
 #
 # Multi-stage, multi-arch build: compile the static eshu binary on the
 # pinned Go toolchain, then ship only the binary on distroless/static.
