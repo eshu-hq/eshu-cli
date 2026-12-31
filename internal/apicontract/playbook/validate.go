@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // rawCypherTools lists the tool names that expose raw graph query languages.

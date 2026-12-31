@@ -8,66 +8,14 @@ import (
 	"testing"
 )
 
-func TestEnvelopeParsersAndReasonHelpers(t *testing.T) {
+func TestNonEmptyStrings(t *testing.T) {
 	t.Parallel()
-
-	backend, err := ParseGraphBackend("neo4j")
-	if err != nil || backend != GraphBackendNeo4j {
-		t.Fatalf("ParseGraphBackend(neo4j) = (%q, %v)", backend, err)
-	}
-	if _, err := ParseGraphBackend("unknown"); err == nil {
-		t.Fatal("ParseGraphBackend(unknown) expected error")
-	}
-
-	profile, err := ParseQueryProfile("production")
-	if err != nil || profile != ProfileProduction {
-		t.Fatalf("ParseQueryProfile(production) = (%q, %v)", profile, err)
-	}
-	if _, err := ParseQueryProfile("unknown"); err == nil {
-		t.Fatal("ParseQueryProfile(unknown) expected error")
-	}
-	if got := NormalizeQueryProfile(" production "); got != ProfileProduction {
-		t.Fatalf("NormalizeQueryProfile(\" production \") = %q, want %q", got, ProfileProduction)
-	}
-	if got := NormalizeQueryProfile("invalid"); got != "" {
-		t.Fatalf("NormalizeQueryProfile(invalid) = %q, want empty", got)
-	}
-
-	reasons := AppendReason(nil, "  ")
-	reasons = AppendReason(reasons, " first ")
-	reasons = AppendReason(reasons, "first")
-	reasons = AppendReason(reasons, "second")
-	if !reflect.DeepEqual(reasons, []string{"first", "second"}) {
-		t.Fatalf("AppendReason = %#v", reasons)
-	}
 
 	if got := NonEmptyStrings(nil); got != nil {
 		t.Fatalf("NonEmptyStrings(nil) = %#v", got)
 	}
 	if got := NonEmptyStrings([]string{" ", "a", " b "}); !reflect.DeepEqual(got, []string{"a", "b"}) {
 		t.Fatalf("NonEmptyStrings = %#v", got)
-	}
-}
-
-func TestFreshnessCauseAndErrorRetryable(t *testing.T) {
-	t.Parallel()
-
-	if !ValidFreshnessCause(FreshnessCauseReducerBacklog) {
-		t.Fatal("expected reducer_backlog to be valid")
-	}
-	if ValidFreshnessCause("made_up_cause") {
-		t.Fatal("expected made_up_cause to be invalid")
-	}
-
-	var nilEnv *ErrorEnvelope
-	if nilEnv.Retryable() {
-		t.Fatal("nil ErrorEnvelope must not be retryable")
-	}
-	if (&ErrorEnvelope{Code: ErrorCodeBackendUnavailable}).Retryable() {
-		t.Fatal("default ErrorEnvelope must not be retryable")
-	}
-	if !(&ErrorEnvelope{Code: ErrorCodeBackendUnavailable, retryable: true}).Retryable() {
-		t.Fatal("transient ErrorEnvelope should report retryable")
 	}
 }
 

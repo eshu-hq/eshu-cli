@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // TestCov7ClassifyAnswerTruthTable proves every classification arm, including

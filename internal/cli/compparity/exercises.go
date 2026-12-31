@@ -10,13 +10,13 @@ import (
 	"os"
 	"path/filepath"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/capabilitycatalog"
 	"github.com/eshu-hq/eshu-cli/internal/cli/evidpacket"
 	"github.com/eshu-hq/eshu-cli/internal/cli/firstrun"
 	"github.com/eshu-hq/eshu-cli/internal/cli/opdigest"
 	"github.com/eshu-hq/eshu-cli/internal/packetdogfood"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // exerciseFirstRunReportArtifact renders the first-run evidence artifact from

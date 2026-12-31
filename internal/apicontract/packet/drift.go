@@ -8,7 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // driftReproduceRoute is the bounded read that backs the drift packet.
@@ -259,8 +260,8 @@ type CloudRuntimeDriftFindingView struct {
 	// DriftedAttributes carries the bounded declared/observed value pairs for
 	// an image_version_drift finding. Empty for orphaned/unmanaged/
 	// unknown/ambiguous findings, which carry no comparable value evidence.
-	DriftedAttributes []querycontract.DriftedAttributeView `json:"drifted_attributes,omitempty"`
-	SafetyGate        ManagementSafetyGate                 `json:"safety_gate"`
+	DriftedAttributes []apicontract.DriftedAttributeView `json:"drifted_attributes,omitempty"`
+	SafetyGate        ManagementSafetyGate               `json:"safety_gate"`
 }
 
 // ManagementSafetyGate describes the safety decision that applies before a

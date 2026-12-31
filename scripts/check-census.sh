@@ -48,18 +48,18 @@ check_count cli/doctor 3
 # their stdlib/bounded support packages; zero forbidden packages and zero core
 # go/internal imports.
 check_count runtime/profile 1
-check_count apicontract 2
-check_count apicontract/answer 4
+check_count apicontract 1
+check_count apicontract/answer 3
 check_count apicontract/evidence 1
-check_count apicontract/packet 5
+check_count apicontract/packet 4
 check_count apicontract/toolcatalog 1
-check_count apicontract/playbook 3
+check_count apicontract/playbook 1
 check_count capabilitycatalog 1
 check_count cli/firstrun 7
 check_count cli/firstrunbench 8
 check_count cli/demo 9
 check_count cli/docsverify 2
-check_count cli/hosted 12
+check_count cli/hosted 10
 check_count cli/localhost 1
 check_count cli/assistantguidance 6
 check_count cli/hookpreflight 1
@@ -68,8 +68,8 @@ check_count cli/scan 2
 check_count cli/vulnscan 8
 check_count cli/evbundle 3
 check_count cli/evidpacket 2
-check_count cli/investigation 7
-check_count cli/compparity 18
+check_count cli/investigation 6
+check_count cli/compparity 17
 check_count competitiveparity 1
 check_count evidencebundle 2
 check_count packetdogfood 1
@@ -92,6 +92,11 @@ check_count vulnerabilityparityproof 2
 # deleted in favor of eshu-sdk runtimecontract/buildinfo and
 # factschema/packageidentity; cli/vulnscan 10->8, vulnerabilityparity 2->1,
 # vulnerabilityparityproof 3->2.
+# SDK querycontract deduplication: internal/apicontract truth, freshness,
+# rowvalue, capability, and envelope duplicates are replaced by
+# eshu-sdk/runtimecontract/querycontract; apicontract 2->1,
+# apicontract/answer 4->3, apicontract/packet 5->4, apicontract/playbook 3->1,
+# cli/hosted 12->10, cli/investigation 7->6, cli/compparity 18->17.
 
 # 2. forbidden packages and core imports nowhere in any populated closure.
 FORBIDDEN="query|mcp|serviceintel|doctruth|component|storage|eshulocal|localsupervisor"

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	query "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/cli/investigation"
+	query "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 func runExportWithDeps(t *testing.T, args []string, deps investigation.Deps) (string, error) {

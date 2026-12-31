@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // baseSupplyChainInput returns a complete, deterministic supply-chain impact
