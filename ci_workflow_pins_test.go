@@ -25,8 +25,9 @@ func headerPinMatches(ref, usedSHA, rowName, rowSHA string) bool {
 func checkHeaderPinsErrors(raw, text string) []string {
 	var errs []string
 	_, sha, _ := strings.Cut(reusablePin, "@")
-	laneSourceRe := regexp.MustCompile(`(?m)pinned to commit(?:\s+|\r?\n#\s*)` + regexp.QuoteMeta(sha) + `\b`)
-	if !laneSourceRe.MatchString(raw) {
+	headerProse, _, _ := strings.Cut(raw, "# Pinned actions")
+	laneSourceRe := regexp.MustCompile(`(?m)^#.*\b` + regexp.QuoteMeta(sha) + `\b`)
+	if !laneSourceRe.MatchString(headerProse) {
 		errs = append(errs, "ci.yml lane-source comment does not name "+sha)
 	}
 	type pinRow struct{ name, sha string }
