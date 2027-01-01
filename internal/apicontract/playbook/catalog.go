@@ -3,7 +3,7 @@
 
 package playbook
 
-import querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+import "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 
 // Catalog returns the versioned, deterministic catalog of query
 // playbooks. The catalog is the single source of truth for starter-prompt and

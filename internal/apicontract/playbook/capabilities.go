@@ -3,7 +3,7 @@
 
 package playbook
 
-import querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+import "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 
 // Support returns this family's capability contract: an exact truth ceiling
 // at every profile, gated to at least the local-lightweight profile, since

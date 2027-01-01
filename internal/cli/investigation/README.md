@@ -17,6 +17,6 @@ construction, and stream resolution stay in `cmd/eshu/investigation_cmd.go`.
 Exact imports (`go list -f '{{.Imports}}' ./internal/cli/investigation`):
 
 - Standard library: `fmt`, `io`, `net/url`, `os`, `strings`
-- Intra-repo: `github.com/eshu-hq/eshu-cli/internal/apicontract`,
-  `github.com/eshu-hq/eshu-cli/internal/apicontract/packet`,
+- External: `github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract`
+- Intra-repo: `github.com/eshu-hq/eshu-cli/internal/apicontract/packet`,
   `github.com/eshu-hq/eshu-cli/internal/cli/apierr`

@@ -3,7 +3,7 @@
 
 package playbook
 
-import querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+import "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 
 // Third-wave "query-to-context" playbooks start from semantic search as
 // read-only context discovery and then bridge into bounded readbacks (service

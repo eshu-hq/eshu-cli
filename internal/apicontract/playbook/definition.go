@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // InputType enumerates the value kinds a playbook input accepts. The set

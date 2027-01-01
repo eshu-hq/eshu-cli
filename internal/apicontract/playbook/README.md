@@ -20,8 +20,8 @@ parameter-binding types and constructors (`Input`, `InputType`, `Param`,
 static capability support declaration (`Support`).
 
 Does not own HTTP route handling or transport dispatch (served by `eshu-api`),
-nor the shared capability registry or truth-envelope vocabulary (owned by the
-parent `internal/apicontract` package).
+nor the shared capability registry or truth-envelope vocabulary (owned by
+`github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract`).
 
 ## Layout
 
@@ -49,8 +49,8 @@ parent `internal/apicontract` package).
 
 ## Dependencies
 
-- Parent `internal/apicontract` for truth levels, profiles, capability
-  support, and `AnswerTruthClass`.
+- External: `github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract` for
+  truth levels, profiles, capability support, and `AnswerTruthClass`.
 - Standard library only (`fmt`, `sort`, `strings`); no `net/http`, Postgres, or graph backend imports.
 
 ## Telemetry

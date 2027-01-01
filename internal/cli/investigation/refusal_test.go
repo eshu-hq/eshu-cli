@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/cli/investigation"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // statusError stands in for go/cmd/eshu's apiHTTPError, which this package

@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/answer"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/evidence"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // Default per-layer caps for a v2 packet. They bound the artifact so a large

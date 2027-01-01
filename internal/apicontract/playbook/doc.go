@@ -17,6 +17,7 @@
 // result.
 //
 // This package holds no HTTP handlers or routes (HTTP query serving lives in
-// eshu-api). It imports only its parent package go/internal/apicontract and
-// the standard library.
+// eshu-api). It imports only
+// github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract and the standard
+// library.
 package playbook

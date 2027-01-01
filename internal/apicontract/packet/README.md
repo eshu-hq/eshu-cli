@@ -22,6 +22,7 @@ Exact imports (`go list -f '{{.Imports}}' ./internal/apicontract/packet`):
 
 - Standard library: `crypto/sha256`, `database/sql`, `encoding/hex`,
   `encoding/json`, `fmt`, `html`, `slices`, `sort`, `strings`, `time`
+- External: `github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract`
 - Intra-repo: `github.com/eshu-hq/eshu-cli/internal/apicontract`,
   `github.com/eshu-hq/eshu-cli/internal/apicontract/answer`,
   `github.com/eshu-hq/eshu-cli/internal/apicontract/evidence`

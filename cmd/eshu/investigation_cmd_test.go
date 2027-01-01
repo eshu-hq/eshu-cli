@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	query "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/cli/investigation"
+	query "github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 func runInvestigationExportCmd(t *testing.T, args []string, fetch func(investigation.Client, packet.ExplanationFilter) (investigation.SupplyChainExplainEnvelope, error)) (string, error) {

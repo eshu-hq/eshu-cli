@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 func scPacketFreshTruth() *querycontract.TruthEnvelope {

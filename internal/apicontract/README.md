@@ -1,27 +1,20 @@
 # `internal/apicontract`
 
-Pure HTTP/API wire DTO types, envelope/truth/freshness vocabulary, and row-value
-helpers shared across `internal/apicontract/*`, `internal/cli/*`, and
-`internal/packetdogfood`.
+CLI-local HTTP/API wire DTO and response-map helpers shared by
+`internal/apicontract/answer` and `internal/apicontract/packet`. Shared truth,
+freshness, profile, capability, and row-value contracts come directly from
+`github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract`.
 
 ## Contents
 
-- `capability.go`: `CapabilitySupport`, `CapabilityRegistration`, and
-  `HardcodedSecretCapability`.
 - `drift.go`: `DriftedAttributeView`.
-- `envelope.go`: `EnvelopeMIMEType`, `QueryProfile`, `GraphBackend`, profile
-  parsers/normalizers, and `AppendReason` / `NonEmptyStrings`.
-- `freshness.go`: `FreshnessCause`, `FreshnessNextCheck`, and cause validation.
-- `helpers.go`: `MapValue`, `MapSliceValue`, `StringSliceValue`,
-  `UniqueSortedStrings`, and `CopyMap`.
-- `rowvalue.go`: `StringVal`, `BoolVal`, `IntVal`, and `StringSliceVal`.
-- `truth.go`: `TruthLevel`, `TruthBasis`, `FreshnessState`, `TruthFreshness`,
-  `TruthEnvelope`, `AnswerTruthClass`, `ErrorCode`, `ErrorEnvelope`, and
-  `ResponseEnvelope`.
+- `helpers.go`: `ServiceStoryItemLimit`, `ContextStoryItemLimit`, `MapValue`,
+  `MapSliceValue`, `StringSliceValue`, `UniqueSortedStrings`, `CopyMap`,
+  `AppendUniqueString`, `FirstNonEmptyString`, `CleanMetadataString`, `MaxInt`,
+  `MetadataString`, and `NonEmptyStrings`.
 
 ## Dependencies
 
 Exact imports (`go list -f '{{.Imports}}' ./internal/apicontract`):
 
-- Standard library: `fmt`, `sort`, `strings`
-- Intra-repo: `github.com/eshu-hq/eshu-cli/internal/runtime/profile`
+- Standard library: `sort`, `strings`

@@ -6,7 +6,7 @@ package playbook
 import (
 	"testing"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 func TestSupportReturnsIndependentExactCeilings(t *testing.T) {

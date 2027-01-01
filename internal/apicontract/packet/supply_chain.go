@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // BuildSupplyChainImpactPacket maps a reducer-owned supply-chain impact

@@ -6,9 +6,9 @@ package investigation
 import (
 	"fmt"
 
-	querycontract "github.com/eshu-hq/eshu-cli/internal/apicontract"
 	"github.com/eshu-hq/eshu-cli/internal/apicontract/packet"
 	"github.com/eshu-hq/eshu-cli/internal/cli/apierr"
+	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
 )
 
 // RefusalFromErrorCode maps an in-envelope error code to a packet refusal state
