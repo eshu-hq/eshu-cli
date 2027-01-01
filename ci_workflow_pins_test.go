@@ -74,15 +74,19 @@ func TestCheckHeaderPinsRejectsPermutedOrMislabelledRows(t *testing.T) {
 		t.Fatalf("real ci.yml failed checkHeaderPinsErrors: %v", errs)
 	}
 
-	const (
-		checkoutSHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
-		filterSHA   = "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d"
-	)
+	matches := headerPin.FindAllStringSubmatch(raw, -1)
+	if len(matches) < 2 {
+		t.Fatalf("expected at least 2 header pin rows in ci.yml, got %d", len(matches))
+	}
+	row0Line, row0Name, row0SHA := matches[0][0], matches[0][1], matches[0][2]
+	row1Line, _, row1SHA := matches[1][0], matches[1][1], matches[1][2]
 
 	t.Run("swapped SHAs between two table rows", func(t *testing.T) {
 		t.Parallel()
-		swapped := strings.Replace(raw, "#   actions/checkout v7.0.1              "+checkoutSHA, "#   actions/checkout v7.0.1              "+filterSHA, 1)
-		swapped = strings.Replace(swapped, "#   dorny/paths-filter v4.0.3            "+filterSHA, "#   dorny/paths-filter v4.0.3            "+checkoutSHA, 1)
+		swappedRow0 := strings.Replace(row0Line, row0SHA, row1SHA, 1)
+		swappedRow1 := strings.Replace(row1Line, row1SHA, row0SHA, 1)
+		swapped := strings.Replace(raw, row0Line, swappedRow0, 1)
+		swapped = strings.Replace(swapped, row1Line, swappedRow1, 1)
 		if swapped == raw {
 			t.Fatal("mutation did not alter raw ci.yml")
 		}
@@ -93,7 +97,8 @@ func TestCheckHeaderPinsRejectsPermutedOrMislabelledRows(t *testing.T) {
 
 	t.Run("renamed action with intact SHA", func(t *testing.T) {
 		t.Parallel()
-		renamed := strings.Replace(raw, "#   actions/checkout v7.0.1", "#   actions/setup-node v7.0.1", 1)
+		renamedRow0 := strings.Replace(row0Line, row0Name, "actions/setup-node", 1)
+		renamed := strings.Replace(raw, row0Line, renamedRow0, 1)
 		if renamed == raw {
 			t.Fatal("mutation did not alter raw ci.yml")
 		}
