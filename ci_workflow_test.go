@@ -183,7 +183,18 @@ func TestCallerCallsPinnedReusable(t *testing.T) {
 		t.Error("lanes carries inline steps: lane bodies live in the reusable")
 	}
 
-	text := stripComments(readFile(t, ".github/workflows/ci.yml"))
+	raw := readFile(t, ".github/workflows/ci.yml")
+	_, sha, _ := strings.Cut(reusablePin, "@")
+	for _, comment := range []string{
+		"pinned to commit\n# " + sha + " ",
+		"go-collector-ci v3   " + sha + "\n",
+	} {
+		if !strings.Contains(raw, comment) {
+			t.Errorf("ci.yml header lacks %q; move the comments with the pin", comment)
+		}
+	}
+
+	text := stripComments(raw)
 	for _, m := range usesLine.FindAllStringSubmatch(text, -1) {
 		if !pinnedAction.MatchString(m[1]) {
 			t.Errorf("uses %q, want a full commit SHA pin", m[1])

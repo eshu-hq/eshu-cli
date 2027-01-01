@@ -6,7 +6,11 @@
 # ruleset requires, under the exact name "ci-complete (required
 # aggregator)"; renaming it makes every PR unmergeable. The lane set
 # inside `lanes` is lint, test, race, shell, image, govulncheck, gosec,
-# actionlint; the inner names appear as `lanes / <lane>`.
+# actionlint, docs-check, public-hygiene; the inner names appear as
+# `lanes / <lane>`. docs-check and public-hygiene are on by default in
+# the reusable, so no run-* input appears for them below. Two more lanes
+# always report skipped: boundary (run-boundary is false) and conformance
+# (it needs a conformance-command, and this repo passes none).
 #
 # Lane bodies come from
 # eshu-hq/.github/.github/workflows/go-collector-ci.yml pinned to commit
