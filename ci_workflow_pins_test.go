@@ -4,6 +4,7 @@
 package ciworkflow
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -24,7 +25,8 @@ func headerPinMatches(ref, usedSHA, rowName, rowSHA string) bool {
 func checkHeaderPinsErrors(raw, text string) []string {
 	var errs []string
 	_, sha, _ := strings.Cut(reusablePin, "@")
-	if !strings.Contains(raw, "pinned to commit\n# "+sha+" ") {
+	laneSourceRe := regexp.MustCompile(`(?m)pinned to commit(?:\s+|\r?\n#\s*)` + regexp.QuoteMeta(sha) + `\b`)
+	if !laneSourceRe.MatchString(raw) {
 		errs = append(errs, "ci.yml lane-source comment does not name "+sha)
 	}
 	type pinRow struct{ name, sha string }
