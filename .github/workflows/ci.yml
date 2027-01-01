@@ -6,11 +6,15 @@
 # ruleset requires, under the exact name "ci-complete (required
 # aggregator)"; renaming it makes every PR unmergeable. The lane set
 # inside `lanes` is lint, test, race, shell, image, govulncheck, gosec,
-# actionlint; the inner names appear as `lanes / <lane>`.
+# actionlint, docs-check, public-hygiene; the inner names appear as
+# `lanes / <lane>`. docs-check and public-hygiene are on by default in
+# the reusable, so no run-* input appears for them below. Two more lanes
+# always report skipped: boundary (run-boundary is false) and conformance
+# (it needs a conformance-command, and this repo passes none).
 #
 # Lane bodies come from
 # eshu-hq/.github/.github/workflows/go-collector-ci.yml pinned to commit
-# 343f038577d14aee2ea588ee4b85827cc0467a9c (v3 with docs-check and
+# a386ee132ef64a8ee2f46f2043c5886237ee68d8 (v3 with docs-check and
 # public-hygiene; never a mutable tag). Each run-* input
 # below is the exact expression the retired inline lane used as its `if:`.
 # `changes` has no `if:` guard on purpose: every lane needs it, so skipping
@@ -25,6 +29,11 @@
 #   instead of e.g. "lint (vet, golangci-lint, format, tidy, file cap)".
 #   Only `ci-complete (required aggregator)` is ruleset-required, and it
 #   keeps its name. `changes` keeps its name, "Detect changed paths".
+# - docs-check and public-hygiene are new gates. They run on every event,
+#   whatever paths changed, because this caller leaves their run-* inputs
+#   at the reusable's default of true.
+# - boundary and conformance appear in the check list but always skip:
+#   run-boundary is false, and no conformance-command is passed.
 # - The CI race lane no longer runs scripts/coverage-gate.sh. The reusable
 #   computes the same total from `go tool cover -func` and fails below
 #   coverage-floor, but the per-package table in the step summary becomes
@@ -74,7 +83,7 @@
 # git ls-remote when auditing):
 #   actions/checkout v7.0.1              3d3c42e5aac5ba805825da76410c181273ba90b1
 #   dorny/paths-filter v4.0.3            ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
-#   eshu-hq/.github go-collector-ci v3   343f038577d14aee2ea588ee4b85827cc0467a9c
+#   eshu-hq/.github go-collector-ci v3   a386ee132ef64a8ee2f46f2043c5886237ee68d8
 # Every other action runs inside the reusable at that same pin.
 
 name: ci
@@ -158,7 +167,7 @@ jobs:
     needs: [changes]
     # No timeout-minutes: the schema forbids it on reusable-call jobs. Each
     # inner lane carries its own timeout, which bounds this job.
-    uses: eshu-hq/.github/.github/workflows/go-collector-ci.yml@343f038577d14aee2ea588ee4b85827cc0467a9c # v3
+    uses: eshu-hq/.github/.github/workflows/go-collector-ci.yml@a386ee132ef64a8ee2f46f2043c5886237ee68d8 # v3
     with:
       module: eshu-cli
       go-version-file: go.mod

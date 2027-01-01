@@ -18,7 +18,7 @@ import (
 // reusablePin is the exact eshu-hq/.github commit the caller must pin (v3
 // with docs-check and public-hygiene). A pin move fails the tests until the
 // new reusable body is re-verified.
-const reusablePin = "eshu-hq/.github/.github/workflows/go-collector-ci.yml@343f038577d14aee2ea588ee4b85827cc0467a9c"
+const reusablePin = "eshu-hq/.github/.github/workflows/go-collector-ci.yml@a386ee132ef64a8ee2f46f2043c5886237ee68d8"
 
 // actionlintSHA256 is the sha256 of actionlint 1.7.12's linux_amd64 tarball.
 const actionlintSHA256 = "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
@@ -63,6 +63,7 @@ var (
 	needsLine    = regexp.MustCompile(`(?m)^    needs: \[(.*)\]\s*$`)
 	usesLine     = regexp.MustCompile(`(?m)^\s*(?:- )?uses: (\S+)(.*)$`)
 	pinnedAction = regexp.MustCompile(`^[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+@[0-9a-f]{40}$`)
+	headerPin    = regexp.MustCompile(`(?m)^#   (\S+)\s+.*\s([0-9a-f]{40})\s*$`)
 	secretUse    = regexp.MustCompile(`secrets\.([A-Za-z0-9_]+)`)
 	floorLine    = regexp.MustCompile(`(?m)^COVERAGE_FLOOR\s*\??=\s*["']?([0-9.]+)["']?`)
 	goDirective  = regexp.MustCompile(`(?m)^go ([0-9][0-9.]*)\s*$`)
@@ -169,6 +170,15 @@ func withInputs(body string) map[string]string {
 	return inputs
 }
 
+// checkHeaderPins fails when a commit named in the ci.yml header comments is
+// not paired with a matching uses line, or when a uses line has no matching row.
+func checkHeaderPins(t *testing.T, raw, text string) {
+	t.Helper()
+	for _, msg := range checkHeaderPinsErrors(raw, text) {
+		t.Error(msg)
+	}
+}
+
 // TestCallerCallsPinnedReusable pins the thin-caller shape: lanes uses the
 // reusable at an exact SHA with the tag as a trailing comment, every other
 // action is SHA-pinned, and no inline lane body remains.
@@ -183,7 +193,9 @@ func TestCallerCallsPinnedReusable(t *testing.T) {
 		t.Error("lanes carries inline steps: lane bodies live in the reusable")
 	}
 
-	text := stripComments(readFile(t, ".github/workflows/ci.yml"))
+	raw := readFile(t, ".github/workflows/ci.yml")
+	text := stripComments(raw)
+	checkHeaderPins(t, raw, text)
 	for _, m := range usesLine.FindAllStringSubmatch(text, -1) {
 		if !pinnedAction.MatchString(m[1]) {
 			t.Errorf("uses %q, want a full commit SHA pin", m[1])
