@@ -10,7 +10,7 @@
 #
 # Lane bodies come from
 # eshu-hq/.github/.github/workflows/go-collector-ci.yml pinned to commit
-# 343f038577d14aee2ea588ee4b85827cc0467a9c (v3 with docs-check and
+# a386ee132ef64a8ee2f46f2043c5886237ee68d8 (v3 with docs-check and
 # public-hygiene; never a mutable tag). Each run-* input
 # below is the exact expression the retired inline lane used as its `if:`.
 # `changes` has no `if:` guard on purpose: every lane needs it, so skipping
@@ -74,7 +74,7 @@
 # git ls-remote when auditing):
 #   actions/checkout v7.0.1              3d3c42e5aac5ba805825da76410c181273ba90b1
 #   dorny/paths-filter v4.0.3            ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
-#   eshu-hq/.github go-collector-ci v3   343f038577d14aee2ea588ee4b85827cc0467a9c
+#   eshu-hq/.github go-collector-ci v3   a386ee132ef64a8ee2f46f2043c5886237ee68d8
 # Every other action runs inside the reusable at that same pin.
 
 name: ci
