@@ -25,9 +25,18 @@ func headerPinMatches(ref, usedSHA, rowName, rowSHA string) bool {
 func checkHeaderPinsErrors(raw, text string) []string {
 	var errs []string
 	_, sha, _ := strings.Cut(reusablePin, "@")
-	headerProse, _, _ := strings.Cut(raw, "# Pinned actions")
-	laneSourceRe := regexp.MustCompile(`(?m)^#.*\b` + regexp.QuoteMeta(sha) + `\b`)
-	if !laneSourceRe.MatchString(headerProse) {
+	shaWordRe := regexp.MustCompile(`\b` + regexp.QuoteMeta(sha) + `\b`)
+	foundLaneSource := false
+	for _, line := range strings.Split(raw, "\n") {
+		if !strings.HasPrefix(strings.TrimLeft(line, " \t"), "#") || headerPin.MatchString(line) {
+			continue
+		}
+		if shaWordRe.MatchString(line) {
+			foundLaneSource = true
+			break
+		}
+	}
+	if !foundLaneSource {
 		errs = append(errs, "ci.yml lane-source comment does not name "+sha)
 	}
 	type pinRow struct{ name, sha string }
