@@ -29,6 +29,11 @@
 #   instead of e.g. "lint (vet, golangci-lint, format, tidy, file cap)".
 #   Only `ci-complete (required aggregator)` is ruleset-required, and it
 #   keeps its name. `changes` keeps its name, "Detect changed paths".
+# - docs-check and public-hygiene are new gates. They run on every event,
+#   whatever paths changed, because this caller leaves their run-* inputs
+#   at the reusable's default of true.
+# - boundary and conformance appear in the check list but always skip:
+#   run-boundary is false, and no conformance-command is passed.
 # - The CI race lane no longer runs scripts/coverage-gate.sh. The reusable
 #   computes the same total from `go tool cover -func` and fails below
 #   coverage-floor, but the per-package table in the step summary becomes

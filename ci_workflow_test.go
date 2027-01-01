@@ -63,6 +63,7 @@ var (
 	needsLine    = regexp.MustCompile(`(?m)^    needs: \[(.*)\]\s*$`)
 	usesLine     = regexp.MustCompile(`(?m)^\s*(?:- )?uses: (\S+)(.*)$`)
 	pinnedAction = regexp.MustCompile(`^[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+@[0-9a-f]{40}$`)
+	headerPin    = regexp.MustCompile(`(?m)^#   \S.*\s([0-9a-f]{40})\s*$`)
 	secretUse    = regexp.MustCompile(`secrets\.([A-Za-z0-9_]+)`)
 	floorLine    = regexp.MustCompile(`(?m)^COVERAGE_FLOOR\s*\??=\s*["']?([0-9.]+)["']?`)
 	goDirective  = regexp.MustCompile(`(?m)^go ([0-9][0-9.]*)\s*$`)
@@ -169,6 +170,29 @@ func withInputs(body string) map[string]string {
 	return inputs
 }
 
+// checkHeaderPins fails when a commit named in the ci.yml header comments is
+// not the one a uses line runs, or when a uses line has no table row.
+func checkHeaderPins(t *testing.T, raw, text string) {
+	t.Helper()
+
+	_, sha, _ := strings.Cut(reusablePin, "@")
+	if !strings.Contains(raw, "pinned to commit\n# "+sha+" ") {
+		t.Errorf("ci.yml lane-source comment does not name %s", sha)
+	}
+	listed := map[string]bool{}
+	for _, m := range headerPin.FindAllStringSubmatch(raw, -1) {
+		listed[m[1]] = true
+		if !strings.Contains(text, "@"+m[1]) {
+			t.Errorf("ci.yml pinned-actions table lists %s, which no uses line runs", m[1])
+		}
+	}
+	for _, m := range usesLine.FindAllStringSubmatch(text, -1) {
+		if _, used, _ := strings.Cut(m[1], "@"); !listed[used] {
+			t.Errorf("uses %q is missing from the ci.yml pinned-actions table", m[1])
+		}
+	}
+}
+
 // TestCallerCallsPinnedReusable pins the thin-caller shape: lanes uses the
 // reusable at an exact SHA with the tag as a trailing comment, every other
 // action is SHA-pinned, and no inline lane body remains.
@@ -184,17 +208,8 @@ func TestCallerCallsPinnedReusable(t *testing.T) {
 	}
 
 	raw := readFile(t, ".github/workflows/ci.yml")
-	_, sha, _ := strings.Cut(reusablePin, "@")
-	for _, comment := range []string{
-		"pinned to commit\n# " + sha + " ",
-		"go-collector-ci v3   " + sha + "\n",
-	} {
-		if !strings.Contains(raw, comment) {
-			t.Errorf("ci.yml header lacks %q; move the comments with the pin", comment)
-		}
-	}
-
 	text := stripComments(raw)
+	checkHeaderPins(t, raw, text)
 	for _, m := range usesLine.FindAllStringSubmatch(text, -1) {
 		if !pinnedAction.MatchString(m[1]) {
 			t.Errorf("uses %q, want a full commit SHA pin", m[1])

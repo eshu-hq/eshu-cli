@@ -12,9 +12,10 @@ inputs in `ci.yml`; `ci_workflow_test.go` pins them, and the floor must
 equal `COVERAGE_FLOOR` in the `Makefile`. The accepted differences from
 the old inline lanes are listed in the `ci.yml` header.
 
-Push and PR runs pick lanes by changed paths (the `changes` job):
+The `docs-check` and `public-hygiene` lanes run on every push and PR.
+The other lanes are picked by changed paths (the `changes` job):
 
-| PR changes | Lanes that run |
+| PR changes | Additional lanes that run |
 |---|---|
 | Docs only (paths no filter class matches: `**/*.md`, `LICENSE`) | none; `ci-complete` succeeds |
 | Go sources, `go.mod`, `go.sum` | `lint`, `test`, `race`, `gosec` |
