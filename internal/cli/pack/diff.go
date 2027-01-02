@@ -170,8 +170,14 @@ func DiffOffline(opts OfflineDiffOptions) (DiffReport, error) {
 		}
 	}
 
-	intentDiff, unchangedIntents := diffIntents(baseRes.Intents, candRes.Intents)
-	decisionDiff, unchangedDecisions := diffDecisions(baseRes.Decisions, candRes.Decisions)
+	intentDiff, unchangedIntents, err := diffIntents(baseRes.Intents, candRes.Intents)
+	if err != nil {
+		return DiffReport{}, fmt.Errorf("diff intents: %w", err)
+	}
+	decisionDiff, unchangedDecisions, err := diffDecisions(baseRes.Decisions, candRes.Decisions)
+	if err != nil {
+		return DiffReport{}, fmt.Errorf("diff decisions: %w", err)
+	}
 
 	return DiffReport{
 		Mode:  "offline",
@@ -288,16 +294,14 @@ func readAndDecodePackFile(path string) ([]byte, rulepack.Pack, error) {
 	return raw, p, nil
 }
 
-func diffIntents(before, after []evaluator.Intent) (IntentDiff, int) {
-	beforeMap := make(map[string]IntentEntry, len(before))
-	for _, in := range before {
-		e := toIntentEntry(in)
-		beforeMap[e.Key] = e
+func diffIntents(before, after []evaluator.Intent) (IntentDiff, int, error) {
+	beforeMap, err := indexIntents("baseline", before)
+	if err != nil {
+		return IntentDiff{}, 0, err
 	}
-	afterMap := make(map[string]IntentEntry, len(after))
-	for _, in := range after {
-		e := toIntentEntry(in)
-		afterMap[e.Key] = e
+	afterMap, err := indexIntents("candidate", after)
+	if err != nil {
+		return IntentDiff{}, 0, err
 	}
 
 	diff := IntentDiff{
@@ -329,7 +333,19 @@ func diffIntents(before, after []evaluator.Intent) (IntentDiff, int) {
 			diff.Removed = append(diff.Removed, beforeMap[key])
 		}
 	}
-	return diff, unchanged
+	return diff, unchanged, nil
+}
+
+func indexIntents(side string, intents []evaluator.Intent) (map[string]IntentEntry, error) {
+	indexed := make(map[string]IntentEntry, len(intents))
+	for _, in := range intents {
+		e := toIntentEntry(in)
+		if _, dup := indexed[e.Key]; dup {
+			return nil, fmt.Errorf("duplicate %s intent key %q", side, e.Key)
+		}
+		indexed[e.Key] = e
+	}
+	return indexed, nil
 }
 
 func toIntentEntry(in evaluator.Intent) IntentEntry {
@@ -353,49 +369,58 @@ func toIntentEntry(in evaluator.Intent) IntentEntry {
 
 func intentKey(in evaluator.Intent) string {
 	if in.ID != "" {
-		return string(in.Kind) + "|" + in.ID
+		return encodeKeyPart(string(in.Kind)) + "|" + encodeKeyPart(in.ID)
 	}
-	parts := []string{string(in.Kind)}
+	parts := []string{encodeKeyPart(string(in.Kind))}
 	if in.Label != "" {
-		parts = append(parts, "label="+in.Label)
+		parts = append(parts, "label="+encodeKeyPart(in.Label))
 	}
 	if in.From != "" {
-		parts = append(parts, "from="+in.From)
+		parts = append(parts, "from="+encodeKeyPart(in.From))
 	}
 	if len(in.FromKeys) > 0 {
 		parts = append(parts, "from_keys="+formatKV(in.FromKeys))
 	}
 	if in.To != "" {
-		parts = append(parts, "to="+in.To)
+		parts = append(parts, "to="+encodeKeyPart(in.To))
 	}
 	if len(in.ToKeys) > 0 {
 		parts = append(parts, "to_keys="+formatKV(in.ToKeys))
 	}
 	if in.Kind == evaluator.IntentAdmissionDecision && in.DecisionID != "" {
-		parts = append(parts, "decision="+in.DecisionID)
+		parts = append(parts, "decision="+encodeKeyPart(in.DecisionID))
 	}
 	return strings.Join(parts, "|")
+}
+
+var intentKeyReplacer = strings.NewReplacer(
+	`\`, `\\`,
+	`|`, `\|`,
+	`=`, `\=`,
+	`,`, `\,`,
+)
+
+func encodeKeyPart(v string) string {
+	return intentKeyReplacer.Replace(v)
 }
 
 func formatKV(m map[string]string) string {
 	keys := slices.Sorted(maps.Keys(m))
 	pairs := make([]string, 0, len(keys))
 	for _, k := range keys {
-		pairs = append(pairs, k+"="+m[k])
+		pairs = append(pairs, encodeKeyPart(k)+"="+encodeKeyPart(m[k]))
 	}
 	return strings.Join(pairs, ",")
 }
 
-func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int) {
-	beforeMap := make(map[string]DecisionEntry, len(before))
-	for _, d := range before {
-		e := toDecisionEntry(d)
-		beforeMap[e.ID] = e
+func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int, error) {
+	beforeMap, err := indexDecisions("baseline", before)
+	if err != nil {
+		return DecisionDiff{}, 0, err
 	}
-	afterMap := make(map[string]DecisionEntry, len(after))
-	for _, d := range after {
-		e := toDecisionEntry(d)
-		afterMap[e.ID] = e
+	afterMap, err := indexDecisions("candidate", after)
+	if err != nil {
+		return DecisionDiff{}, 0, err
 	}
 
 	diff := DecisionDiff{
@@ -427,7 +452,19 @@ func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int) {
 			diff.Removed = append(diff.Removed, beforeMap[id])
 		}
 	}
-	return diff, unchanged
+	return diff, unchanged, nil
+}
+
+func indexDecisions(side string, decisions []evaluator.Decision) (map[string]DecisionEntry, error) {
+	indexed := make(map[string]DecisionEntry, len(decisions))
+	for _, d := range decisions {
+		e := toDecisionEntry(d)
+		if _, dup := indexed[e.ID]; dup {
+			return nil, fmt.Errorf("duplicate %s decision ID %q", side, e.ID)
+		}
+		indexed[e.ID] = e
+	}
+	return indexed, nil
 }
 
 func toDecisionEntry(d evaluator.Decision) DecisionEntry {

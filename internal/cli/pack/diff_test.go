@@ -352,10 +352,13 @@ func TestDiffHelpersCompositeKeysAndErrors(t *testing.T) {
 	}
 
 	// Removed decision coverage.
-	decDiff, unchanged := diffDecisions(
+	decDiff, unchanged, err := diffDecisions(
 		[]evaluator.Decision{{ID: "d-old", Rule: "r1", State: "admitted"}},
 		nil,
 	)
+	if err != nil {
+		t.Fatalf("diffDecisions(removed) error = %v", err)
+	}
 	if unchanged != 0 || len(decDiff.Removed) != 1 || decDiff.Removed[0].ID != "d-old" {
 		t.Fatalf("decDiff = %+v unchanged=%d", decDiff, unchanged)
 	}
@@ -373,5 +376,67 @@ func TestDiffHelpersCompositeKeysAndErrors(t *testing.T) {
 	}
 	if _, err := DiffOffline(OfflineDiffOptions{PackPath: candPath, BaselinePath: badPack, FactsPath: factsPath}); err == nil {
 		t.Fatal("expected bad baseline pack error")
+	}
+}
+
+func TestDiffIntentsKeyEscapingAndDuplicateDetection(t *testing.T) {
+	t.Parallel()
+
+	// Values containing raw delimiters ('|', '=', ',') must produce distinct
+	// keys rather than colliding and silently overwriting earlier intents.
+	a := evaluator.Intent{
+		Kind:  evaluator.IntentEdge,
+		Label: "A|from=B",
+		To:    "C",
+	}
+	b := evaluator.Intent{
+		Kind:  evaluator.IntentEdge,
+		Label: "A",
+		From:  "B",
+		To:    "C",
+	}
+	if intentKey(a) == intentKey(b) {
+		t.Fatalf("delimiter collision between distinct intents: %q == %q", intentKey(a), intentKey(b))
+	}
+	diff, unchanged, err := diffIntents(nil, []evaluator.Intent{a, b})
+	if err != nil {
+		t.Fatalf("diffIntents(distinct delimiter intents) error = %v", err)
+	}
+	if len(diff.Added) != 2 || unchanged != 0 {
+		t.Fatalf("got added=%d unchanged=%d, want 2/0", len(diff.Added), unchanged)
+	}
+
+	// Map keys/values containing ',' or '=' must not collide in formatKV.
+	kvA := evaluator.Intent{
+		Kind:     evaluator.IntentEdge,
+		FromKeys: map[string]string{"a": "1,b=2"},
+	}
+	kvB := evaluator.Intent{
+		Kind:     evaluator.IntentEdge,
+		FromKeys: map[string]string{"a": "1", "b": "2"},
+	}
+	if intentKey(kvA) == intentKey(kvB) {
+		t.Fatalf("formatKV delimiter collision: %q == %q", intentKey(kvA), intentKey(kvB))
+	}
+
+	// Genuine duplicate intent keys on either side must fail closed instead of
+	// silently overwriting.
+	if _, _, err := diffIntents(nil, []evaluator.Intent{a, a}); err == nil || !strings.Contains(err.Error(), "duplicate candidate intent key") {
+		t.Fatalf("diffIntents(duplicate candidate) err = %v, want duplicate candidate intent key", err)
+	}
+	if _, _, err := diffIntents([]evaluator.Intent{a, a}, nil); err == nil || !strings.Contains(err.Error(), "duplicate baseline intent key") {
+		t.Fatalf("diffIntents(duplicate baseline) err = %v, want duplicate baseline intent key", err)
+	}
+}
+
+func TestDiffDecisionsRejectsDuplicateIDs(t *testing.T) {
+	t.Parallel()
+
+	d := evaluator.Decision{ID: "dec-1", Rule: "r1", State: "admitted"}
+	if _, _, err := diffDecisions(nil, []evaluator.Decision{d, d}); err == nil || !strings.Contains(err.Error(), "duplicate candidate decision ID") {
+		t.Fatalf("diffDecisions(duplicate candidate) err = %v, want duplicate candidate decision ID", err)
+	}
+	if _, _, err := diffDecisions([]evaluator.Decision{d, d}, nil); err == nil || !strings.Contains(err.Error(), "duplicate baseline decision ID") {
+		t.Fatalf("diffDecisions(duplicate baseline) err = %v, want duplicate baseline decision ID", err)
 	}
 }
