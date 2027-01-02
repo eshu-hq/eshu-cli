@@ -1,0 +1,17 @@
+Validate and test collector packs offline
+
+Usage:
+  eshu collector-pack [command]
+
+Available Commands:
+  test        Run the offline six-cell collector-pack conformance suite
+  validate    Validate a collector pack file or directory offline
+
+Flags:
+  -h, --help   help for collector-pack
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization
+
+Use "eshu collector-pack [command] --help" for more information about a command.

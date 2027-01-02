@@ -1,0 +1,102 @@
+api_version: collector-pack/v1
+metadata:
+  name: loki-observability
+  version: 0.1.0
+  source_system: loki
+  collector_kind: loki_pack
+  description: Reads Loki build info, ruler rule groups, and per-service log volume.
+connection:
+  allowed_hosts: [loki.example.com]
+auth:
+  type: bearer
+  secret_env: LOKI_API_TOKEN
+  tenant_header:
+    header_name: X-Scope-OrgID
+    config_key: tenant
+    required: true
+limits:
+  max_pages: 5
+  max_facts: 500
+  max_response_bytes: 2097152
+  max_retry_after_seconds: 10
+  max_fanout_concurrency: 1
+  max_endpoints: 3
+endpoints:
+  - id: buildinfo
+    path: /loki/api/v1/status/buildinfo
+    items_mode: single
+  - id: rules
+    path: /loki/api/v1/rules
+    format: yaml
+    items_mode: map_entries
+    unwind:
+      - path: value
+        carry_keys: {namespace: key}
+      - path: rules
+        carry_keys: {group_name: name, namespace: namespace}
+    degrade:
+      - {status: 404, warning: unsupported}
+  - id: volume
+    path: /loki/api/v1/index/volume
+    envelope: {status_field: status, success_value: success}
+    query:
+      - {name: query, value: '{service_name=~".+"}'}
+      - {name: start, value: "{{window.start_unix_nano}}"}
+      - {name: end, value: "{{window.end_unix_nano}}"}
+    items_path: data.result
+    degrade:
+      - {status: 502, warning: partial_coverage}
+mappings:
+  - id: instance
+    endpoint: buildinfo
+    kind: observability.source_instance
+    identity: {mode: template, parts: [{literal: "loki-instance:"}, {config: source_instance_id}]}
+    fields:
+      source_instance_id: {config: source_instance_id}
+      provider: {literal: loki}
+      backend_kind: {literal: loki}
+      resource_kind: {literal: log_backend}
+      name: {concat: [{literal: "loki-"}, {config: tenant}], transforms: [{op: slug}]}
+      resource_name: {path: version, transforms: [{op: trim_prefix, arg: v}]}
+  - id: rule
+    endpoint: rules
+    kind: observability.observed_rule
+    when: {op: exists, left: {path: alert}}
+    identity:
+      mode: template
+      separator: /
+      parts: [{literal: loki-rule}, {path: namespace}, {path: group_name}, {path: alert}]
+    fields:
+      source_instance_id: {config: source_instance_id}
+      provider: {literal: loki}
+      backend_kind: {literal: loki}
+      rule_type: {literal: alerting}
+      rule_name: {path: alert}
+      alert_rule_name_fingerprint: {path: alert, transforms: [{op: sha256}]}
+      group_name: {path: group_name}
+      namespace: {path: namespace}
+      expression: {path: expr}
+      for: {path: for, omit_empty: true}
+      labels: {path: labels, omit_empty: true}
+      annotations: {path: annotations, omit_empty: true, transforms: [{op: drop_keys, keys: [owner_email]}]}
+  - id: stream
+    endpoint: volume
+    kind: observability.observed_log_signal
+    when: {op: exists, left: {path: metric.service_name}}
+    identity:
+      mode: template
+      separator: /
+      parts: [{literal: loki-stream}, {path: metric.namespace}, {path: metric.service_name}]
+    fields:
+      source_instance_id: {config: source_instance_id}
+      provider_object_uid:
+        stable_id:
+          namespace: loki.log_stream
+          fields:
+            namespace: {path: metric.namespace}
+            service_name: {path: metric.service_name}
+      provider: {literal: loki}
+      backend_kind: {literal: loki}
+      resource_kind: {literal: log_stream}
+      app_name: {path: metric.service_name}
+      stream_labels: {path: metric, transforms: [{op: drop_keys, keys: [pod]}]}

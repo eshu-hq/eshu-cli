@@ -96,6 +96,13 @@ By design, and only these:
   `POST /api/v0/rule-packs/diff`. See `cmd/eshu/pack.go` and
   `internal/cli/pack/README.md`.
 
+- `eshu collector-pack validate` and `eshu collector-pack test` validate
+  collector-pack/v1 files and run the offline six-cell cassette
+  conformance suite over operator-supplied YAML/JSON packs, fixtures,
+  and corpus directories via `eshu-sdk/collectorpack`. Both verbs stay
+  on local disk and never open a network connection. See
+  `cmd/eshu/collector_pack.go` and `internal/cli/collectorpack/README.md`.
+
 - `eshu registry verify|search` (and `eshu component index verify`)
   verifies local `CommunityExtensionIndex` YAML files and searches local
   files or HTTP(S) index URLs via `eshu-sdk/registry` with a bounded

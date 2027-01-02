@@ -1,0 +1,14 @@
+api_version: collector-pack/v1
+metadata: {name: invalid-probe, version: 0.1.0, source_system: example, collector_kind: http_pack}
+connection: {allowed_hosts: [api.example.com]}
+auth: {type: bearer, secret_env: EXAMPLE_TOKEN}
+limits: {max_pages: 5, max_facts: 10, max_response_bytes: 4096, max_retry_after_seconds: 5, max_fanout_concurrency: 2, max_endpoints: 4}
+endpoints:
+  - {id: items, path: /items, items_path: items}
+mappings:
+  - id: item
+    endpoint: items
+    kind: collector_pack.not_a_kind
+    identity: {mode: template, parts: [{literal: "item:"}, {path: id}]}
+    fields:
+      source_instance_id: {path: id}

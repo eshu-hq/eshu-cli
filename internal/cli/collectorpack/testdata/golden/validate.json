@@ -1,0 +1,16 @@
+{
+  "valid": true,
+  "packs": [
+    {
+      "path": "testdata/packs/pagerduty.yaml",
+      "valid": true,
+      "name": "pagerduty-services",
+      "version": "0.1.0",
+      "source_system": "pagerduty",
+      "collector_kind": "pagerduty_pack",
+      "digest": "sha256:f653dbf40c7c9b580963a06b2e8404e522ed39a4e784a643a6193bbabdca02c0",
+      "endpoint_count": 3,
+      "mapping_count": 2
+    }
+  ]
+}

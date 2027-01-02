@@ -97,6 +97,7 @@ moved_files() {
         cmd/eshu/competitive_parity_cmd.go | cmd/eshu/competitive_parity_cmd_test.go | \
         cmd/eshu/command_tree_test.go | \
         cmd/eshu/pack.go | cmd/eshu/pack_test.go | \
+        cmd/eshu/collector_pack.go | cmd/eshu/collector_pack_test.go | \
         cmd/eshu/registry.go | cmd/eshu/registry_test.go | \
         cmd/eshu/vuln_scan.go | cmd/eshu/vuln_scan_cli_test.go | cmd/eshu/vuln_scan_test.go | \
         internal/apicontract/* | \
@@ -121,6 +122,7 @@ moved_files() {
         internal/cli/investigation/* | \
         internal/cli/localhost/* | \
         internal/cli/pack/* | \
+        internal/cli/collectorpack/* | \
         internal/cli/procexec/* | \
         internal/cli/registry/* | \
         internal/cli/scan/* | \

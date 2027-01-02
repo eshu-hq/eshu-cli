@@ -33,8 +33,8 @@ Every active user-facing command family runs directly in `eshu-cli`:
 - **Operational and verification workflows:** `index` (`i`), `scan`,
   `vuln-scan`, `docs`, `demo`, `demo-benchmark`, `first-run`,
   `first-run-benchmark`, `hosted-setup`, `hosted-onboard`, `assistant`,
-  `investigation`, `evidence`, `competitive-parity`, and
-  `evidence-packet-dogfood`.
+  `investigation`, `evidence`, `competitive-parity`,
+  `evidence-packet-dogfood`, `pack`, `collector-pack`, and `registry`.
 - **Local SQLite code graph:** `local` (`eshu local {index,dead-code,mcp,hooks}`)
   delegates in pure Go to the `eshu-local` companion binary.
 
@@ -156,6 +156,16 @@ eshu list
 `eshu version` prints `Eshu <version>` (`dev` for unstamped source builds).
 `eshu list` calls `GET /api/v0/repositories` and prints the response JSON. Run
 `eshu --help` for the full command tree.
+
+`eshu collector-pack validate <path> [--json]` checks a collector-pack/v1
+YAML or JSON file, or a directory of pack files, offline: strict decode,
+SSRF host allowlist, secret/env-var rules, fact-kind lookup, and the
+canonical `sha256:` digest. `eshu collector-pack test [path] [--fixtures <path>] [--shard k/n] [--list-cells] [--json]`
+runs the six-cell cassette conformance suite (`schema-validation`,
+`positive-emission`, `negative-suppression`, `redaction-and-secret-safety`,
+`determinism`, `pagination-and-bounds`). A file path tests one pack and
+discovers companion fixtures; a directory path runs `corpus.yaml`. Both
+commands read local files only and never open a network connection.
 
 ## Documentation
 

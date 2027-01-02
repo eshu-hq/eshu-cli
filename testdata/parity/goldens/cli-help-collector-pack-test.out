@@ -1,0 +1,15 @@
+Run the offline six-cell collector-pack conformance suite
+
+Usage:
+  eshu collector-pack test [path] [flags]
+
+Flags:
+      --fixtures string   Path to a conformance fixtures file or directory
+  -h, --help              help for test
+      --json              Write conformance report as JSON
+      --list-cells        Print the ordered conformance cell names and exit
+      --shard string      Optional 1-based cell shard in k/n format (for example 1/3)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

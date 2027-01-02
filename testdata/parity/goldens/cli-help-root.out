@@ -21,6 +21,7 @@ Available Commands:
   assistant                Manage project-scoped Eshu guidance for AI assistants
   change                   Inspect pre-change impact over Eshu evidence
   clean                    Removed: use admin cleanup flows instead
+  collector-pack           Validate and test collector packs offline
   competitive-parity       Validate shipped competitive-parity surfaces
   completion               Generate the autocompletion script for the specified shell
   component                Manage optional Eshu components
