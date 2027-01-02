@@ -80,7 +80,7 @@ func runCollectorPackTest(cmd *cobra.Command, args []string) error {
 		FixturesPath: fixturesPath,
 		Shard:        shard,
 	})
-	if report.Suite != "" {
+	if len(report.Checks) > 0 {
 		if renderErr := clicollectorpack.RenderTestReport(cmd.OutOrStdout(), jsonOutput, report); renderErr != nil {
 			return renderErr
 		}

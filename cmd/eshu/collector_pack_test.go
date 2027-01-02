@@ -153,4 +153,13 @@ func TestCollectorPackTestCommand(t *testing.T) {
 	if !strings.Contains(failOut.String(), `"status": "failed"`) {
 		t.Fatalf("failOut = %q", failOut.String())
 	}
+
+	emptyShardCmd, emptyShardOut := newTestCollectorPackSubcommand(t, "test")
+	setCmdFlags(t, emptyShardCmd, map[string]string{"shard": "7/7", "json": "true"})
+	if err := emptyShardCmd.RunE(emptyShardCmd, []string{packPath}); err == nil {
+		t.Fatal("expected error for empty shard 7/7")
+	}
+	if emptyShardOut.Len() != 0 {
+		t.Fatalf("empty shard stdout = %q, want empty (no checks:null report)", emptyShardOut.String())
+	}
 }

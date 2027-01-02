@@ -85,7 +85,11 @@ func collectPackFiles(target string) ([]string, error) {
 		return nil, fmt.Errorf("read collector-pack directory %s: %w", target, err)
 	}
 	files := make([]string, 0, len(entries))
-	skipCassettes := strings.EqualFold(filepath.Base(target), "cassettes")
+	absTarget, err := filepath.Abs(target)
+	if err != nil {
+		return nil, fmt.Errorf("resolve collector-pack path %s: %w", target, err)
+	}
+	skipCassettes := strings.EqualFold(filepath.Base(absTarget), "cassettes")
 	for _, entry := range entries {
 		name := entry.Name()
 		if entry.IsDir() {
@@ -109,14 +113,14 @@ func isPackCandidateFile(name string) bool {
 	if ext != ".yaml" && ext != ".yml" && ext != ".json" {
 		return false
 	}
-	if strings.HasSuffix(lower, ".fixtures.yaml") || strings.HasSuffix(lower, ".fixtures.yml") {
+	if strings.HasSuffix(lower, ".fixtures.yaml") || strings.HasSuffix(lower, ".fixtures.yml") || strings.HasSuffix(lower, ".fixtures.json") {
 		return false
 	}
-	if strings.Contains(lower, "cassette") {
+	if strings.HasSuffix(lower, ".cassette.yaml") || strings.HasSuffix(lower, ".cassette.yml") || strings.HasSuffix(lower, ".cassette.json") {
 		return false
 	}
 	switch lower {
-	case "manifest.yaml", "manifest.yml", "corpus.yaml", "corpus.yml", "fixtures.yaml", "fixtures.yml", "cases.yaml", "cases.yml":
+	case "manifest.yaml", "manifest.yml", "corpus.yaml", "corpus.yml", "corpus.json", "fixtures.yaml", "fixtures.yml", "fixtures.json", "cases.yaml", "cases.yml":
 		return false
 	}
 	return true

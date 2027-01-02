@@ -97,9 +97,15 @@ func TestValidateDirectorySkipsFixturesCorpusAndCassettes(t *testing.T) {
 		t.Fatal(err)
 	}
 	writePackFile(t, dir, "pagerduty.yaml", raw)
+	writePackFile(t, dir, "cassette-metrics.yaml", raw)
 	writePackFile(t, dir, "pagerduty.fixtures.yaml", []byte("schema_version: 1\n"))
+	writePackFile(t, dir, "pagerduty.fixtures.json", []byte("{}\n"))
+	writePackFile(t, dir, "fixtures.json", []byte("{}\n"))
 	writePackFile(t, dir, "corpus.yaml", []byte("schema_version: 1\n"))
+	writePackFile(t, dir, "corpus.json", []byte("{}\n"))
 	writePackFile(t, dir, "pagerduty.cassette.yaml", []byte("base_url: https://example.invalid\n"))
+	writePackFile(t, dir, "pagerduty.cassette.yml", []byte("base_url: https://example.invalid\n"))
+	writePackFile(t, dir, "pagerduty.cassette.json", []byte("{}\n"))
 	writePackFile(t, dir, "README.md", []byte("ignored"))
 	if err := os.Mkdir(filepath.Join(dir, "pagerduty.fixtures"), 0o750); err != nil {
 		t.Fatal(err)
@@ -113,13 +119,46 @@ func TestValidateDirectorySkipsFixturesCorpusAndCassettes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Validate(dir) error = %v", err)
 	}
-	if !report.Valid || len(report.Packs) != 1 || report.Packs[0].Name != "pagerduty-services" {
+	if !report.Valid || len(report.Packs) != 2 {
 		t.Fatalf("unexpected directory report: %+v", report)
+	}
+	gotNames := map[string]bool{}
+	for _, pack := range report.Packs {
+		if pack.Name != "pagerduty-services" {
+			t.Fatalf("unexpected pack in directory report: %+v", pack)
+		}
+		gotNames[filepath.Base(pack.Path)] = true
+	}
+	if !gotNames["pagerduty.yaml"] || !gotNames["cassette-metrics.yaml"] {
+		t.Fatalf("validated files = %v, want pagerduty.yaml and cassette-metrics.yaml", gotNames)
 	}
 
 	cassetteDir := filepath.Join(dir, "cassettes")
 	if _, err := Validate(ValidateOptions{Path: cassetteDir}); err == nil {
 		t.Fatal("expected error when validating a cassettes directory")
+	} else if !strings.Contains(err.Error(), "no collector pack files found") {
+		t.Fatalf("cassettes directory error = %v, want no collector pack files found", err)
+	}
+	if _, err := Validate(ValidateOptions{Path: cassetteDir + string(os.PathSeparator) + "."}); err == nil {
+		t.Fatal("expected error when validating a cassettes directory via .")
+	} else if !strings.Contains(err.Error(), "no collector pack files found") {
+		t.Fatalf("cassettes/. error = %v, want no collector pack files found", err)
+	}
+}
+
+func TestValidateCassettesDotDir(t *testing.T) {
+	dir := t.TempDir()
+	cassetteDir := filepath.Join(dir, "cassettes")
+	if err := os.Mkdir(cassetteDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	writePackFile(t, cassetteDir, "pagerduty-services.yaml", []byte("base_url: https://example.invalid\n"))
+	t.Chdir(cassetteDir)
+
+	if _, err := Validate(ValidateOptions{Path: "."}); err == nil {
+		t.Fatal("expected error when validating a cassettes directory as .")
+	} else if !strings.Contains(err.Error(), "no collector pack files found") {
+		t.Fatalf("cassettes . error = %v, want no collector pack files found", err)
 	}
 }
 
@@ -214,16 +253,26 @@ func TestValidateErrors(t *testing.T) {
 
 	t.Run("unreadable pack", func(t *testing.T) {
 		dir := t.TempDir()
-		path := filepath.Join(dir, "gone.yaml")
-		if err := os.WriteFile(path, []byte("api_version: collector-pack/v1\n"), 0o000); err != nil {
+		path := filepath.Join(dir, "broken.yaml")
+		if err := os.Symlink("missing-target.yaml", path); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Remove(path); err != nil {
-			t.Fatal(err)
-		}
-		report, err := Validate(ValidateOptions{Path: path})
+		report, err := Validate(ValidateOptions{Path: dir})
 		if err == nil || report.Valid {
 			t.Fatalf("expected read failure, got (%+v, %v)", report, err)
+		}
+		if len(report.Packs) != 1 || report.Packs[0].Valid || report.Packs[0].Error == "" {
+			t.Fatalf("expected INVALID pack result, got %+v", report)
+		}
+		if !strings.Contains(report.Packs[0].Error, "read pack:") {
+			t.Fatalf("unreadable pack error = %q, want read pack:", report.Packs[0].Error)
+		}
+		var buf bytes.Buffer
+		if renderErr := RenderValidate(&buf, false, report); renderErr != nil {
+			t.Fatal(renderErr)
+		}
+		if !strings.Contains(buf.String(), "INVALID ") {
+			t.Fatalf("expected INVALID line, got %q", buf.String())
 		}
 	})
 }
