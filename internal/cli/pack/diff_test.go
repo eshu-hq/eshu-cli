@@ -432,8 +432,8 @@ func TestDiffIntentsKeyEscapingAndDuplicateDetection(t *testing.T) {
 	if intentKey(bsA) == intentKey(bsB) {
 		t.Fatalf("backslash escaping collision: %q == %q", intentKey(bsA), intentKey(bsB))
 	}
-	if got := encodeKeyPart(`a\b`); got != `a\\b` {
-		t.Fatalf("encodeKeyPart(a\\b) = %q, want a\\\\b", got)
+	if got := encodeKeyPart(`a\b|c=d,e`); got != `a\\b\|c\=d\,e` {
+		t.Fatalf("encodeKeyPart(a\\b|c=d,e) = %q, want a\\\\b\\|c\\=d\\,e", got)
 	}
 
 	// Genuine duplicate intent keys on either side must fail closed instead of
