@@ -59,7 +59,7 @@ HELP_CASES=(
   "component-schema-versions component schema-versions"
   "component-grant component grant" "component-revoke-grant component revoke-grant"
   "component-grants component grants"
-  "mcp mcp" "mcp-start mcp start"
+  "mcp mcp"
 )
 # server cases: "<case-suffix> <expected-exit> <args...>"
 SERVER_CASES=(
@@ -144,6 +144,14 @@ STUB_CASES=(
 CLI_HELP_CASES=(
   "install install"
   "install-nornicdb install nornicdb"
+  "mcp-start mcp start"
+  "pack pack"
+  "pack-validate pack validate"
+  "pack-test pack test"
+  "pack-diff pack diff"
+  "registry registry"
+  "registry-verify registry verify"
+  "registry-search registry search"
   "docs docs"
   "docs-verify docs verify"
   "scan scan"

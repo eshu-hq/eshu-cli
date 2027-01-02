@@ -313,3 +313,20 @@ func TestMCPCommandsRegistered(t *testing.T) {
 		})
 	}
 }
+
+// TestMCPStartProfileHelpHasNoStaleNornicDBText verifies that the --profile
+// flag help on `eshu mcp start` does not advertise NornicDB.
+func TestMCPStartProfileHelpHasNoStaleNornicDBText(t *testing.T) {
+	cmd := newMCPParentCommand()
+	startCmd, _, err := cmd.Find([]string{"start"})
+	if err != nil {
+		t.Fatalf("find mcp start: %v", err)
+	}
+	f := startCmd.Flags().Lookup("profile")
+	if f == nil {
+		t.Fatal("mcp start missing --profile flag")
+	}
+	if strings.Contains(strings.ToLower(f.Usage), "nornicdb") {
+		t.Fatalf("mcp start --profile usage still mentions NornicDB: %q", f.Usage)
+	}
+}

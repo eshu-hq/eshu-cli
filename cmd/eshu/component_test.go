@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -137,5 +139,50 @@ func TestComponentCommandsRegistered(t *testing.T) {
 				t.Fatalf("command %v not registered", args)
 			}
 		})
+	}
+}
+
+// TestComponentIndexVerifyUsesSharedRegistryVerifier pins that
+// `eshu component index verify` runs the shared SDK-backed registry verifier
+// instead of returning a removed-command stub error.
+func TestComponentIndexVerifyUsesSharedRegistryVerifier(t *testing.T) {
+	dir := t.TempDir()
+	validPath := filepath.Join(dir, "index.yaml")
+	if err := os.WriteFile(validPath, []byte(testCLIRegistryIndexYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	cmd, stdout := newTestComponentCommand(t, "index", "verify")
+	setCmdFlags(t, cmd, map[string]string{"json": "true"})
+	if err := cmd.RunE(cmd, []string{validPath}); err != nil {
+		t.Fatalf("component index verify RunE error = %v", err)
+	}
+	if !strings.Contains(stdout.String(), `"valid": true`) {
+		t.Fatalf("component index verify stdout = %q", stdout.String())
+	}
+
+	invalidPath := filepath.Join(dir, "bad.yaml")
+	if err := os.WriteFile(invalidPath, []byte("apiVersion: eshu.dev/community-extension-index/v1alpha1\nkind: CommunityExtensionIndex\nentries: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	badCmd, badOut := newTestComponentCommand(t, "index", "verify")
+	if err := badCmd.RunE(badCmd, []string{invalidPath}); err == nil {
+		t.Fatal("expected error for invalid index")
+	}
+	if !strings.Contains(badOut.String(), "missing_metadata") {
+		t.Fatalf("badOut = %q", badOut.String())
+	}
+
+	reservedPath := filepath.Join(dir, "reserved.yaml")
+	reservedYAML := strings.Replace(testCLIRegistryIndexYAML, "dev.eshu.examples.pagerduty.incident", "ci.artifact", 1)
+	if err := os.WriteFile(reservedPath, []byte(reservedYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resCmd, resOut := newTestComponentCommand(t, "index", "verify")
+	if err := resCmd.RunE(resCmd, []string{reservedPath}); err == nil {
+		t.Fatal("expected error when index claims core-owned fact kind ci.artifact")
+	}
+	if !strings.Contains(resOut.String(), "unsupported_fact_kind") {
+		t.Fatalf("resOut = %q, want unsupported_fact_kind", resOut.String())
 	}
 }

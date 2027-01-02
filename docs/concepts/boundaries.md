@@ -88,6 +88,20 @@ By design, and only these:
   fails closed. See `cmd/eshu/docs.go` and
   `internal/cli/docsverify/README.md`.
 
+- `eshu pack validate|test|diff` validates correlation packs and optional
+  manifests, runs the offline six-cell correlation-DSL conformance suite,
+  and evaluates fixture diffs locally over operator-supplied YAML/JSON
+  files via `eshu-sdk/rulepack`. Live shadow-plan diffs (`eshu pack diff`
+  without `--facts`) talk exclusively over HTTP to
+  `POST /api/v0/rule-packs/diff`. See `cmd/eshu/pack.go` and
+  `internal/cli/pack/README.md`.
+
+- `eshu registry verify|search` (and `eshu component index verify`)
+  verifies local `CommunityExtensionIndex` YAML files and searches local
+  files or HTTP(S) index URLs via `eshu-sdk/registry` with a bounded
+  `MaxIndexBytes` read cap and W3C trace propagation. See
+  `cmd/eshu/registry.go` and `internal/cli/registry/README.md`.
+
 ## We never touch
 
 - The graph, the server's tables, or its queues. Storing the graph and

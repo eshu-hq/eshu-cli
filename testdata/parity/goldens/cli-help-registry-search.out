@@ -1,0 +1,16 @@
+Search entries in a community extension index file or URL
+
+Usage:
+  eshu registry search [query] [flags]
+
+Flags:
+      --channel string     Filter by lifecycle channel
+  -h, --help               help for search
+      --index string       Path or HTTP(S) URL of the community extension index (defaults to ESHU_REGISTRY_INDEX)
+      --json               Write matching entries as JSON
+      --publisher string   Filter by publisher
+      --type string        Filter by component type: collector, rule_pack, or reducer
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

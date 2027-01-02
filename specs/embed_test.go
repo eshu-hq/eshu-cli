@@ -5,7 +5,10 @@ package specs
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 func TestEmbeddedDocsTruthSurfaceIsValidJSON(t *testing.T) {
@@ -30,5 +33,33 @@ func TestEmbeddedDocsTruthSurfaceIsValidJSON(t *testing.T) {
 	}
 	if len(parsed.HTTPEndpoints) == 0 {
 		t.Fatal("http_endpoints is empty")
+	}
+}
+
+func TestEmbeddedFactKindRegistryIsValidYAML(t *testing.T) {
+	t.Parallel()
+
+	if len(FactKindRegistryYAML) == 0 {
+		t.Fatal("FactKindRegistryYAML is empty")
+	}
+	var parsed struct {
+		Families map[string]struct {
+			Kinds []string `yaml:"kinds"`
+		} `yaml:"families"`
+	}
+	if err := yaml.Unmarshal(FactKindRegistryYAML, &parsed); err != nil {
+		t.Fatalf("unmarshal FactKindRegistryYAML: %v", err)
+	}
+	if len(parsed.Families) == 0 {
+		t.Fatal("families is empty")
+	}
+	var allKinds []string
+	for _, family := range parsed.Families {
+		allKinds = append(allKinds, family.Kinds...)
+	}
+	for _, want := range []string{"ci.artifact", "attestation.statement"} {
+		if !slices.Contains(allKinds, want) {
+			t.Fatalf("FactKindRegistryYAML missing core fact kind %q", want)
+		}
 	}
 }

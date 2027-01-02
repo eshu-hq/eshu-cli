@@ -55,8 +55,10 @@ Available Commands:
   mcp                      MCP server commands
   n                        Shortcut for 'eshu neo4j setup'
   neo4j                    Neo4j database configuration
+  pack                     Validate, test, and diff correlation rule packs
   playbooks                List and resolve deterministic query playbooks
   query                    Execute a language query against indexed code
+  registry                 Verify and search community extension registries
   report                   Render a deterministic operator digest for an explicit scope
   rm                       Shortcut for 'eshu delete'
   scan                     Index a local source and wait until it is queryable

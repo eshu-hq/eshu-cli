@@ -1,0 +1,17 @@
+Diff correlation pack output offline against facts or remotely via HTTP
+
+Usage:
+  eshu pack diff <path> [flags]
+
+Flags:
+      --api-key string       API key for authentication
+      --baseline string      Optional baseline pack YAML/JSON file to compare against
+      --facts string         Local YAML or JSON facts file for offline diffing
+  -h, --help                 help for diff
+      --json                 Write diff report as JSON
+      --profile string       Config profile name
+      --service-url string   API service URL (overrides config)
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

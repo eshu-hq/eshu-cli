@@ -75,7 +75,7 @@ func newMCPParentCommand() *cobra.Command {
 	mcpStartCmd.Flags().String("host", "0.0.0.0", "Host to bind HTTP MCP server")
 	mcpStartCmd.Flags().IntP("port", "p", 8080, "Port for HTTP MCP server")
 	mcpStartCmd.Flags().String("workspace-root", "", "Explicit workspace root for the local Eshu owner")
-	mcpStartCmd.Flags().String("profile", "", "Runtime profile for a new local owner: local_authoritative (default; embedded NornicDB graph for call-graph and Cypher answers) or local_lightweight (Postgres only, no graph). For a Neo4j-backed authoritative owner, set ESHU_QUERY_PROFILE and ESHU_GRAPH_BACKEND instead.")
+	mcpStartCmd.Flags().String("profile", "", "Runtime profile for a new local owner: local_authoritative (default; Neo4j-backed graph for call-graph and Cypher answers) or local_lightweight (Postgres only, no graph). Set ESHU_QUERY_PROFILE and ESHU_GRAPH_BACKEND for explicit graph configuration.")
 	cmd.AddCommand(mcpStartCmd)
 	cmd.AddCommand(newMCPSetupCmd())
 	cmd.AddCommand(newMCPToolsCmd())

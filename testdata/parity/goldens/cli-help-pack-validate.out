@@ -1,0 +1,13 @@
+Validate a correlation rule pack file or directory offline
+
+Usage:
+  eshu pack validate <path> [flags]
+
+Flags:
+  -h, --help              help for validate
+      --json              Write validation report as JSON
+      --manifest string   Optional rule-pack manifest YAML to verify against the pack
+
+Global Flags:
+      --database string   Temporarily override database backend
+  -V, --visual            Show results as interactive graph visualization

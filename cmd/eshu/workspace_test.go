@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -52,8 +54,6 @@ func TestWorkspaceStatusGetsPipeline(t *testing.T) {
 
 	cmd, _, _ := newTestWorkspaceCommand()
 	status := findWorkspaceSub(t, cmd, "status")
-	// The command resolves ambiently like its core twin (addRemoteFlags
-	// stays for help parity; runWorkspaceStatus reads apiClient()).
 	t.Setenv("ESHU_SERVICE_URL", srv.URL)
 	if err := status.RunE(status, []string{}); err != nil {
 		t.Fatalf("workspace status RunE: %v", err)
@@ -63,6 +63,78 @@ func TestWorkspaceStatusGetsPipeline(t *testing.T) {
 	}
 	// printJSON renders to process stdout (same as core); the byte shape
 	// is pinned by the core-vs-dest parity goldens, not here.
+}
+
+// TestWorkspaceStatusHonorsRemoteFlags is a regression test proving
+// `eshu workspace status` honors --service-url, --api-key, and --profile
+// via apiClientFromCmd(cmd) instead of ignoring flags with apiClient().
+func TestWorkspaceStatusHonorsRemoteFlags(t *testing.T) {
+	t.Run("service-url and api-key flags override env", func(t *testing.T) {
+		var gotPath, gotAuth string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			gotPath = r.URL.Path
+			gotAuth = r.Header.Get("Authorization")
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"data":{"pipeline":"ok"},"truth":{},"error":null}`))
+		}))
+		defer srv.Close()
+
+		t.Setenv("ESHU_HOME", t.TempDir())
+		t.Setenv("ESHU_SERVICE_URL", "http://127.0.0.1:1")
+		t.Setenv("ESHU_API_KEY", "")
+
+		flagToken := "ws-flag-token-value"
+		cmd, _, _ := newTestWorkspaceCommand()
+		status := findWorkspaceSub(t, cmd, "status")
+		setCmdFlags(t, status, map[string]string{
+			"service-url": srv.URL,
+			"api-key":     flagToken,
+		})
+		if err := status.RunE(status, []string{}); err != nil {
+			t.Fatalf("workspace status with flags RunE: %v", err)
+		}
+		if gotPath != "/api/v0/status/pipeline" {
+			t.Fatalf("workspace status path = %q, want /api/v0/status/pipeline", gotPath)
+		}
+		if gotAuth != "Bearer "+flagToken {
+			t.Fatalf("workspace status Authorization = %q, want Bearer header from --api-key", gotAuth)
+		}
+	})
+
+	t.Run("profile flag selects named profile config", func(t *testing.T) {
+		var gotAuth string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			gotAuth = r.Header.Get("Authorization")
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"data":{"pipeline":"ok"},"truth":{},"error":null}`))
+		}))
+		defer srv.Close()
+
+		home := t.TempDir()
+		t.Setenv("ESHU_HOME", home)
+		t.Setenv("ESHU_SERVICE_URL", "")
+		t.Setenv("ESHU_API_KEY", "")
+
+		profileToken := "ws-profile-token-value"
+		cfgContent := "ESHU_SERVICE_URL=http://127.0.0.1:1\n" +
+			"ESHU_SERVICE_URL_STAGING=" + srv.URL + "\n" +
+			"ESHU_API_KEY_STAGING=" + profileToken + "\n"
+		if err := os.WriteFile(filepath.Join(home, ".env"), []byte(cfgContent), 0o600); err != nil {
+			t.Fatalf("write .env: %v", err)
+		}
+
+		cmd, _, _ := newTestWorkspaceCommand()
+		status := findWorkspaceSub(t, cmd, "status")
+		setCmdFlags(t, status, map[string]string{
+			"profile": "staging",
+		})
+		if err := status.RunE(status, []string{}); err != nil {
+			t.Fatalf("workspace status with --profile RunE: %v", err)
+		}
+		if gotAuth != "Bearer "+profileToken {
+			t.Fatalf("workspace status Authorization = %q, want Bearer header from --profile", gotAuth)
+		}
+	})
 }
 
 // TestWorkspaceRemovedSubcommandsStayRemoved pins the Tier-3 workspace
