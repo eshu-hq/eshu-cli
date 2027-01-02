@@ -6,9 +6,11 @@ package registry
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -158,13 +160,13 @@ func fetchIndexURL(ctx context.Context, rawURL, safeURL string, client *http.Cli
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("build request for registry index %s: %w", safeURL, err)
+		return nil, fmt.Errorf("build request for registry index %s: %w", safeURL, sanitizeURLError(err, rawURL, safeURL))
 	}
 	traceprop.InjectRequest(req)
 
 	resp, err := httpClient.Do(req) // #nosec G107 -- operator-supplied registry index URL with bounded timeout and size cap
 	if err != nil {
-		return nil, fmt.Errorf("fetch registry index %s: %w", safeURL, err)
+		return nil, fmt.Errorf("fetch registry index %s: %w", safeURL, sanitizeURLError(err, rawURL, safeURL))
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -174,12 +176,47 @@ func fetchIndexURL(ctx context.Context, rawURL, safeURL string, client *http.Cli
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, sdkregistry.MaxIndexBytes+1))
 	if err != nil {
-		return nil, fmt.Errorf("read registry index %s: %w", safeURL, err)
+		return nil, fmt.Errorf("read registry index %s: %w", safeURL, sanitizeURLError(err, rawURL, safeURL))
 	}
 	if int64(len(raw)) > sdkregistry.MaxIndexBytes {
 		return nil, fmt.Errorf("registry index %s exceeds maximum size of %d bytes", safeURL, sdkregistry.MaxIndexBytes)
 	}
 	return raw, nil
+}
+
+type redactedError struct {
+	msg   string
+	cause error
+}
+
+func (e redactedError) Error() string { return e.msg }
+func (e redactedError) Unwrap() error { return e.cause }
+
+func sanitizeURLError(err error, rawURL, safeURL string) error {
+	if err == nil {
+		return nil
+	}
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		redactedURL := evidredact.Endpoint(ue.URL)
+		if redactedURL == "" {
+			redactedURL = safeURL
+		}
+		return &url.Error{
+			Op:  ue.Op,
+			URL: redactedURL,
+			Err: sanitizeURLError(ue.Err, rawURL, safeURL),
+		}
+	}
+	msg := err.Error()
+	if rawURL != "" && strings.Contains(msg, rawURL) {
+		msg = strings.ReplaceAll(msg, rawURL, safeURL)
+	}
+	cleaned := evidredact.Text(msg, nil)
+	if cleaned != err.Error() {
+		return redactedError{msg: cleaned, cause: err}
+	}
+	return err
 }
 
 func entryMatchesQuery(entry sdkregistry.Entry, query string) bool {

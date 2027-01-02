@@ -10,3 +10,10 @@ import _ "embed"
 //
 //go:embed docs-truth-surface.v1.json
 var DocsTruthSurfaceJSON []byte
+
+// FactKindRegistryYAML is the embedded fact-kind-registry.v1.yaml snapshot
+// synced from the core repository so offline extension-index verification
+// rejects core-owned fact kinds.
+//
+//go:embed fact-kind-registry.v1.yaml
+var FactKindRegistryYAML []byte

@@ -131,6 +131,40 @@ func TestDiffOfflineWithoutAndWithBaseline(t *testing.T) {
 	}
 }
 
+func TestDiffOfflineAdmissionDecisionStateFlip(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	basePath := writePackFile(t, dir, "base.yaml", samplePackYAML)
+	candYAML := strings.Replace(samplePackYAML, "min_confidence: 0.9", "min_confidence: 0.99", 1)
+	candPath := writePackFile(t, dir, "cand.yaml", candYAML)
+	factsPath := writePackFile(t, dir, "facts.yaml", sampleFactsYAML)
+
+	report, err := DiffOffline(OfflineDiffOptions{
+		PackPath:     candPath,
+		BaselinePath: basePath,
+		FactsPath:    factsPath,
+	})
+	if err != nil {
+		t.Fatalf("DiffOffline(state flip) error = %v", err)
+	}
+	if report.Summary.ChangedDecisions != 1 || report.Summary.AddedDecisions != 0 || report.Summary.RemovedDecisions != 0 {
+		t.Fatalf("unexpected decision summary: %+v", report.Summary)
+	}
+	if report.Summary.ChangedIntents != 1 || report.Summary.AddedIntents != 0 || report.Summary.RemovedIntents != 1 {
+		t.Fatalf("unexpected intent summary (flipped admission_decision must be changed, not added+removed): %+v", report.Summary)
+	}
+	if len(report.Intents.Changed) != 1 || report.Intents.Changed[0].Before.Kind != string(evaluator.IntentAdmissionDecision) {
+		t.Fatalf("changed intents = %+v", report.Intents.Changed)
+	}
+	if report.Intents.Changed[0].Before.State != "admitted" || report.Intents.Changed[0].After.State != "rejected" {
+		t.Fatalf("changed decision intent states = %q -> %q", report.Intents.Changed[0].Before.State, report.Intents.Changed[0].After.State)
+	}
+	if len(report.Intents.Removed) != 1 || report.Intents.Removed[0].Kind != string(evaluator.IntentEdge) {
+		t.Fatalf("removed intents = %+v, want only retracted edge intent", report.Intents.Removed)
+	}
+}
+
 func TestLoadFactsFileFormatsAndErrors(t *testing.T) {
 	t.Parallel()
 

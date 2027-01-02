@@ -112,6 +112,19 @@ func TestRegistryVerifyAndSearchCommands(t *testing.T) {
 		t.Fatalf("verifyOut = %q", verifyOut.String())
 	}
 
+	reservedPath := filepath.Join(dir, "reserved.yaml")
+	reservedYAML := strings.Replace(testCLIRegistryIndexYAML, "dev.eshu.examples.pagerduty.incident", "attestation.statement", 1)
+	if err := os.WriteFile(reservedPath, []byte(reservedYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resVerifyCmd, resVerifyOut := newTestRegistrySubcommand(t, "verify")
+	if err := resVerifyCmd.RunE(resVerifyCmd, []string{reservedPath}); err == nil {
+		t.Fatal("expected error when registry verify sees core-owned fact kind")
+	}
+	if !strings.Contains(resVerifyOut.String(), "unsupported_fact_kind") {
+		t.Fatalf("resVerifyOut = %q, want unsupported_fact_kind", resVerifyOut.String())
+	}
+
 	// Search over HTTP with query + filters.
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(testCLIRegistryIndexYAML))

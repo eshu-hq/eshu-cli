@@ -172,4 +172,17 @@ func TestComponentIndexVerifyUsesSharedRegistryVerifier(t *testing.T) {
 	if !strings.Contains(badOut.String(), "missing_metadata") {
 		t.Fatalf("badOut = %q", badOut.String())
 	}
+
+	reservedPath := filepath.Join(dir, "reserved.yaml")
+	reservedYAML := strings.Replace(testCLIRegistryIndexYAML, "dev.eshu.examples.pagerduty.incident", "ci.artifact", 1)
+	if err := os.WriteFile(reservedPath, []byte(reservedYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resCmd, resOut := newTestComponentCommand(t, "index", "verify")
+	if err := resCmd.RunE(resCmd, []string{reservedPath}); err == nil {
+		t.Fatal("expected error when index claims core-owned fact kind ci.artifact")
+	}
+	if !strings.Contains(resOut.String(), "unsupported_fact_kind") {
+		t.Fatalf("resOut = %q, want unsupported_fact_kind", resOut.String())
+	}
 }

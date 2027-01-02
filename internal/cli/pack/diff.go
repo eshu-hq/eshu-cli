@@ -352,12 +352,12 @@ func toIntentEntry(in evaluator.Intent) IntentEntry {
 }
 
 func intentKey(in evaluator.Intent) string {
+	if in.ID != "" {
+		return string(in.Kind) + "|" + in.ID
+	}
 	parts := []string{string(in.Kind)}
 	if in.Label != "" {
 		parts = append(parts, "label="+in.Label)
-	}
-	if in.ID != "" {
-		parts = append(parts, "id="+in.ID)
 	}
 	if in.From != "" {
 		parts = append(parts, "from="+in.From)
@@ -371,7 +371,7 @@ func intentKey(in evaluator.Intent) string {
 	if len(in.ToKeys) > 0 {
 		parts = append(parts, "to_keys="+formatKV(in.ToKeys))
 	}
-	if in.Kind == evaluator.IntentAdmissionDecision && in.ID == "" && in.DecisionID != "" {
+	if in.Kind == evaluator.IntentAdmissionDecision && in.DecisionID != "" {
 		parts = append(parts, "decision="+in.DecisionID)
 	}
 	return strings.Join(parts, "|")

@@ -7,8 +7,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -185,8 +187,22 @@ func TestVerifyErrors(t *testing.T) {
 	if _, err := VerifyFile(""); err == nil {
 		t.Fatal("expected error for empty path")
 	}
-	if _, err := VerifyFile(filepath.Join(t.TempDir(), "missing.yaml")); err == nil {
+	missingDir := t.TempDir()
+	missingPath := filepath.Join(missingDir, "missing.yaml")
+	if _, err := VerifyFile(missingPath); err == nil {
 		t.Fatal("expected error for missing file")
+	} else {
+		if !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("missing file err = %v, want os.ErrNotExist", err)
+		}
+		if strings.Contains(err.Error(), missingDir) || strings.Contains(err.Error(), "missing.yaml") {
+			t.Fatalf("missing file err leaked local path: %v", err)
+		}
+	}
+	if _, err := VerifyFile(missingDir); err == nil {
+		t.Fatal("expected error reading directory as index")
+	} else if strings.Contains(err.Error(), missingDir) {
+		t.Fatalf("directory read err leaked local path: %v", err)
 	}
 	if _, err := VerifyBytes([]byte("   ")); err == nil {
 		t.Fatal("expected error for empty document")
@@ -194,6 +210,49 @@ func TestVerifyErrors(t *testing.T) {
 	oversized := writeTempIndex(t, "big.yaml", strings.Repeat("a", sdkregistry.MaxIndexBytes+10))
 	if _, err := VerifyFile(oversized); err == nil || !strings.Contains(err.Error(), "exceeds maximum size") {
 		t.Fatalf("oversized err = %v", err)
+	} else if strings.Contains(err.Error(), filepath.Dir(oversized)) {
+		t.Fatalf("oversized err leaked local path: %v", err)
+	}
+}
+
+func TestVerifyRejectsCoreOwnedFactKinds(t *testing.T) {
+	t.Parallel()
+
+	for _, coreKind := range []string{"ci.artifact", "attestation.statement"} {
+		t.Run(coreKind, func(t *testing.T) {
+			t.Parallel()
+			raw := strings.Replace(validRegistryIndexYAML, "dev.eshu.examples.pagerduty.incident", coreKind, 1)
+			res, err := VerifyBytes([]byte(raw))
+			if err == nil {
+				t.Fatalf("VerifyBytes(%s) succeeded, want error", coreKind)
+			}
+			if res.Valid {
+				t.Fatalf("VerifyBytes(%s) reported Valid=true", coreKind)
+			}
+			found := false
+			for _, issue := range res.Issues {
+				if issue.Code == sdkregistry.IssueUnsupportedFactKind {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Fatalf("VerifyBytes(%s) issues = %+v, want %s", coreKind, res.Issues, sdkregistry.IssueUnsupportedFactKind)
+			}
+		})
+	}
+
+	if isCoreFactKind("") || isCoreFactKind("dev.eshu.examples.pagerduty.incident") {
+		t.Fatal("unexpected true from isCoreFactKind for empty/custom kind")
+	}
+	if !isCoreFactKind("ci.artifact") || !isCoreFactKind("attestation.statement") {
+		t.Fatal("expected core fact kinds to be reserved")
+	}
+	if _, err := parseReservedFactKinds([]byte(":::bad")); err == nil {
+		t.Fatal("expected error for malformed YAML")
+	}
+	if _, err := parseReservedFactKinds([]byte("families: {}\n")); err == nil {
+		t.Fatal("expected error for empty families")
 	}
 }
 
@@ -319,5 +378,66 @@ func TestSearchHTTPAndEnvFallback(t *testing.T) {
 	t.Setenv(IndexEnvVar, "")
 	if _, err := Search(context.Background(), SearchOptions{}); err == nil || !strings.Contains(err.Error(), IndexEnvVar) {
 		t.Fatalf("missing source err = %v", err)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (fn roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return fn(req)
+}
+
+func TestSearchRedactsURLErrorCredentials(t *testing.T) {
+	t.Parallel()
+
+	rawURL := "http://user:pw-secret@127.0.0.1:1/index.yaml?token=qs-secret-123"
+	sentinel := errors.New("upstream transport failure")
+	client := &http.Client{
+		Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+			return nil, sentinel
+		}),
+	}
+	_, err := Search(context.Background(), SearchOptions{
+		IndexSource: rawURL,
+		HTTPClient:  client,
+	})
+	if err == nil {
+		t.Fatal("expected error from failing HTTP transport")
+	}
+	for _, forbidden := range []string{"user", "pw-secret", "qs-secret-123"} {
+		if strings.Contains(err.Error(), forbidden) {
+			t.Fatalf("HTTP error leaked %q: %v", forbidden, err)
+		}
+	}
+	if !errors.Is(err, sentinel) {
+		t.Fatalf("HTTP error broke sentinel unwrap chain: %v", err)
+	}
+	var ue *url.Error
+	if !errors.As(err, &ue) {
+		t.Fatalf("HTTP error should retain sanitized *url.Error: %v", err)
+	}
+
+	// Request construction errors (invalid control char in URL) also redact.
+	badURL := "http://user:pw-secret@127.0.0.1:1/index\x7f.yaml?token=qs-secret-123"
+	_, reqErr := Search(context.Background(), SearchOptions{IndexSource: badURL})
+	if reqErr == nil {
+		t.Fatal("expected error for malformed request URL")
+	}
+	for _, forbidden := range []string{"user", "pw-secret", "qs-secret-123"} {
+		if strings.Contains(reqErr.Error(), forbidden) {
+			t.Fatalf("request build error leaked %q: %v", forbidden, reqErr)
+		}
+	}
+
+	// Non-*url.Error cause containing a raw URL is also scrubbed while preserving unwrap.
+	inner := errors.New("failed against " + rawURL)
+	sanitized := sanitizeURLError(inner, rawURL, "http://redacted@127.0.0.1:1/index.yaml?token=redacted")
+	if !errors.Is(sanitized, inner) {
+		t.Fatalf("sanitized non-url error lost unwrap chain")
+	}
+	for _, forbidden := range []string{"user", "pw-secret", "qs-secret-123"} {
+		if strings.Contains(sanitized.Error(), forbidden) {
+			t.Fatalf("sanitized non-url error leaked %q: %v", forbidden, sanitized)
+		}
 	}
 }

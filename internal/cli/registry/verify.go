@@ -4,6 +4,7 @@
 package registry
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -51,7 +52,12 @@ func VerifyBytes(raw []byte) (VerifyResult, error) {
 	if err != nil {
 		return VerifyResult{}, err
 	}
-	report := sdkregistry.Validate(index)
+	if _, err := loadReservedFactKinds(); err != nil {
+		return VerifyResult{}, err
+	}
+	report := sdkregistry.ValidateWithOptions(index, sdkregistry.Options{
+		ReservedFactKinds: isCoreFactKind,
+	})
 	issues := make([]VerifyIssue, 0, len(report.Issues))
 	for _, issue := range report.Issues {
 		issues = append(issues, VerifyIssue{
@@ -112,17 +118,25 @@ func RunVerify(w io.Writer, jsonOutput bool, path string) error {
 func readBoundedFile(path string, maxBytes int64) ([]byte, error) {
 	f, err := os.Open(path) // #nosec G304 -- operator-supplied local index path
 	if err != nil {
-		return nil, fmt.Errorf("read registry index %s: %w", path, err)
+		return nil, fmt.Errorf("read registry index: %w", unwrapPathError(err))
 	}
 	defer func() {
 		_ = f.Close()
 	}()
 	raw, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
 	if err != nil {
-		return nil, fmt.Errorf("read registry index %s: %w", path, err)
+		return nil, fmt.Errorf("read registry index: %w", unwrapPathError(err))
 	}
 	if int64(len(raw)) > maxBytes {
-		return nil, fmt.Errorf("registry index %s exceeds maximum size of %d bytes", path, maxBytes)
+		return nil, fmt.Errorf("registry index exceeds maximum size of %d bytes", maxBytes)
 	}
 	return raw, nil
+}
+
+func unwrapPathError(err error) error {
+	var pe *os.PathError
+	if errors.As(err, &pe) && pe.Err != nil {
+		return pe.Err
+	}
+	return err
 }
