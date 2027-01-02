@@ -1,0 +1,17 @@
+base_url: https://loki.example.com
+config:
+  tenant: Team Observability
+  source_instance_id: loki-prod-example
+now: "2026-01-01T01:00:00Z"
+window_start: "2026-01-01T00:00:00Z"
+window_end: "2026-01-01T01:00:00Z"
+exchanges:
+  - path: /loki/api/v1/status/buildinfo
+    body: '{"version":"v3.4.2"}'
+  - path: /loki/api/v1/rules
+    status: 404
+    body: ruler disabled
+  - path: /loki/api/v1/index/volume
+    query: query=%7Bservice_name%3D~%22.%2B%22%7D&start=1767225600000000000&end=1767229200000000000
+    status: 502
+    body: bad gateway

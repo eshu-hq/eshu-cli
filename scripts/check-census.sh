@@ -62,6 +62,7 @@ check_count cli/docsverify 2
 check_count cli/hosted 10
 check_count cli/localhost 1
 check_count cli/pack 3
+check_count cli/collectorpack 2
 check_count cli/assistantguidance 6
 check_count cli/hookpreflight 1
 check_count cli/procexec 1

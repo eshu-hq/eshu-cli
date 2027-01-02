@@ -1,0 +1,12 @@
+base_url: https://api.pagerduty.com
+config:
+  account_id: pd-account-example
+now: "2026-01-02T00:00:00Z"
+exchanges:
+  - path: /teams
+    query: offset=0&limit=2
+    body: '{"teams":[{"id":"PT1","name":"Platform"}],"more":false}'
+  - path: /services
+    query: include[]=teams&include[]=escalation_policies&offset=0&limit=2
+    status: 403
+    body: '{"error":{"message":"Access Denied","code":2010}}'

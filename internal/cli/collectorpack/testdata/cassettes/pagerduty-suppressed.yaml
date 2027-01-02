@@ -1,0 +1,19 @@
+base_url: https://api.pagerduty.com
+config:
+  account_id: pd-account-example
+now: "2026-01-02T00:00:00Z"
+exchanges:
+  - path: /teams
+    query: offset=0&limit=2
+    body: '{"teams":[],"more":false}'
+  - path: /services
+    query: include[]=teams&include[]=escalation_policies&offset=0&limit=2
+    body: |
+      {"services":[
+        {"id":"PS7","name":"Retired Cron","status":"disabled","updated_at":"2026-01-01T01:00:00Z"},
+        {"id":"PS8","name":"Unknown State","updated_at":"2026-01-01T02:00:00Z"}],
+       "more":false}
+  - path: /services/PS7/integrations
+    body: '{"integrations":[]}'
+  - path: /services/PS8/integrations
+    body: '{"integrations":[]}'

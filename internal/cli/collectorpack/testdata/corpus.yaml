@@ -1,0 +1,58 @@
+schema_version: 1
+valid_packs:
+  - packs/pagerduty.yaml
+  - packs/loki.yaml
+invalid_packs:
+  - invalid/literal-secret.yaml
+  - invalid/unknown-field.yaml
+  - invalid/limit-above-cap.yaml
+  - invalid/nested-fanout.yaml
+  - invalid/unknown-transform.yaml
+  - invalid/unknown-kind.yaml
+  - invalid/unsafe-host.yaml
+positive:
+  - id: pagerduty-services
+    pack: packs/pagerduty.yaml
+    cassette: cassettes/pagerduty-services.yaml
+    expect_facts:
+      incident_routing.observed_pagerduty_service: 2
+      incident_routing.observed_pagerduty_integration: 1
+    expect_warnings: [not_found]
+    expect_suppressed: 1
+    expect_next_cursor: "2026-01-01T09:30:00Z"
+  - id: loki-rules-and-volume
+    pack: packs/loki.yaml
+    cassette: cassettes/loki-rules.yaml
+    expect_facts:
+      observability.source_instance: 1
+      observability.observed_rule: 2
+      observability.observed_log_signal: 2
+    expect_suppressed: 2
+    expect_keys:
+      - loki-rule/prod/checkout/HighErrorRate
+      - loki-rule/staging/search/IndexerStalled
+      - loki-instance:loki-prod-example
+    forbid_keys:
+      - loki-rule/prod/checkout/checkout:errors:rate5m
+negative:
+  - id: pagerduty-services-hidden
+    pack: packs/pagerduty.yaml
+    cassette: cassettes/pagerduty-hidden.yaml
+    expect_facts:
+      incident_routing.observed_pagerduty_service: 0
+      incident_routing.observed_pagerduty_integration: 0
+    expect_warnings: [permission_hidden]
+  - id: pagerduty-disabled-and-unknown-status
+    pack: packs/pagerduty.yaml
+    cassette: cassettes/pagerduty-suppressed.yaml
+    expect_facts:
+      incident_routing.observed_pagerduty_service: 0
+    expect_suppressed: 2
+  - id: loki-ruler-and-volume-degraded
+    pack: packs/loki.yaml
+    cassette: cassettes/loki-degraded.yaml
+    expect_facts:
+      observability.source_instance: 1
+      observability.observed_rule: 0
+      observability.observed_log_signal: 0
+    expect_warnings: [partial_coverage, unsupported]

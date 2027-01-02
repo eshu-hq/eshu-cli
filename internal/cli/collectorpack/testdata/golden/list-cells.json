@@ -1,0 +1,11 @@
+{
+  "suite": "collector-pack",
+  "cells": [
+    "schema-validation",
+    "positive-emission",
+    "negative-suppression",
+    "redaction-and-secret-safety",
+    "determinism",
+    "pagination-and-bounds"
+  ]
+}

@@ -1,0 +1,39 @@
+base_url: https://loki.example.com
+config:
+  tenant: Team Observability
+  source_instance_id: loki-prod-example
+now: "2026-01-01T01:00:00Z"
+window_start: "2026-01-01T00:00:00Z"
+window_end: "2026-01-01T01:00:00Z"
+exchanges:
+  - path: /loki/api/v1/status/buildinfo
+    body: '{"version":"v3.4.2","revision":"0a1b2c3","branch":"HEAD","goVersion":"go1.23.6"}'
+  - path: /loki/api/v1/rules
+    headers:
+      Content-Type: application/yaml
+    body: |
+      prod:
+        - name: checkout
+          rules:
+            - alert: HighErrorRate
+              expr: sum(rate({service_name="checkout"} |= "error" [5m])) > 10
+              for: 5m
+              labels:
+                severity: page
+              annotations:
+                summary: Checkout error rate is high
+                owner_email: checkout-team@example.com
+            - record: checkout:errors:rate5m
+              expr: sum(rate({service_name="checkout"} |= "error" [5m]))
+      staging:
+        - name: search
+          rules:
+            - alert: IndexerStalled
+              expr: absent_over_time({service_name="search-indexer"}[15m])
+  - path: /loki/api/v1/index/volume
+    query: query=%7Bservice_name%3D~%22.%2B%22%7D&start=1767225600000000000&end=1767229200000000000
+    body: |
+      {"status":"success","data":{"resultType":"vector","result":[
+        {"metric":{"service_name":"checkout","namespace":"prod","pod":"checkout-7d9f"},"value":[1767229200,"10485760"]},
+        {"metric":{"service_name":"search-indexer","namespace":"staging"},"value":[1767229200,"2048"]},
+        {"metric":{"namespace":"kube-system"},"value":[1767229200,"512"]}]}}

@@ -1,0 +1,17 @@
+schema_version: 1
+positive:
+  - id: pagerduty-services
+    cassette: ../cassettes/pagerduty-services.yaml
+    expect_facts:
+      incident_routing.observed_pagerduty_service: 2
+      incident_routing.observed_pagerduty_integration: 1
+    expect_warnings: [not_found]
+    expect_suppressed: 1
+    expect_next_cursor: "2026-01-01T09:30:00Z"
+negative:
+  - id: pagerduty-services-hidden
+    cassette: ../cassettes/pagerduty-hidden.yaml
+    expect_facts:
+      incident_routing.observed_pagerduty_service: 0
+      incident_routing.observed_pagerduty_integration: 0
+    expect_warnings: [permission_hidden]

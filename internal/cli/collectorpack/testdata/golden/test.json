@@ -1,0 +1,43 @@
+{
+  "suite": "collector-pack",
+  "status": "passed",
+  "duration_ms": 0,
+  "checks": [
+    {
+      "name": "schema-validation",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "validated 1 pack(s); rejected 6 invalid pack(s) (4 also rejected by JSON Schema)"
+    },
+    {
+      "name": "positive-emission",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "1 positive case(s) emitted 2 fact kind(s): incident_routing.observed_pagerduty_integration, incident_routing.observed_pagerduty_service"
+    },
+    {
+      "name": "negative-suppression",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "1 negative case(s) suppressed 0 fact(s)"
+    },
+    {
+      "name": "redaction-and-secret-safety",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "2 case(s) and 3 probe(s) kept canaries out of output"
+    },
+    {
+      "name": "determinism",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "2 case(s) byte-identical across replay and key-order permutation"
+    },
+    {
+      "name": "pagination-and-bounds",
+      "status": "passed",
+      "duration_ms": 0,
+      "detail": "13 bounds probe(s) passed; 2 case(s) fetched 7 page(s) within limits"
+    }
+  ]
+}

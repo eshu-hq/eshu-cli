@@ -1,0 +1,44 @@
+base_url: https://api.pagerduty.com
+config:
+  account_id: pd-account-example
+now: "2026-01-02T00:00:00Z"
+exchanges:
+  - path: /teams
+    query: offset=0&limit=2
+    body: '{"teams":[{"id":"PT1","name":"Platform"},{"id":"PT2","name":"Payments"}],"more":true}'
+  - path: /teams
+    query: offset=2&limit=2
+    body: '{"teams":[{"id":"PT3","name":"Search"}],"more":false}'
+  - path: /services
+    query: include[]=teams&include[]=escalation_policies&offset=0&limit=2
+    body: |
+      {"services":[
+        {"id":"PS1","name":"Checkout API","status":"active",
+         "description":"Checkout flow. Escalate to oncall@example.com  ",
+         "html_url":"https://example.pagerduty.com/service-directory/PS1?utm_source=eshu",
+         "escalation_policy":{"id":"PEP1"},"teams":[{"id":"PT2"}],
+         "created_at":"2025-06-01T00:00:00Z","updated_at":"2026-01-01T08:00:00Z"},
+        {"id":"PS2","name":"Search Indexer","status":"warning",
+         "html_url":"https://example.pagerduty.com/service-directory/PS2",
+         "teams":[{"id":"PT3"}],"updated_at":"2026-01-01T09:30:00Z"}],
+       "more":true}
+  - path: /services
+    query: include[]=teams&include[]=escalation_policies&offset=2&limit=2
+    body: |
+      {"services":[
+        {"id":"PS3","name":"Legacy Batch","status":"disabled",
+         "html_url":"https://example.pagerduty.com/service-directory/PS3",
+         "updated_at":"2026-01-01T07:00:00Z"}],
+       "more":false}
+  - path: /services/PS1/integrations
+    body: |
+      {"integrations":[
+        {"id":"PI1","type":"events_api_v2_inbound_integration","name":"Checkout alerts",
+         "summary":"Routes alerts raised by oncall@example.com",
+         "vendor":{"summary":"Datadog"},
+         "config":{"integration_key":"fixture-not-a-key","region":"us","severity_mapping":"default"}}]}
+  - path: /services/PS2/integrations
+    status: 404
+    body: '{"error":{"message":"Not Found","code":2100}}'
+  - path: /services/PS3/integrations
+    body: '{"integrations":[]}'
