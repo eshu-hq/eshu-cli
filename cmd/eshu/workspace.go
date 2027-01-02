@@ -92,7 +92,7 @@ func runWorkspaceIndex(cmd *cobra.Command, args []string) error {
 }
 
 func runWorkspaceStatus(cmd *cobra.Command, args []string) error {
-	client := apiClient()
+	client := apiClientFromCmd(cmd)
 	var result any
 	if err := client.Get("/api/v0/status/pipeline", &result); err != nil {
 		return err

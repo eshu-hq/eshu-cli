@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	clicomponent "github.com/eshu-hq/eshu-cli/internal/cli/component"
+	cliregistry "github.com/eshu-hq/eshu-cli/internal/cli/registry"
 )
 
 // This file is the cobra wiring for the `eshu component` family. The thin
@@ -174,7 +175,7 @@ func newComponentCommand() *cobra.Command {
 		Use:   "verify <index>",
 		Short: "Verify a component extension index for local or CI publication gates",
 		Args:  cobra.ExactArgs(1),
-		RunE:  componentLocalStub("index verify"),
+		RunE:  runComponentIndexVerify,
 	}
 	addComponentJSONFlag(indexVerifyCmd)
 	indexCmd.AddCommand(indexVerifyCmd)
@@ -259,6 +260,11 @@ func componentLocalStub(name string) func(cmd *cobra.Command, args []string) err
 	return func(cmd *cobra.Command, args []string) error {
 		return removedCommandError("eshu component "+name, componentLocalGuidance)
 	}
+}
+
+func runComponentIndexVerify(cmd *cobra.Command, args []string) error {
+	jsonOutput, _ := cmd.Flags().GetBool(componentJSONFlag)
+	return cliregistry.RunVerify(cmd.OutOrStdout(), jsonOutput, args[0])
 }
 
 // The fetch indirection points at the extracted package; it keeps the call
