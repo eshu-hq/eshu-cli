@@ -419,6 +419,23 @@ func TestDiffIntentsKeyEscapingAndDuplicateDetection(t *testing.T) {
 		t.Fatalf("formatKV delimiter collision: %q == %q", intentKey(kvA), intentKey(kvB))
 	}
 
+	// Literal backslashes must be escaped so a trailing '\' before a delimiter
+	// cannot collide with an escaped delimiter.
+	bsA := evaluator.Intent{
+		Kind:  evaluator.IntentEdge,
+		Label: `A\|from\=B`,
+	}
+	bsB := evaluator.Intent{
+		Kind:  evaluator.IntentEdge,
+		Label: `A|from=B`,
+	}
+	if intentKey(bsA) == intentKey(bsB) {
+		t.Fatalf("backslash escaping collision: %q == %q", intentKey(bsA), intentKey(bsB))
+	}
+	if got := encodeKeyPart(`a\b`); got != `a\\b` {
+		t.Fatalf("encodeKeyPart(a\\b) = %q, want a\\\\b", got)
+	}
+
 	// Genuine duplicate intent keys on either side must fail closed instead of
 	// silently overwriting.
 	if _, _, err := diffIntents(nil, []evaluator.Intent{a, a}); err == nil || !strings.Contains(err.Error(), "duplicate candidate intent key") {
