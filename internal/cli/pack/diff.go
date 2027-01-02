@@ -11,7 +11,6 @@ import (
 	"os"
 	"reflect"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/eshu-hq/eshu-sdk/rulepack"
@@ -170,8 +169,14 @@ func DiffOffline(opts OfflineDiffOptions) (DiffReport, error) {
 		}
 	}
 
-	intentDiff, unchangedIntents := diffIntents(baseRes.Intents, candRes.Intents)
-	decisionDiff, unchangedDecisions := diffDecisions(baseRes.Decisions, candRes.Decisions)
+	intentDiff, unchangedIntents, err := diffIntents(baseRes.Intents, candRes.Intents)
+	if err != nil {
+		return DiffReport{}, fmt.Errorf("diff intents: %w", err)
+	}
+	decisionDiff, unchangedDecisions, err := diffDecisions(baseRes.Decisions, candRes.Decisions)
+	if err != nil {
+		return DiffReport{}, fmt.Errorf("diff decisions: %w", err)
+	}
 
 	return DiffReport{
 		Mode:  "offline",
@@ -288,16 +293,14 @@ func readAndDecodePackFile(path string) ([]byte, rulepack.Pack, error) {
 	return raw, p, nil
 }
 
-func diffIntents(before, after []evaluator.Intent) (IntentDiff, int) {
-	beforeMap := make(map[string]IntentEntry, len(before))
-	for _, in := range before {
-		e := toIntentEntry(in)
-		beforeMap[e.Key] = e
+func diffIntents(before, after []evaluator.Intent) (IntentDiff, int, error) {
+	beforeMap, err := indexIntents("baseline", before)
+	if err != nil {
+		return IntentDiff{}, 0, err
 	}
-	afterMap := make(map[string]IntentEntry, len(after))
-	for _, in := range after {
-		e := toIntentEntry(in)
-		afterMap[e.Key] = e
+	afterMap, err := indexIntents("candidate", after)
+	if err != nil {
+		return IntentDiff{}, 0, err
 	}
 
 	diff := IntentDiff{
@@ -329,73 +332,17 @@ func diffIntents(before, after []evaluator.Intent) (IntentDiff, int) {
 			diff.Removed = append(diff.Removed, beforeMap[key])
 		}
 	}
-	return diff, unchanged
+	return diff, unchanged, nil
 }
 
-func toIntentEntry(in evaluator.Intent) IntentEntry {
-	return IntentEntry{
-		Key:            intentKey(in),
-		Kind:           string(in.Kind),
-		ID:             in.ID,
-		Label:          in.Label,
-		From:           in.From,
-		FromKeys:       cloneStringMap(in.FromKeys),
-		To:             in.To,
-		ToKeys:         cloneStringMap(in.ToKeys),
-		Properties:     cloneStringMap(in.Properties),
-		ListProperties: cloneStringSliceMap(in.ListProperties),
-		State:          string(in.State),
-		TruthLevel:     string(in.TruthLevel),
-		RetractionKey:  in.RetractionKey,
-		MatchedRules:   slices.Clone(in.MatchedRules),
+func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int, error) {
+	beforeMap, err := indexDecisions("baseline", before)
+	if err != nil {
+		return DecisionDiff{}, 0, err
 	}
-}
-
-func intentKey(in evaluator.Intent) string {
-	if in.ID != "" {
-		return string(in.Kind) + "|" + in.ID
-	}
-	parts := []string{string(in.Kind)}
-	if in.Label != "" {
-		parts = append(parts, "label="+in.Label)
-	}
-	if in.From != "" {
-		parts = append(parts, "from="+in.From)
-	}
-	if len(in.FromKeys) > 0 {
-		parts = append(parts, "from_keys="+formatKV(in.FromKeys))
-	}
-	if in.To != "" {
-		parts = append(parts, "to="+in.To)
-	}
-	if len(in.ToKeys) > 0 {
-		parts = append(parts, "to_keys="+formatKV(in.ToKeys))
-	}
-	if in.Kind == evaluator.IntentAdmissionDecision && in.DecisionID != "" {
-		parts = append(parts, "decision="+in.DecisionID)
-	}
-	return strings.Join(parts, "|")
-}
-
-func formatKV(m map[string]string) string {
-	keys := slices.Sorted(maps.Keys(m))
-	pairs := make([]string, 0, len(keys))
-	for _, k := range keys {
-		pairs = append(pairs, k+"="+m[k])
-	}
-	return strings.Join(pairs, ",")
-}
-
-func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int) {
-	beforeMap := make(map[string]DecisionEntry, len(before))
-	for _, d := range before {
-		e := toDecisionEntry(d)
-		beforeMap[e.ID] = e
-	}
-	afterMap := make(map[string]DecisionEntry, len(after))
-	for _, d := range after {
-		e := toDecisionEntry(d)
-		afterMap[e.ID] = e
+	afterMap, err := indexDecisions("candidate", after)
+	if err != nil {
+		return DecisionDiff{}, 0, err
 	}
 
 	diff := DecisionDiff{
@@ -427,46 +374,5 @@ func diffDecisions(before, after []evaluator.Decision) (DecisionDiff, int) {
 			diff.Removed = append(diff.Removed, beforeMap[id])
 		}
 	}
-	return diff, unchanged
-}
-
-func toDecisionEntry(d evaluator.Decision) DecisionEntry {
-	competing := slices.Clone(d.CompetingWith)
-	sort.Strings(competing)
-	return DecisionEntry{
-		ID:            d.ID,
-		Rule:          d.Rule,
-		State:         string(d.State),
-		Reason:        d.Reason,
-		Confidence:    d.Confidence,
-		Key:           d.Key,
-		LeftFactID:    d.LeftFactID,
-		RightFactID:   d.RightFactID,
-		TruthLevel:    string(d.TruthLevel),
-		TruthClamped:  d.TruthClamped,
-		RetractionKey: d.RetractionKey,
-		MatchedRules:  slices.Clone(d.MatchedRules),
-		CompetingWith: competing,
-		Explanation:   cloneStringMap(d.Explanation),
-	}
-}
-
-func cloneStringMap(in map[string]string) map[string]string {
-	if len(in) == 0 {
-		return nil
-	}
-	out := make(map[string]string, len(in))
-	maps.Copy(out, in)
-	return out
-}
-
-func cloneStringSliceMap(in map[string][]string) map[string][]string {
-	if len(in) == 0 {
-		return nil
-	}
-	out := make(map[string][]string, len(in))
-	for k, v := range in {
-		out[k] = slices.Clone(v)
-	}
-	return out
+	return diff, unchanged, nil
 }
